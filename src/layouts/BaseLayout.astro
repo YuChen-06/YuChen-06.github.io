@@ -1,4 +1,5 @@
 ---
+// Modified from Astro Theme Pure for Yc.
 import { Footer, Header, ThemeProvider } from 'astro-pure/components/basic'
 import type { SiteMeta } from 'astro-pure/types'
 import BaseHead from '@/components/BaseHead.astro'
@@ -12,18 +13,20 @@ import '@/assets/styles/app.css'
 interface Props {
   meta: SiteMeta
   highlightColor?: string
+  language?: string
 }
 
 const {
   meta: { articleDate, description = config.description, ogImage, title },
   highlightColor,
+  language = config.locale.lang ?? 'zh-CN',
   ...props
 } = Astro.props
 ---
 
-<html lang={config.locale.lang}>
+<html lang={language}>
   <head>
-    <BaseHead {articleDate} {description} {ogImage} {title} />
+    <BaseHead {articleDate} {description} {ogImage} {title} {language} />
     <ThemeProvider />
   </head>
 

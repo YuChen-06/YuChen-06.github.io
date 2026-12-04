@@ -1,6 +1,7 @@
+// Modified from Astro Theme Pure for Yc.
 import { rehypeHeadingIds } from '@astrojs/markdown-remark'
 import AstroPureIntegration from 'astro-pure'
-import { defineConfig, svgoOptimizer } from 'astro/config'
+import { defineConfig } from 'astro/config'
 import rehypeKatex from 'rehype-katex'
 import remarkMath from 'remark-math'
 
@@ -21,10 +22,15 @@ import {
 } from './src/plugins/shiki-official/transformers.ts'
 import config from './src/site.config.ts'
 
+const site = process.env.BLOG_SITE_ORIGIN || 'https://yuchen-06.github.io'
+if (site !== 'https://yuchen-06.github.io' && site !== 'https://ychub.xyz') {
+  throw new Error('BLOG_SITE_ORIGIN must be the GitHub Pages URL or https://ychub.xyz.')
+}
+
 // https://astro.build/config
 export default defineConfig({
   // Static output for GitHub Pages
-  site: 'https://yuchen-06.github.io',
+  site,
   output: 'static',
   trailingSlash: 'ignore',
   prefetch: { defaultStrategy: 'viewport' },
@@ -76,28 +82,5 @@ export default defineConfig({
     }
   },
 
-  // [Integrations]
-  integrations: [
-    // astro-pure will automatically add sitemap, mdx & unocss
-    // sitemap(),
-    // mdx(),
-    AstroPureIntegration(config)
-  ],
-
-  // [Experimental]
-  experimental: {
-    // Allow compatible editors to support intellisense features for content collection entries
-    // https://docs.astro.build/en/reference/experimental-flags/content-intellisense/
-    contentIntellisense: true,
-    // Enable SVGO optimization for SVG assets
-    // https://docs.astro.build/en/reference/experimental-flags/svg-optimization/
-    svgOptimizer: svgoOptimizer(),
-    // Enables pre-rendering your prefetched pages on the client in supported browsers.
-    // https://docs.astro.build/en/reference/experimental-flags/client-prerender/
-    clientPrerender: true,
-    // https://docs.astro.build/en/reference/experimental-flags/queued-rendering/
-    queuedRendering: {
-      enabled: true
-    }
-  }
+  integrations: [AstroPureIntegration(config)]
 })

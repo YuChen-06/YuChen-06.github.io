@@ -1,0 +1,29 @@
+---
+import ProjectCard from '@/components/projects/ProjectCard.astro'
+import PageLayout from '@/layouts/CommonPage.astro'
+import { projects } from '../../data/projects'
+
+const groups = [
+  { name: '科研', slug: 'research' },
+  { name: '开源', slug: 'open-source' },
+  { name: '其他', slug: 'other' }
+].map(({ name, slug }) => ({
+  name,
+  slug,
+  projects: projects.filter((project) => project.group === name)
+}))
+const headings = groups.map(({ name, slug }) => ({ depth: 2, slug, text: name }))
+---
+
+<PageLayout title='Projects' {headings}>
+  {groups.map(({ name, slug, projects }) => (
+    <section aria-labelledby={slug}>
+      <h2 id={slug}>{name}</h2>
+      {projects.length ? (
+        <div class='not-prose grid gap-3 sm:grid-cols-2'>
+          {projects.map((project) => <ProjectCard {project} />)}
+        </div>
+      ) : <p>暂无公开项目。</p>}
+    </section>
+  ))}
+</PageLayout>

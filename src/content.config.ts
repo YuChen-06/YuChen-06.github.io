@@ -1,3 +1,4 @@
+// Modified from Astro Theme Pure for Yc.
 import { defineCollection } from 'astro:content'
 import { glob } from 'astro/loaders'
 import { z } from 'astro/zod'
@@ -33,9 +34,12 @@ const blog = defineCollection({
         })
         .optional(),
       tags: z.array(z.string()).default([]).transform(removeDupsAndLowerCase),
-      language: z.string().optional(),
+      language: z.enum(['zh-CN', 'en']).default('zh-CN'),
       draft: z.boolean().default(false),
       pin: z.boolean().optional()
+    }).refine(({ publishDate, updatedDate }) => !updatedDate || updatedDate >= publishDate, {
+      path: ['updatedDate'],
+      message: 'updatedDate must be on or after publishDate'
     })
 })
 

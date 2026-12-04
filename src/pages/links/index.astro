@@ -1,0 +1,29 @@
+---
+import PageLayout from '@/layouts/CommonPage.astro'
+import FriendCircle from '@/components/links/FriendCircle.astro'
+import { github } from '@/site-config'
+
+const headings = [
+  { depth: 2, slug: 'common-links', text: 'Common Links' },
+  { depth: 2, slug: 'special-links', text: 'Special Links' },
+  { depth: 2, slug: 'apply-links', text: 'Apply Links' },
+  { depth: 2, slug: 'friend-circle', text: 'Friend Circle' }
+]
+---
+
+<PageLayout title='Links' {headings}>
+  <h2 id='common-links'>Common Links</h2>
+  <ul>
+    <li><a href={github}>GitHub</a></li>
+    <li><a href='/rss.xml'>RSS</a></li>
+  </ul>
+
+  <h2 id='special-links'>Special Links</h2>
+  <p>暂无条目。</p>
+
+  <h2 id='apply-links'>Apply Links</h2>
+  <p>可以通过 <a href="https://github.com/YuChen-06/YuChen-06.github.io/issues/new">GitHub Issues</a> 申请友链，请附上站点名称、链接和一句简介。</p>
+
+  <h2 id='friend-circle'>Friend Circle</h2>
+  <FriendCircle />
+</PageLayout>

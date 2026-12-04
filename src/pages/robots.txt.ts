@@ -1,3 +1,4 @@
+// Modified from Astro Theme Pure for Yc.
 import type { APIRoute } from 'astro'
 
 const robotsTxt = `

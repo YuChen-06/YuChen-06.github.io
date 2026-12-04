@@ -1,0 +1,88 @@
+---
+import { parseGitLabActivity } from '../../data/gitlab-activity'
+
+const snapshots = import.meta.glob<string>('/src/data/gitlab-activity.json', {
+  eager: true,
+  import: 'default',
+  query: '?raw'
+})
+const activity = parseGitLabActivity(snapshots['/src/data/gitlab-activity.json'])
+const chinese = (Astro.currentLocale ?? 'zh-CN').startsWith('zh')
+const labels = chinese
+  ? { title: 'GitLab 公开活动', updated: '数据更新于', date: '日期', events: '事件数', details: '每日计数（UTC）' }
+  : { title: 'Public GitLab activity', updated: 'Data updated', date: 'Date', events: 'Events', details: 'Daily counts (UTC)' }
+
+const cells = activity?.days.map(({ date, count }) => {
+  const index = (Date.parse(date) - Date.parse(activity.days[0].date)) / 86_400_000
+  const offset = (new Date(activity.days[0].date).getUTCDay() + 6) % 7
+  return {
+    date,
+    count,
+    column: Math.floor((index + offset) / 7) + 1,
+    row: ((index + offset) % 7) + 1
+  }
+})
+---
+
+{
+  activity && cells && (
+    <section class="mt-8" aria-labelledby="gitlab-activity-heading" lang={chinese ? 'zh-CN' : 'en'}>
+      <h2 id="gitlab-activity-heading">{labels.title}</h2>
+      <p class="text-sm text-muted-foreground">
+        {labels.updated} <time datetime={activity.updated}>{activity.updated}</time> · UTC
+      </p>
+
+      <div class="activity-scroll" aria-hidden="true">
+        <div class="activity-grid">
+          {cells.map(({ date, count, column, row }) => (
+            <span
+              data-active={count > 0 ? '' : undefined}
+              style={{
+                gridColumn: column,
+                gridRow: row,
+                '--strength': Math.min(1, 0.25 + Math.log2(count + 1) / 6)
+              }}
+              title={`${date} · ${count}`}
+            />
+          ))}
+        </div>
+      </div>
+
+      <details>
+        <summary>{labels.details}</summary>
+        <table>
+          <thead><tr><th scope="col">{labels.date}</th><th scope="col">{labels.events}</th></tr></thead>
+          <tbody>
+            {activity.days.map(({ date, count }) => (
+              <tr><td><time datetime={date}>{date}</time></td><td>{count}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </details>
+    </section>
+  )
+}
+
+<style>
+  .activity-scroll {
+    overflow-x: auto;
+  }
+
+  .activity-grid {
+    display: grid;
+    width: max-content;
+    grid-template-rows: repeat(7, 0.625rem);
+    grid-auto-columns: 0.625rem;
+    gap: 0.1875rem;
+    margin: 0.375rem 0 0.75rem;
+  }
+
+  .activity-grid span {
+    border-radius: 2px;
+    background: hsl(var(--muted));
+  }
+
+  .activity-grid span[data-active] {
+    background: hsl(var(--primary) / var(--strength));
+  }
+</style>
