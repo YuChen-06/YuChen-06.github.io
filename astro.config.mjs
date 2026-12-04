@@ -12,7 +12,7 @@ export default defineConfig({
   base: '/',
 
   // 用于生成 sitemap、RSS 等以及链接解析
-  site: 'https://www.yuchen06.xyz',
+  site: 'https://yuchen-06.github.io',
 
   // 构建输出目录，设置为 docs 是为了配合 GitHub Pages 的发布策略
   outDir: 'docs',
@@ -31,12 +31,6 @@ export default defineConfig({
       alias: {
         '@': new URL('./src', import.meta.url).pathname,
       },
-    },
-    // 定义环境变量，使其在客户端可用
-    define: {
-      'process.env.GITLAB_ACCESS_TOKEN': JSON.stringify(process.env.GITLAB_ACCESS_TOKEN || ''),
-      'process.env.GITLAB_URL': JSON.stringify(process.env.GITLAB_URL || 'https://git.henau.edu.cn'),
-      'process.env.GITLAB_USERNAME': JSON.stringify(process.env.GITLAB_USERNAME || 'Chen'),
     },
   },
 

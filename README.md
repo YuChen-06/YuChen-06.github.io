@@ -2,6 +2,8 @@
 
 这是一个使用 [Astro](https://astro.build) 构建的个人博客，按照官方教程完成。
 
+[打开博客](https://yuchen-06.github.io/) · [RSS](https://yuchen-06.github.io/rss.xml)
+
 ## 🚀 功能特性
 
 - ✅ **静态站点生成** - 快速加载和 SEO 友好
@@ -29,7 +31,7 @@
 ├── src/
 │   ├── components/
 │   │   ├── Header.astro
-│   │   ├── Navigation.astro
+│   │   ├── CardNav.jsx
 │   │   ├── Footer.astro
 │   │   ├── Social.astro
 │   │   └── ThemeToggle.astro
@@ -56,14 +58,14 @@
 1. 克隆项目
 
 ```bash
-git clone <repository-url>
-cd proto-plasma
+git clone https://github.com/YuChen-06/YuChen-06.github.io.git
+cd YuChen-06.github.io
 ```
 
 2. 安装依赖
 
 ```bash
-npm install
+npm ci
 ```
 
 3. 启动开发服务器
@@ -78,11 +80,13 @@ npm run dev
 npm run build
 ```
 
-5. 部署到 GitHub Pages
+5. 预览与发布
 
 ```bash
-npm run deploy
+npm run preview
 ```
+
+GitHub Pages 从 `main` 分支的 `/docs` 目录发布。验证后将构建产物和源码一起提交到 `main`（可通过 PR 合并），无需另建发布分支或添加 `CNAME`。
 
 ## 📝 添加新文章
 
