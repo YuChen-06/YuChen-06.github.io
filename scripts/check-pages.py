@@ -17,7 +17,7 @@ FORBIDDEN = (
     b"PRIVATE-TOKEN",
 )
 ENTRY_PATHS = (
-    "/", "/about/", "/projects/", "/links/", "/blog/", "/search/", "/archives/", "/tags/", "/404.html",
+    "/", "/about/", "/projects/", "/papers/", "/links/", "/blog/", "/search/", "/archives/", "/tags/", "/404.html",
     "/rss.xml", "/sitemap-index.xml", "/robots.txt", "/pagefind/pagefind.js", "/LICENSE",
 )
 

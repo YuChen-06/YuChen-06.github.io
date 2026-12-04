@@ -1,0 +1,35 @@
+---
+import PageLayout from '@/layouts/CommonPage.astro'
+
+type Paper = {
+  title: string
+  authors: string
+  year: number
+  url: `https://${string}`
+  note?: string
+}
+
+const groups: { title: string; id: string; papers: Paper[] }[] = [
+  { title: 'Publications', id: 'publications', papers: [] },
+  { title: 'Reading Notes', id: 'reading-notes', papers: [] }
+]
+const visibleGroups = groups.filter(({ papers }) => papers.length)
+---
+
+<PageLayout title='Papers'>
+  {!visibleGroups.length && <p>暂无公开论文或阅读笔记。</p>}
+  {visibleGroups.map(({ title, id, papers }) => (
+    <section aria-labelledby={id}>
+      <h2 id={id}>{title}</h2>
+      <ul>
+        {[...papers].sort((a, b) => b.year - a.year).map((paper) => (
+          <li>
+            <a href={paper.url}>{paper.title}</a>
+            <div class='text-sm text-muted-foreground'>{paper.authors} · {paper.year}</div>
+            {paper.note && <a href={paper.note}>Read notes</a>}
+          </li>
+        ))}
+      </ul>
+    </section>
+  ))}
+</PageLayout>
