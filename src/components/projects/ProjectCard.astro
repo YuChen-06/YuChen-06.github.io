@@ -1,0 +1,29 @@
+---
+import { Card } from 'astro-pure/user'
+import type { projects } from '../../data/projects'
+
+interface Props {
+  project: (typeof projects)[number]
+  compact?: boolean
+}
+
+const { project, compact = false } = Astro.props
+---
+
+<Card heading={project.name} subheading={project.summary} class='h-full'>
+  {
+    !compact && (
+      <div class='mb-3 text-sm text-muted-foreground'>
+        <p>{project.contribution}</p>
+        <p class='mt-1'>{project.status}</p>
+      </div>
+    )
+  }
+  <ul class='flex flex-wrap gap-x-4 gap-y-2 text-sm'>
+    {
+      project.links.map(({ label, href }) => (
+        <li><a class='underline underline-offset-4' href={href} aria-label={`${project.name} · ${label}`}>{label}</a></li>
+      ))
+    }
+  </ul>
+</Card>

@@ -7,13 +7,15 @@ import { getBlogCollection, sortMDByDate } from 'astro-pure/server'
 import { Button, Icon, Label } from 'astro-pure/user'
 import avatar from '@/assets/avatar.png'
 import Section from '@/components/home/Section.astro'
+import ProjectCard from '@/components/projects/ProjectCard.astro'
+import { projects } from '../data/projects'
 import PageLayout from '@/layouts/BaseLayout.astro'
 import config, { github } from '@/site-config'
 
 const posts = sortMDByDate(await getBlogCollection()).slice(0, 5)
 ---
 
-<PageLayout meta={{ title: '首页' }} highlightColor='#659EB9'>
+<PageLayout meta={{ title: 'Home' }} highlightColor='#659EB9'>
   <main class='flex w-full flex-col items-center'>
     <section class='animate mb-10 flex flex-col items-center gap-y-5 text-center' id='content-header'>
       <Image
@@ -26,29 +28,34 @@ const posts = sortMDByDate(await getBlogCollection()).slice(0, 5)
         fetchpriority='high'
       />
       <h1 class='text-3xl font-medium'>{config.author}</h1>
-      <p class='text-muted-foreground'>{config.description}</p>
+      <div class='text-muted-foreground'>
+        <p>{config.description}</p>
+        <p lang='en'>Notes on learning and open source.</p>
+      </div>
       <Label title='GitHub' as='a' href={github}>
         <Icon name='github' class='size-5' slot='icon' />
       </Label>
     </section>
 
     <div id='content' class='animate flex w-full flex-col gap-y-10 md:w-4/5'>
-      <Section title='关于我'>
-        <p class='text-muted-foreground'>
-          河南农业大学数字经济专业本科生，关注计算机视觉在农业中的应用、三维重建和开源工具。
-        </p>
-        <Button title='个人介绍' class='w-fit self-end' href='/about' variant='ahead' />
+      <Section title='Projects'>
+        <div class='flex min-w-0 flex-1 flex-col gap-3'>
+          <div class='grid gap-3 sm:grid-cols-2'>
+            {projects.slice(0, 3).map((project) => <ProjectCard {project} compact />)}
+          </div>
+          <Button title='All Projects' class='w-fit self-end' href='/projects' variant='ahead' />
+        </div>
       </Section>
-      {
-        posts.length > 0 && (
-          <Section title='近期文章'>
+      <Section title='Recent Posts'>
+        {
+          posts.length ? (
             <ul class='flex flex-col gap-y-1.5 sm:gap-y-2'>
               {posts.map((post) => <PostPreview {post} />)}
             </ul>
-            <Button title='所有文章' class='w-fit self-end' href='/blog' variant='ahead' />
-          </Section>
-        )
-      }
+          ) : <p class='text-muted-foreground'>No published posts yet.</p>
+        }
+        <Button title='Blog' class='w-fit self-end' href='/blog' variant='ahead' />
+      </Section>
     </div>
   </main>
 </PageLayout>

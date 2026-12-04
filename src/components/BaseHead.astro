@@ -1,10 +1,11 @@
 ---
+// Modified from Astro Theme Pure for the yuchen site.
 import type { SiteMeta } from 'astro-pure/types'
 import config from 'virtual:config'
 
-type Props = SiteMeta
+type Props = SiteMeta & { language: string }
 
-const { articleDate, description, ogImage, title } = Astro.props
+const { articleDate, description, ogImage, title, language } = Astro.props
 
 const siteTitle = `${title} ${config.titleDelimiter} ${config.title}`
 const isNotFound = title === '404'
@@ -40,7 +41,7 @@ const socialImageURL = new URL(ogImage ?? config.socialCard, Astro.site).href
 <meta content={description} property='og:description' />
 {!isNotFound && <meta content={canonicalURL} property='og:url' />}
 <meta content={config.title} property='og:site_name' />
-<meta content={config.locale.attrs} property='og:locale' />
+<meta content={language === 'en' ? 'en_US' : config.locale.attrs} property='og:locale' />
 <meta content={socialImageURL} property='og:image' />
 {!ogImage && <meta content='1200' property='og:image:width' />}
 {!ogImage && <meta content='630' property='og:image:height' />}

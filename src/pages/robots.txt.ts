@@ -1,3 +1,4 @@
+// Modified from Astro Theme Pure for the yuchen site.
 import type { APIRoute } from 'astro'
 
 const robotsTxt = `

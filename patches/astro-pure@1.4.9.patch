@@ -1,0 +1,21 @@
+diff --git a/utils/theme.ts b/utils/theme.ts
+index 7797e52678e306136bedb0d580c8595c68eea5e4..4bd79111ed6ce63680e1fd6cde5ec1dcd1076377 100644
+--- a/utils/theme.ts
++++ b/utils/theme.ts
+@@ -6,6 +6,9 @@ export function listenThemeChange(theme?: string) {
+   // If theme is specified, no need to listen window theme change
+   if (theme && theme !== 'system') return
+   window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
++    // Keep an explicit saved preference when the OS changes.
++    const saved = getTheme()
++    if (saved && saved !== 'system') return
+     setTheme(e.matches ? 'dark' : 'light')
+   })
+ }
+@@ -27,6 +30,4 @@ export function setTheme(theme?: string, save = false) {
+   let targetTheme = theme
+   if (theme === 'system') {
+     targetTheme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+-    // Listen theme change
+-    listenThemeChange(theme)
+   }

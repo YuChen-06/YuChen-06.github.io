@@ -1,4 +1,5 @@
 ---
+// Modified from Astro Theme Pure for the yuchen site.
 import type { GetStaticPaths, Page } from 'astro'
 import type { CollectionEntry } from 'astro:content'
 
@@ -30,7 +31,7 @@ const { page, uniqueTags, collectionsCount } = Astro.props
 
 const meta = {
   description: '按日期浏览博客文章',
-  title: '文章'
+  title: 'Blog'
 }
 
 const paginationProps = {
@@ -50,14 +51,14 @@ const paginationProps = {
 ---
 
 <PageLayout {meta}>
-  <Button title='返回' href='/' variant='back' />
+  <Button title='Back' href='/' variant='back' />
   <main class='mt-6 lg:mt-10'>
     <div id='content-header' class='animate'>
-      <h1 class='mb-6 mt-6 text-3xl font-medium sm:mt-10'>文章</h1>
+      <h1 class='mb-6 mt-6 text-3xl font-medium sm:mt-10'>Blog</h1>
     </div>
     {
       page.data.length === 0 ? (
-        <p>暂无文章。</p>
+        <div class='flex flex-col gap-4'><p>No published posts yet.</p><a class='underline' href='/archives'>Archives</a></div>
       ) : (
         <div class='grid gap-y-16 sm:grid-cols-[3fr_1fr] sm:gap-x-8'>
           <section aria-label='文章列表' class='animate' id='content'>

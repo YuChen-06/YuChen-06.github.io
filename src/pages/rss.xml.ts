@@ -1,3 +1,4 @@
+// Modified from Astro Theme Pure for the yuchen site.
 import type { AstroGlobal, ImageMetadata } from 'astro'
 import { getImage } from 'astro:assets'
 import type { CollectionEntry } from 'astro:content'

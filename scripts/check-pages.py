@@ -15,8 +15,8 @@ FORBIDDEN = (
     b"PRIVATE-TOKEN",
 )
 ENTRY_PATHS = (
-    "/", "/about/", "/blog/", "/search/", "/archives/", "/tags/", "/404.html",
-    "/rss.xml", "/sitemap-index.xml", "/robots.txt", "/pagefind/pagefind.js",
+    "/", "/about/", "/projects/", "/links/", "/blog/", "/search/", "/archives/", "/tags/", "/404.html",
+    "/rss.xml", "/sitemap-index.xml", "/robots.txt", "/pagefind/pagefind.js", "/LICENSE",
 )
 
 
@@ -94,7 +94,6 @@ def main():
     require(channel is not None, "Missing RSS channel.")
     rss_urls = [channel.findtext("link")]
     items = channel.findall("item")
-    require(items, "RSS contains no posts.")
     rss_urls.extend(item.findtext("link") for item in items)
     for link in rss_urls:
         require(
@@ -108,6 +107,9 @@ def main():
             link = entry.text
             require(link and (link == ORIGIN or link.startswith(ORIGIN + "/")), f"Unexpected sitemap URL {link!r}.")
             check_target(link, ORIGIN, tested)
+
+    for removed in ("blog/site-relaunch", *(f"posts/post-{n}" for n in range(1, 5))):
+        require(not (ROOT / removed).exists(), f"Archived article is still published: {removed}.")
 
     print(f"Checked {len(html_files)} HTML pages, {len(tested)} internal paths, and RSS.")
 
