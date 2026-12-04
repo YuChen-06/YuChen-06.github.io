@@ -2,15 +2,16 @@
 
 个人博客由 GitHub Pages 托管，目标主域名是 `ychub.xyz`。经济数学协会站迁至 `matheco.ychub.xyz`。
 
-2026-12-04 的检查确认，`ychub.xyz/*` 的 Workers 路由负责协会招新页。`matheco.ychub.xyz` 已绑定到同一个生产 Worker，并通过权威 DNS 和 HTTPS 首页检查。`hau-matheco.ychub.xyz` 绑定到协会预览 Worker。根域和 `www.ychub.xyz` 同时存在 Cloudflare Pages 绑定，`www` 当前显示独立入口页。博客的 GitHub Pages 使用 Actions 发布，当前还未绑定自定义域名。
+2026-12-04 的检查确认，`ychub.xyz/*` 的 Workers 路由负责协会招新页。`matheco.ychub.xyz` 已绑定到同一个生产 Worker，并通过权威 DNS 和 HTTPS 首页检查。`hau-matheco.ychub.xyz` 绑定到协会预览 Worker。根域和 `www.ychub.xyz` 同时存在 Cloudflare Pages 绑定。`www` 和 `ychub-landing.pages.dev` 显示同一个占位页。博客的 GitHub Pages 使用 Actions 发布，当前还未绑定自定义域名。
 
 ## 切换顺序
 
 1. 在 Cloudflare 备份根域的 DNS 记录及代理状态、Cloudflare Pages 根域绑定和生产 Worker 根域路由。确认可以逐项恢复。DNS 记录读取返回 403 时暂停切换，直到能通过 API 或控制台备份。
-2. 协会站的报名接口和 Turnstile 校验目前只接受生产 Worker 的 `PUBLIC_ORIGIN=https://ychub.xyz`。新子域的 HTTPS、首页、静态资源和报名表已验证；空请求在旧地址通过来源校验后返回 415，在新地址因来源不符返回 403。切根域前，让 Worker 在迁移期显式接受这两个站点，并验证新地址的报名流程。验收后将 `PUBLIC_ORIGIN` 改为 `https://matheco.ychub.xyz`，同步收紧来源和 Turnstile 校验。通过空请求检查来源时不会写入报名数据。
+2. 协会生产 Worker 现已允许两个地址的同源报名请求。两个地址上的空请求都通过来源校验并返回 415，交叉来源返回 403。本地测试覆盖了两个地址的 Turnstile 和数据库写入。切根域前还需验收新域的完整报名流程，并在现有 Access 应用加入新域的后台路径，以及把 Worker 的后台来源校验切换到新域。新域当前未登录访问后台返回 401，旧域仍跳转 Access 登录。
 3. 在 GitHub 用户设置中用 TXT 验证 `ychub.xyz` 的归属，保持该 TXT 记录。随后在博客仓库 Settings → Pages 中添加 `ychub.xyz` 为自定义域名。Actions 发布不需要仓库里的 `CNAME` 文件。
-4. 解除 Cloudflare Pages 的根域绑定和协会生产 Worker 的根域路由。将 Cloudflare 根域的 Web 记录切到 [GitHub Pages 公布的 apex 记录](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site#configuring-an-apex-domain)，初次验证时使用 DNS only。保留 `www` 的独立入口页、协会子域绑定以及 MX 等邮件记录。
+4. 解除 Cloudflare Pages 的根域绑定和协会生产 Worker 的根域路由。将 Cloudflare 根域的 Web 记录切到 [GitHub Pages 公布的 apex 记录](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site#configuring-an-apex-domain)，初次验证时使用 DNS only。保留协会子域绑定及 MX 等邮件记录。
 5. GitHub Pages 通过 DNS 检查并签发证书后，开启 Enforce HTTPS。设置仓库 Actions 变量 `BLOG_SITE_ORIGIN=https://ychub.xyz`，从 `main` 手动运行 Blog Pages。确认根域是 Yc、协会子域是招新页，旧 GitHub Pages 入口按预期跳转。检查首页和内部路径、canonical、RSS、sitemap、robots、静态资源和 HTTPS。
+6. 根域博客验收后，先给现有 `www.ychub.xyz` 设置可撤销的 302 跳转，保留路径和查询参数。确认 HTTPS 和跳转正常后再处理重复的 Pages 绑定。DNS 和 Redirect Rules 的读取目前都返回 403，因此现有占位页仍在。
 
 提早预览新域名构建时，在本地用 `BLOG_SITE_ORIGIN=https://ychub.xyz` 运行 `bun run build` 和 `python3 scripts/check-pages.py`。仓库变量为空时，构建仍使用 GitHub Pages 默认域名。
 
