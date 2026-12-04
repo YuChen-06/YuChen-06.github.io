@@ -9,3 +9,7 @@
   top: 0;
   left: 0;
 }
+
+.particles-container[data-webgl="unavailable"] {
+  background: radial-gradient(ellipse at 50% 15%, rgb(108 135 214 / 12%), transparent 58%);
+}

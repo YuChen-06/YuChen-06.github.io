@@ -1,7 +1,8 @@
 /* eslint-disable react-hooks/exhaustive-deps */
 'use client';
 import { useRef, useEffect } from "preact/hooks";
-import { Renderer, Program, Mesh, Triangle, Vec2 } from "ogl";
+import { Program, Mesh, Triangle, Vec2 } from "ogl";
+import { createBackgroundRenderer } from "./createBackgroundRenderer.js";
 import "./DarkVeil.css";
 
 const vertex = `
@@ -99,13 +100,17 @@ export default function DarkVeil({
     if (!canvas) {
       return;
     }
-    const parent = canvas.parentElement;
-
-    const renderer = new Renderer({
+    const renderer = createBackgroundRenderer({
       dpr: Math.min(window.devicePixelRatio, 2),
       canvas,
     });
 
+    if (!renderer) {
+      canvas.dataset.webgl = "unavailable";
+      return;
+    }
+
+    delete canvas.dataset.webgl;
     const gl = renderer.gl;
     const geometry = new Triangle(gl);
 
@@ -186,16 +191,8 @@ export default function DarkVeil({
   return (
     <canvas
       ref={ref}
-      style={{
-        width: "100vw",
-        height: "100vh",
-        position: "fixed",
-        top: 0,
-        left: 0,
-        display: "block",
-        pointerEvents: "none",
-        zIndex: -1,
-      }}
+      className="darkveil-canvas"
+      aria-hidden="true"
     />
   );
 }
