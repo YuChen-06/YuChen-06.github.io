@@ -35,6 +35,6 @@ bun run preview
 
 ## 主题与许可
 
-站点改编自 CWorld 的 [Astro Theme Pure](https://github.com/cworld1/astro-theme-pure/tree/ed7d65b424333271955ba2ff8e9d8832a6bbdfb4)，模板发布版为 `v4.1.6`，npm 主题依赖锁定为 `astro-pure@1.4.9`。本站调整了页面、站点设置、静态部署和内容元数据，并为系统主题监听保留 [本地补丁](patches/astro-pure@1.4.9.patch)。
+站点改编自 CWorld 的 [Astro Theme Pure](https://github.com/cworld1/astro-theme-pure/tree/ed7d65b424333271955ba2ff8e9d8832a6bbdfb4)，模板发布版为 `v4.1.6`，npm 主题依赖锁定为 `astro-pure@1.4.9`。本站调整了页面、站点设置、静态部署和内容元数据，并为系统主题监听和中英文统一搜索索引保留 [本地补丁](patches/astro-pure@1.4.9.patch)。
 
 主题代码采用 [Apache-2.0](LICENSE)，许可文本随构建产物分发。原创文章许可见 About。锁文件通过 Bun 管理并在 CI 冻结安装。当前依赖覆盖将 Pure 及其 MDX 依赖对齐到同一 Astro 7 版本，升级时应一起复验。

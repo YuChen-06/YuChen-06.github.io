@@ -1,3 +1,15 @@
+diff --git a/index.ts b/index.ts
+index 4b472d6ede457bed7f6a759cbebda0175bf4fc83..efff9cdb265d4013000bccbe757c1858f87a82d9 100644
+--- a/index.ts
++++ b/index.ts
+@@ -97,5 +97,6 @@ export default function AstroPureIntegration(opts: UserInputConfig): AstroIntegr
+           // Create index
+-          const { index } = await pagefind.createIndex()
++          // Index both site languages together while retaining Chinese word segmentation.
++          const { index } = await pagefind.createIndex({ forceLanguage: 'zh' })
+           if (!index) {
+             throw new Error('Failed to create Pagefind index')
+           }
 diff --git a/utils/theme.ts b/utils/theme.ts
 index 7797e52678e306136bedb0d580c8595c68eea5e4..4bd79111ed6ce63680e1fd6cde5ec1dcd1076377 100644
 --- a/utils/theme.ts
