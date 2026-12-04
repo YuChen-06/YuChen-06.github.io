@@ -21,14 +21,24 @@ class InternalReferences(HTMLParser):
     def __init__(self):
         super().__init__()
         self.links = set()
+        self.open_anchors = 0
+        self.invalid_anchors = False
 
     def handle_starttag(self, tag, attrs):
+        if tag == "a":
+            self.invalid_anchors |= self.open_anchors > 0
+            self.open_anchors += 1
         for key, value in attrs:
             if value and (
                 key in ("href", "component-url", "renderer-url")
                 or (key == "src" and tag in ("script", "iframe", "img", "source"))
             ):
                 self.links.add(value)
+
+    def handle_endtag(self, tag):
+        if tag == "a":
+            self.invalid_anchors |= self.open_anchors == 0
+            self.open_anchors = max(0, self.open_anchors - 1)
 
 
 def require(ok, message):
@@ -82,6 +92,11 @@ def main():
     for file in html_files:
         parser = InternalReferences()
         parser.feed(file.read_text(encoding="utf-8"))
+        parser.close()
+        require(
+            not parser.invalid_anchors and parser.open_anchors == 0,
+            f"Nested or unmatched link elements in {file}.",
+        )
         base = ORIGIN + "/" + str(file.relative_to(ROOT)).removesuffix("index.html")
         for href in parser.links:
             check_target(href, base, tested)

@@ -62,32 +62,28 @@ const generatePageUrl = (page: number) => {
       <div class="posts">
         {
           currentPosts.map((post, index) => (
-            <a
-              href={post.url}
-              class="blog-card-link"
-              style={`animation-delay: ${index * 0.1}s`}
-            >
-              <article class="blog-card">
-                <h2>{post.frontmatter.title}</h2>
-                <p class="meta">
-                  📅 {post.frontmatter.pubDate.slice(0, 10)} | 👤{" "}
-                  {post.frontmatter.author}
-                </p>
-                <p class="description">{post.frontmatter.description}</p>
-                {post.frontmatter.tags && (
-                  <div class="tags">
-                    {post.frontmatter.tags.map((tag) => (
-                      <a
-                        href={`/search?q=${encodeURIComponent(tag)}`}
-                        class="tag-item"
-                      >
-                        {tag}
-                      </a>
-                    ))}
-                  </div>
-                )}
-              </article>
-            </a>
+            <article class="blog-card" style={`animation-delay: ${index * 0.1}s`}>
+              <h2>
+                <a href={post.url} class="blog-card-link">{post.frontmatter.title}</a>
+              </h2>
+              <p class="meta">
+                📅 {post.frontmatter.pubDate.slice(0, 10)} | 👤{" "}
+                {post.frontmatter.author}
+              </p>
+              <p class="description">{post.frontmatter.description}</p>
+              {post.frontmatter.tags && (
+                <div class="tags">
+                  {post.frontmatter.tags.map((tag) => (
+                    <a
+                      href={`/search?q=${encodeURIComponent(tag)}`}
+                      class="tag-item"
+                    >
+                      {tag}
+                    </a>
+                  ))}
+                </div>
+              )}
+            </article>
           ))
         }
       </div>
@@ -139,11 +135,26 @@ const generatePageUrl = (page: number) => {
   <style>
     /* 博客页面容器 */
     .blog-page-container {
+      --blog-muted: #475569;
+      --blog-accent: #32498f;
+      --blog-card-bg: rgba(255, 255, 255, 0.94);
+      --blog-card-hover: rgba(255, 255, 255, 0.98);
+      --blog-card-border: rgba(36, 56, 90, 0.16);
+      --blog-tag-bg: #e6ecff;
       width: 65vw;
       max-width: 65vw;
       margin: 0 auto;
       padding: 2rem;
       box-sizing: border-box;
+    }
+
+    :global(html.dark) .blog-page-container {
+      --blog-muted: #cbd5e1;
+      --blog-accent: #c1ceff;
+      --blog-card-bg: rgba(26, 30, 42, 0.92);
+      --blog-card-hover: rgba(30, 35, 50, 0.95);
+      --blog-card-border: rgba(255, 255, 255, 0.18);
+      --blog-tag-bg: #344068;
     }
 
     .header-section {
@@ -163,7 +174,7 @@ const generatePageUrl = (page: number) => {
 
     .subtitle {
       font-size: 1.1rem;
-      color: rgba(255, 255, 255, 0.7);
+      color: var(--blog-muted);
       margin: 0;
     }
 
@@ -173,30 +184,37 @@ const generatePageUrl = (page: number) => {
       gap: 2rem;
     }
 
-    /* 博客卡片链接容器 */
     .blog-card-link {
-      display: block;
       text-decoration: none;
       color: inherit;
-      opacity: 0;
-      animation: fadeInUp 0.6s ease-out forwards;
+      transition: color 0.3s ease;
     }
 
-    /* 优化的博客卡片 - 使用与关于页面一致的浅白色透明容器 */
+    .blog-card-link::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      border-radius: 15px;
+    }
     .blog-card {
-      background: rgba(255, 255, 255, 0.08);
+      position: relative;
+      background: var(--blog-card-bg);
+      border: 1px solid var(--blog-card-border);
+      color: var(--text-color);
       backdrop-filter: blur(12px);
-      border: 1px solid rgba(255, 255, 255, 0.15);
       border-radius: 15px;
       padding: 2rem;
       transition: all 0.3s ease;
       box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
       cursor: pointer;
+      opacity: 0;
+      animation: fadeInUp 0.6s ease-out forwards;
     }
 
-    .blog-card-link:hover .blog-card {
-      background: rgba(255, 255, 255, 0.12);
-      border-color: rgba(255, 255, 255, 0.25);
+    .blog-card:hover,
+    .blog-card:focus-within {
+      background: var(--blog-card-hover);
       transform: translateY(-5px);
       box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
     }
@@ -219,17 +237,13 @@ const generatePageUrl = (page: number) => {
       font-weight: 600;
     }
 
-    .blog-card h2 {
-      color: white;
-      transition: color 0.3s ease;
-    }
-
-    .blog-card-link:hover .blog-card h2 {
-      color: #667eea;
+    .blog-card-link:hover,
+    .blog-card-link:focus-visible {
+      color: var(--blog-accent);
     }
 
     .meta {
-      color: rgba(255, 255, 255, 0.6);
+      color: var(--blog-muted);
       font-size: 0.9rem;
       margin-bottom: 1rem;
     }
@@ -237,7 +251,6 @@ const generatePageUrl = (page: number) => {
     .description {
       line-height: 1.6;
       margin-bottom: 1rem;
-      color: rgba(255, 255, 255, 0.8);
     }
 
     .tags {
@@ -249,8 +262,10 @@ const generatePageUrl = (page: number) => {
 
     .tag-item {
       padding: 0.25rem 0.75rem;
-      background: rgba(102, 126, 234, 0.2);
-      color: #667eea;
+      position: relative;
+      z-index: 2;
+      background: var(--blog-tag-bg);
+      color: var(--blog-accent);
       border-radius: 15px;
       font-size: 0.8rem;
       border: 1px solid rgba(102, 126, 234, 0.3);
@@ -258,31 +273,16 @@ const generatePageUrl = (page: number) => {
       display: inline-block;
     }
 
-    /* 暗色主题适配 */
-    html.dark .subtitle {
-      color: rgba(255, 255, 255, 0.7);
-    }
-
-    html.dark .blog-card {
-      background: rgba(255, 255, 255, 0.05);
-      border-color: rgba(255, 255, 255, 0.1);
-    }
-
-    html.dark .blog-card-link:hover .blog-card {
-      background: rgba(255, 255, 255, 0.08);
-      border-color: rgba(255, 255, 255, 0.15);
-    }
-
     /* 分页样式 */
     .pagination {
       margin-top: 3rem;
       padding-top: 2rem;
-      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      border-top: 1px solid var(--blog-card-border);
       text-align: center;
     }
 
     .pagination-info {
-      color: rgba(255, 255, 255, 0.6);
+      color: var(--blog-muted);
       font-size: 0.9rem;
       margin-bottom: 1.5rem;
     }
@@ -302,11 +302,11 @@ const generatePageUrl = (page: number) => {
       min-width: 44px;
       height: 44px;
       padding: 0 12px;
-      background: rgba(255, 255, 255, 0.05);
+      background: var(--blog-card-bg);
       backdrop-filter: blur(10px);
-      border: 1px solid rgba(255, 255, 255, 0.1);
+      border: 1px solid var(--blog-card-border);
       border-radius: 12px;
-      color: rgba(255, 255, 255, 0.8);
+      color: var(--text-color);
       text-decoration: none;
       font-weight: 500;
       font-size: 0.9rem;
@@ -315,17 +315,16 @@ const generatePageUrl = (page: number) => {
     }
 
     .pagination-btn:hover {
-      background: rgba(255, 255, 255, 0.1);
-      border-color: rgba(255, 255, 255, 0.2);
-      color: white;
+      background: var(--blog-card-hover);
+      color: var(--blog-accent);
       transform: translateY(-2px);
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
     }
 
     .pagination-btn.active {
-      background: rgba(102, 126, 234, 0.3);
+      background: var(--blog-tag-bg);
       border-color: rgba(102, 126, 234, 0.5);
-      color: white;
+      color: var(--blog-accent);
       box-shadow: 0 0 20px rgba(102, 126, 234, 0.3);
     }
 
@@ -333,26 +332,6 @@ const generatePageUrl = (page: number) => {
     .pagination-btn.next {
       padding: 0 16px;
       font-weight: 600;
-    }
-
-    /* 暗色主题分页适配 */
-    html.dark .pagination-info {
-      color: rgba(255, 255, 255, 0.6);
-    }
-
-    html.dark .pagination-btn {
-      background: rgba(0, 0, 0, 0.2);
-      border-color: rgba(255, 255, 255, 0.1);
-    }
-
-    html.dark .pagination-btn:hover {
-      background: rgba(0, 0, 0, 0.3);
-      border-color: rgba(255, 255, 255, 0.2);
-    }
-
-    html.dark .pagination-btn.active {
-      background: rgba(102, 126, 234, 0.4);
-      border-color: rgba(102, 126, 234, 0.6);
     }
 
     /* 响应式设计 */

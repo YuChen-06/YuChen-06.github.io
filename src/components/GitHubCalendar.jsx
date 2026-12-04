@@ -295,13 +295,10 @@ const GitHubCalendarComponent = ({ username = "yuchen-06" }) => {
       style={{
         width: '100%',
         minHeight: '150px',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        color: 'rgba(255, 255, 255, 0.9)',
+        color: 'var(--text-color)',
       }}
     >
-      <div style={{ color: 'rgba(255, 255, 255, 0.7)' }}>正在加载 GitHub 贡献数据...</div>
+      <div style={{ textAlign: 'center', paddingTop: '1rem' }}>正在加载 GitHub 贡献数据...</div>
     </div>
   );
 };
