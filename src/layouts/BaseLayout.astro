@@ -1,147 +1,91 @@
 ---
-import Header from "../components/Header.astro";
-import Footer from "../components/Footer.astro";
-import ScrollProgress from "../components/ScrollProgress.jsx";
-import "../styles/ScrollProgress.css";
+import { Footer, Header, ThemeProvider } from 'astro-pure/components/basic'
+import type { SiteMeta } from 'astro-pure/types'
+import BaseHead from '@/components/BaseHead.astro'
+import config from '@/site-config'
 
-export interface Props {
-  pageTitle: string;
-  isHomePage?: boolean;
-  fullWidth?: boolean;
+// Import the global.css file here so that it is included on
+// all pages through the use of the <BaseLayout /> component.
+import '@/assets/styles/global.css'
+import '@/assets/styles/app.css'
+
+interface Props {
+  meta: SiteMeta
+  highlightColor?: string
 }
 
-const { pageTitle, isHomePage = false, fullWidth = false } = Astro.props;
+const {
+  meta: { articleDate, description = config.description, ogImage, title },
+  highlightColor,
+  ...props
+} = Astro.props
 ---
 
-<html lang="zh-cn">
+<html lang={config.locale.lang}>
   <head>
-    <meta charset="utf-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width" />
-    <meta name="generator" content={Astro.generator} />
-    <title>{pageTitle}</title>
+    <BaseHead {articleDate} {description} {ogImage} {title} />
+    <ThemeProvider />
+  </head>
 
-    <!-- 立即应用主题，防止闪烁 -->
-    <script is:inline>
-      (function () {
-        const getTheme = () => {
-          if (typeof localStorage !== "undefined") {
-            const stored = localStorage.getItem("theme");
-            if (stored && ["dark", "light"].includes(stored)) {
-              return stored;
-            }
-          }
-          return window.matchMedia("(prefers-color-scheme: dark)").matches
-            ? "dark"
-            : "light";
-        };
+  <body class='flex justify-center bg-background text-foreground' {...props}>
+    {
+      highlightColor && (
+        <div
+          id='highlight-gradient'
+          class='pointer-events-none absolute start-0 top-0 z-0 h-screen w-full opacity-25'
+          style={`background-image:linear-gradient(${highlightColor},transparent)`}
+        />
+      )
+    }
+    <div
+      id='main-container'
+      class='w-full max-w-[70rem] min-h-[100dvh] flex flex-col justify-between'
+    >
+      <Header />
+      <div class='flex-1 w-full'>
+        <slot />
+      </div>
+      <Footer />
+    </div>
 
-        const theme = getTheme();
-        document.documentElement.classList.toggle("dark", theme === "dark");
-
-        // 存储主题设置
-        if (typeof localStorage !== "undefined") {
-          localStorage.setItem("theme", theme);
-        }
-      })();
-    </script>
-
-    <!-- 预设样式防止闪烁 -->
-    <style>
-      /* Anti-flicker: only set text color initially */
-      html {
-        color: #333333;
+    {/* Set highlight color */}
+    <style define:vars={{ highlightColor }}>
+      :global(.highlight) {
+        --highlight-fg: color-mix(
+          in srgb,
+          var(--highlightColor) 40%,
+          hsl(var(--foreground)/var(--un-text-opacity, 1))
+        );
+        color: var(--highlight-fg, hsl(var(--primary) / var(--un-text-opacity))) !important;
       }
-      html.dark {
-        color: #e0e0e0;
+      :global(.highlight-bg) {
+        background-color: var(
+          --highlightColor,
+          hsl(var(--primary) / var(--un-text-opacity))
+        ) !important;
+      }
+
+      /* Extend safe area for some special screens
+       * https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/env
+       * https://webkit.org/blog/7929/designing-websites-for-iphone-x/
+       */
+      #main-container {
+        padding-top: env(safe-area-inset-top);
+        padding-left: calc(1rem + env(safe-area-inset-left));
+        padding-right: calc(1rem + env(safe-area-inset-right));
+      }
+      @media (min-width: 640px) {
+        #main-container {
+          padding-left: calc(1.75rem + env(safe-area-inset-left));
+          padding-right: calc(1.75rem + env(safe-area-inset-right));
+        }
+      }
+      @media (min-width: 1024px) {
+        #main-container {
+          padding-left: calc(2.5rem + env(safe-area-inset-left));
+          padding-right: calc(2.5rem + env(safe-area-inset-right));
+        }
       }
     </style>
-  </head>
-  <body class={isHomePage ? "home-page" : ""}>
-    {!isHomePage && <ScrollProgress client:only="preact" />}
-    <Header />
-    <main class:list={{ "full-width": fullWidth }}>
-      <slot />
-    </main>
-    <Footer />
   </body>
 </html>
-
-<style>
-  :root {
-    --bg-color: #ffffff;
-    --text-color: #333333;
-    --border-color: #dddddd;
-    --card-bg: #fafafa;
-  }
-
-  html.dark {
-    --bg-color: #1a1a1a;
-    --text-color: #e0e0e0;
-    --border-color: #333333;
-    --card-bg: #2a2a2a;
-  }
-
-  html {
-    font-family: sans-serif;
-    color: var(--text-color);
-  }
-
-  body {
-    /* Body must have background for backdrop-filter to work properly */
-    background-color: var(--bg-color);
-  }
-
-  html.theme-transition {
-    transition:
-      background-color 0.3s ease,
-      color 0.3s ease;
-  }
-
-  html.theme-transition * {
-    transition:
-      background-color 0.3s ease,
-      color 0.3s ease,
-      border-color 0.3s ease;
-  }
-
-  body {
-    margin: 0;
-    padding: 0;
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-    color: var(--text-color);
-    position: relative;
-    overflow-x: hidden; /* 防止光线造成水平滚动 */
-  }
-
-  main {
-    flex: 1;
-    padding: 0;
-    max-width: none;
-    margin: 0 auto;
-    width: 100%;
-  }
-
-  main.full-width {
-    max-width: none;
-    padding: 0;
-  }
-
-  /* 只在需要时添加过渡效果 */
-  .fade-in {
-    animation: fadeIn 0.3s ease-out;
-  }
-
-  @keyframes fadeIn {
-    from {
-      opacity: 0;
-      transform: translateY(10px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
-</style>

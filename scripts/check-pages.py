@@ -1,20 +1,23 @@
 """Check public Pages output without fetching third-party resources."""
-import json
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote, urljoin, urlsplit
 from xml.etree import ElementTree
 
-ROOT = Path("docs")
+ROOT = Path("dist")
 ORIGIN = "https://yuchen-06.github.io"
 OLD_HOST = b"yuchen06.xyz"
 FORBIDDEN = (
     OLD_HOST,
+    b"astro-theme-pure-waline.arthals.ink",
     b"GITLAB_ACCESS_TOKEN",
     b"pages-ci-synthetic-not-a-credential",
     b"PRIVATE-TOKEN",
 )
-ENTRY_PATHS = ("/", "/about/", "/blog/", "/search/", "/tags/", "/rss.xml")
+ENTRY_PATHS = (
+    "/", "/about/", "/blog/", "/search/", "/archives/", "/tags/", "/404.html",
+    "/rss.xml", "/sitemap-index.xml", "/robots.txt", "/pagefind/pagefind.js",
+)
 
 
 class InternalReferences(HTMLParser):
@@ -32,6 +35,7 @@ class InternalReferences(HTMLParser):
             if value and (
                 key in ("href", "component-url", "renderer-url")
                 or (key == "src" and tag in ("script", "iframe", "img", "source"))
+                or (key == "content" and ("property", "og:image") in attrs)
             ):
                 self.links.add(value)
 
@@ -52,7 +56,7 @@ def check_target(href, base, seen):
         return
     path = unquote(url.path)
     target = ROOT.joinpath(path.lstrip("/")).resolve()
-    require(target.is_relative_to(ROOT.resolve()), "Internal path is outside docs.")
+    require(target.is_relative_to(ROOT.resolve()), "Internal path is outside dist.")
     require(
         target.is_file() or (target / "index.html").is_file(),
         f"Missing internal path {path!r}.",
@@ -61,22 +65,7 @@ def check_target(href, base, seen):
 
 
 def main():
-    require(
-        not any(Path(path).exists() for path in ("public/CNAME", "docs/CNAME")),
-        "Custom domain CNAME must not ship or be regenerated.",
-    )
-    require((ROOT / ".nojekyll").is_file(), "Missing docs/.nojekyll.")
-    lock = json.loads(Path("package-lock.json").read_text(encoding="utf-8"))
-    remote_sources = [
-        entry["resolved"]
-        for entry in lock.get("packages", {}).values()
-        if "resolved" in entry
-    ]
-    require(
-        remote_sources
-        and all(urlsplit(ref).netloc == "registry.npmjs.org" for ref in remote_sources),
-        "Unexpected source in package-lock.json.",
-    )
+    require(not (ROOT / "CNAME").exists(), "Unexpected custom domain.")
     for file in ROOT.rglob("*"):
         if file.suffix in (".css", ".html", ".js", ".json", ".map", ".xml"):
             lower = file.read_bytes().lower()
@@ -109,10 +98,16 @@ def main():
     rss_urls.extend(item.findtext("link") for item in items)
     for link in rss_urls:
         require(
-            link and link.startswith(ORIGIN + "/"),
+            link and (link == ORIGIN or link.startswith(ORIGIN + "/")),
             "RSS must use the default HTTPS Pages origin.",
         )
         check_target(link, ORIGIN, tested)
+
+    for sitemap in ROOT.glob("sitemap*.xml"):
+        for entry in ElementTree.parse(sitemap).findall(".//{*}loc"):
+            link = entry.text
+            require(link and (link == ORIGIN or link.startswith(ORIGIN + "/")), f"Unexpected sitemap URL {link!r}.")
+            check_target(link, ORIGIN, tested)
 
     print(f"Checked {len(html_files)} HTML pages, {len(tested)} internal paths, and RSS.")
 

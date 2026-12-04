@@ -1,25 +1,33 @@
 {
-  "name": "proto-plasma",
+  "name": "yuchen-blog",
+  "private": true,
   "type": "module",
-  "version": "0.0.1",
+  "packageManager": "bun@1.4.4",
+  "engines": {
+    "node": ">=22.12.0"
+  },
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
-    "preview": "astro preview",
-    "postbuild": "echo 'Build complete. You can now push the /docs folder to GitHub Pages.'",
-    "astro": "astro"
+    "build": "astro check && astro build",
+    "check": "astro check",
+    "preview": "astro preview"
   },
   "dependencies": {
-    "@astrojs/preact": "^4.1.0",
-    "@astrojs/rss": "^4.0.12",
-    "astro": "^5.12.8",
-    "gsap": "^3.13.0",
-    "ogl": "^1.0.11",
-    "preact": "^10.27.0",
-    "react-github-calendar": "^4.5.9"
-  },
-  "devDependencies": {
-    "gh-pages": "^6.3.0",
-    "wrangler": "^4.27.0"
+    "@astrojs/check": "0.9.9",
+    "@astrojs/markdown-remark": "7.2.0",
+    "@astrojs/rss": "4.0.18",
+    "astro": "6.4.8",
+    "astro-pure": "1.4.9",
+    "katex": "^0.16.47",
+    "rehype-katex": "^7.0.1",
+    "rehype-stringify": "^10.0.1",
+    "remark-math": "^6.0.0",
+    "remark-parse": "^11.0.0",
+    "remark-rehype": "^11.1.2",
+    "sharp": "^0.34.5",
+    "typescript": "^6.0.3",
+    "unified": "^11.0.5",
+    "unist-util-visit": "^5.0.0",
+    "unocss": "^66.10.5"
   }
 }

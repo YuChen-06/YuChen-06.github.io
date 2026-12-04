@@ -1,50 +1,33 @@
-# 雨晨的个人博客
+# 雨晨的博客
 
-记录学习、科研与开源项目的笔记。博客使用 Astro 生成静态页面，由 GitHub Pages 托管。
+记录农业计算机视觉、三维重建和开源项目中的学习与实践。
 
-[首页](https://yuchen-06.github.io/) · [文章](https://yuchen-06.github.io/blog/) · [关于我](https://yuchen-06.github.io/about/) · [RSS](https://yuchen-06.github.io/rss.xml)
+[主页](https://yuchen-06.github.io/) · [文章](https://yuchen-06.github.io/blog/) · [关于](https://yuchen-06.github.io/about/) · [RSS](https://yuchen-06.github.io/rss.xml)
 
-## 本地预览
+## 本地开发
 
-使用 Node.js 22 和 npm，先克隆仓库，再安装锁定的依赖：
+使用 Node.js 24 和 `package.json` 中指定的 Bun 版本。
 
-```bash
-git clone https://github.com/YuChen-06/YuChen-06.github.io.git
-cd YuChen-06.github.io
-npm ci
-npm run dev
+```sh
+bun install --frozen-lockfile
+bun run dev
 ```
 
-打开终端显示的本地地址。日常编辑用 `npm run dev`；要看正式构建效果，执行 `npm run build`，再运行 `npm run preview`。
+正式构建和搜索预览：
 
-## 写文章
-
-在 [`src/pages/posts/`](src/pages/posts/) 新建 Markdown 文件，文件名即文章路径。例如 `research-notes.md` 对应 `/posts/research-notes/`。可以复制一篇现有文章，也可以从下面的元信息开始：
-
-```yaml
----
-layout: ../../layouts/MarkdownPostLayout.astro
-title: "一篇新的笔记"
-pubDate: 2026-12-04
-description: "用一句话介绍本文。"
-author: "Yuchen Meng"
-tags: ["科研笔记"]
----
+```sh
+bun run build
+python3 scripts/check-pages.py
+bun run preview
 ```
 
-如需头图，参考现有文章填写 `image.url` 和 `image.alt`。自己的图片放在 `public/`，用以 `/` 开头的站内路径引用。
+## 内容与发布
 
-## 提交与发布
+- 站点名称、导航和社交链接在 [`src/site.config.ts`](src/site.config.ts)。个人简介在 [`src/pages/about/index.astro`](src/pages/about/index.astro)。
+- 在 [`src/content/blog/`](src/content/blog/) 添加 Markdown 或 MDX。文章至少需要 `title`、`description` 和 `publishDate`。可以从 [首篇文章](src/content/blog/site-relaunch.md) 复制格式。
+- GitHub Pages 使用 GitHub Actions 发布。推送到 `main` 后，工作流检查类型、构建静态文件、验证链接和订阅，再发布 `dist/`。
+- 迁移前的站点在 `archive/pre-astro-pure` 标签中。回滚部署时，可还原该版本并将 Pages 来源恢复为 `main:/docs`。
 
-1. 改 `src/` 或 `public/`；不要直接编辑 `docs/` 中的生成文件。
-2. 执行 `npm run build`，将更新后的 `docs/` 和源码放在同一个 PR。可用 `npm run preview` 检查受影响的页面。
-3. Pages CI 检查提交的产物和重新构建的站点，包括站内链接、RSS 地址和 WebGL 回退测试。合并后，GitHub Pages 从 `main` 的 `/docs` 发布。
+## 主题来源
 
-当前使用 GitHub Pages 的默认地址，不需要 `CNAME`、专用发布分支或构建凭据。
-
-| 位置 | 用途 |
-| --- | --- |
-| `src/pages/` | 页面、Markdown 文章和 RSS |
-| `src/layouts/`、`src/components/` | 页面布局和可复用组件 |
-| `public/` | 静态图片、图标等资源 |
-| `docs/` | Pages 发布用的生成文件 |
+站点代码改编自 [Astro Theme Pure](https://github.com/cworld1/astro-theme-pure/tree/ed7d65b424333271955ba2ff8e9d8832a6bbdfb4)，使用 `astro-pure` 1.4.9。本站调整了静态部署、站点设置、首页和关于页、文章信息及中文文案。主题代码见 [Apache 2.0 许可](LICENSE)。
