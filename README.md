@@ -1,131 +1,50 @@
-# 我的 Astro 博客
+# 雨晨的个人博客
 
-这是一个使用 [Astro](https://astro.build) 构建的个人博客，按照官方教程完成。
+记录学习、科研与开源项目的笔记。博客使用 Astro 生成静态页面，由 GitHub Pages 托管。
 
-[打开博客](https://yuchen-06.github.io/) · [RSS](https://yuchen-06.github.io/rss.xml)
+[首页](https://yuchen-06.github.io/) · [文章](https://yuchen-06.github.io/blog/) · [关于我](https://yuchen-06.github.io/about/) · [RSS](https://yuchen-06.github.io/rss.xml)
 
-## 🚀 功能特性
+## 本地预览
 
-- ✅ **静态站点生成** - 快速加载和 SEO 友好
-- ✅ **响应式设计** - 在所有设备上都能完美显示
-- ✅ **暗色主题** - 支持明暗主题切换
-- ✅ **博客系统** - Markdown 文章支持
-- ✅ **标签系统** - 文章分类和标签页面
-- ✅ **RSS 订阅** - 支持 RSS feed
-- ✅ **组件化** - 可重用的 Astro 组件
-- ✅ **动画效果** - 平滑的页面过渡
-
-## 🛠️ 技术栈
-
-- **框架**: Astro 5.x
-- **样式**: CSS (原生 CSS 变量)
-- **部署**: GitHub Pages
-- **包管理**: npm
-
-## 📁 项目结构
-
-```
-/
-├── public/
-│   └── favicon.svg
-├── src/
-│   ├── components/
-│   │   ├── Header.astro
-│   │   ├── CardNav.jsx
-│   │   ├── Footer.astro
-│   │   ├── Social.astro
-│   │   └── ThemeToggle.astro
-│   ├── layouts/
-│   │   ├── BaseLayout.astro
-│   │   └── MarkdownPostLayout.astro
-│   └── pages/
-│       ├── index.astro
-│       ├── about.astro
-│       ├── blog.astro
-│       ├── rss.xml.js
-│       ├── posts/
-│       │   ├── post-1.md
-│       │   ├── post-2.md
-│       │   └── post-3.md
-│       └── tags/
-│           ├── index.astro
-│           └── [tag].astro
-└── package.json
-```
-
-## 🚀 快速开始
-
-1. 克隆项目
+使用 Node.js 22 和 npm，先克隆仓库，再安装锁定的依赖：
 
 ```bash
 git clone https://github.com/YuChen-06/YuChen-06.github.io.git
 cd YuChen-06.github.io
-```
-
-2. 安装依赖
-
-```bash
 npm ci
-```
-
-3. 启动开发服务器
-
-```bash
 npm run dev
 ```
 
-4. 构建生产版本
+打开终端显示的本地地址。日常编辑用 `npm run dev`；要看正式构建效果，执行 `npm run build`，再运行 `npm run preview`。
 
-```bash
-npm run build
-```
+## 写文章
 
-5. 预览与发布
+在 [`src/pages/posts/`](src/pages/posts/) 新建 Markdown 文件，文件名即文章路径。例如 `research-notes.md` 对应 `/posts/research-notes/`。可以复制一篇现有文章，也可以从下面的元信息开始：
 
-```bash
-npm run preview
-```
-
-GitHub Pages 从 `main` 分支的 `/docs` 目录发布。验证后将构建产物和源码一起提交到 `main`（可通过 PR 合并），无需另建发布分支或添加 `CNAME`。
-
-## 📝 添加新文章
-
-在 `src/pages/posts/` 目录下创建新的 `.md` 文件，使用以下格式：
-
-```markdown
+```yaml
 ---
 layout: ../../layouts/MarkdownPostLayout.astro
-title: "文章标题"
-pubDate: 2024-01-01
-description: "文章描述"
-author: "作者名"
-image:
-  url: "图片URL"
-  alt: "图片描述"
-tags: ["标签1", "标签2"]
+title: "一篇新的笔记"
+pubDate: 2026-12-04
+description: "用一句话介绍本文。"
+author: "Yuchen Meng"
+tags: ["科研笔记"]
 ---
-
-# 文章内容
-
-这里是文章的正文内容...
 ```
 
-## 🎨 主题定制
+如需头图，参考现有文章填写 `image.url` 和 `image.alt`。自己的图片放在 `public/`，用以 `/` 开头的站内路径引用。
 
-项目使用 CSS 变量来支持主题切换，主要变量定义在 `src/layouts/BaseLayout.astro` 中：
+## 提交与发布
 
-```css
-:root {
-  --bg-color: #ffffff;
-  --text-color: #333333;
-  --border-color: #dddddd;
-  --card-bg: #fafafa;
-}
+1. 改 `src/` 或 `public/`；不要直接编辑 `docs/` 中的生成文件。
+2. 执行 `npm run build`，将更新后的 `docs/` 和源码放在同一个 PR。可用 `npm run preview` 检查受影响的页面。
+3. Pages CI 检查提交的产物和重新构建的站点，包括站内链接、RSS 地址和 WebGL 回退测试。合并后，GitHub Pages 从 `main` 的 `/docs` 发布。
 
-html.dark {
-  --bg-color: #1a1a1a;
-  --text-color: #e0e0e0;
-  --border-color: #333333;
-  --card-bg: #2a2a2a;
-}
-```
+当前使用 GitHub Pages 的默认地址，不需要 `CNAME`、专用发布分支或构建凭据。
+
+| 位置 | 用途 |
+| --- | --- |
+| `src/pages/` | 页面、Markdown 文章和 RSS |
+| `src/layouts/`、`src/components/` | 页面布局和可复用组件 |
+| `public/` | 静态图片、图标等资源 |
+| `docs/` | Pages 发布用的生成文件 |
