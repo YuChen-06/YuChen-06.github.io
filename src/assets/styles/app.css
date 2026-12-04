@@ -51,3 +51,12 @@ a {
 body {
   font-family: system-ui, -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
 }
+
+/* Keep Pure's opaque mobile menu and browsers without background blur readable. */
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  #main-container > header-component.not-top:not(.expanded) {
+    background-color: hsl(var(--background) / 0.86);
+    -webkit-backdrop-filter: blur(14px) saturate(1.2);
+    backdrop-filter: blur(14px) saturate(1.2);
+  }
+}

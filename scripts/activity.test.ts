@@ -8,23 +8,26 @@ test('accepts an approved dated aggregate and orders days', () => {
   const updated = '2024-03-01'
   assert.deepEqual(parseActivity(JSON.stringify({
     updated,
-    days: [{ date: updated, count: 0 }, { date: '2024-02-29', count: 2 }]
+    days: [{ date: updated, level: 0 }, { date: '2024-02-29', level: 2 }]
   }), updated), {
     updated,
-    days: [{ date: '2024-02-29', count: 2 }, { date: updated, count: 0 }]
+    days: [{ date: '2024-02-29', level: 2 }, { date: updated, level: 0 }]
   })
 })
 
 test('omits absent aggregates and rejects malformed or extra fields', () => {
   const updated = '2024-03-01'
-  const day = { date: updated, count: 1 }
+  const day = { date: updated, level: 1 }
   assert.equal(parseActivity(undefined, updated), undefined)
   assert.equal(parseActivity('{', updated), undefined)
   for (const data of [
     { updated, days: [] },
     { updated, days: [day, day] },
     { updated, days: [{ ...day, project: 'extra' }] },
-    { updated, days: [{ ...day, count: -1 }] },
+    { updated, days: [{ ...day, count: 1 }] },
+    { updated, days: [{ date: updated, count: 1 }] },
+    { updated, days: [{ ...day, level: -1 }] },
+    { updated, days: [{ ...day, level: 5 }] },
     { updated, days: [{ ...day, date: '2023-02-29' }] },
     { updated, days: [{ ...day, date: '2023-02-28' }] },
     { updated, days: [{ ...day, date: '2024-03-02' }] },

@@ -18,25 +18,21 @@ const chinese = (Astro.currentLocale ?? 'zh-CN').startsWith('zh')
 const labels = chinese ? {
   title: isGitHub ? 'GitHub 公开贡献' : 'GitLab 公开活动',
   updated: '数据更新于',
-  date: '日期',
-  count: isGitHub ? '贡献数' : '事件数',
-  details: isGitHub ? '每日计数' : '每日计数（UTC）',
+  scale: '每格代表一天，颜色越深表示活动越多。',
   unavailable: isGitHub ? '暂无可用的公开贡献数据。' : '暂时无法核实公开项目的活动数据。'
 } : {
   title: isGitHub ? 'Public GitHub contributions' : 'Public GitLab activity',
   updated: 'Data updated',
-  date: 'Date',
-  count: isGitHub ? 'Contributions' : 'Events',
-  details: isGitHub ? 'Daily counts' : 'Daily counts (UTC)',
+  scale: 'Each square is one day. Stronger color indicates more activity.',
   unavailable: isGitHub ? 'Public contribution data is unavailable.' : 'Public project activity could not be verified.'
 }
 
-const cells = activity?.days.map(({ date, count }) => {
+const cells = activity?.days.map(({ date, level }) => {
   const index = (Date.parse(date) - Date.parse(activity.days[0].date)) / 86_400_000
   const offset = (new Date(activity.days[0].date).getUTCDay() + 6) % 7
   return {
     date,
-    count,
+    level,
     column: Math.floor((index + offset) / 7) + 1,
     row: ((index + offset) % 7) + 1
   }
@@ -53,33 +49,17 @@ const cells = activity?.days.map(({ date, count }) => {
         {' · '}{labels.updated} <time datetime={activity.updated}>{activity.updated}</time>
       </p>
 
-      <div class="activity-scroll" aria-hidden="true">
-        <div class="activity-grid">
-          {cells.map(({ date, count, column, row }) => (
+      <div class="activity-scroll" tabindex="0" role="region" aria-labelledby={`${key}-activity-heading`}>
+        <div class="activity-grid" role="img" aria-label={labels.scale}>
+          {cells.map(({ date, level, column, row }) => (
             <span
-              data-active={count > 0 ? '' : undefined}
-              style={{
-                gridColumn: column,
-                gridRow: row,
-                '--strength': Math.min(1, 0.25 + Math.log2(count + 1) / 6)
-              }}
-              title={`${date} · ${count}`}
+              data-level={level}
+              style={{ gridColumn: column, gridRow: row }}
+              title={date}
             />
           ))}
         </div>
       </div>
-
-      <details>
-        <summary>{labels.details}</summary>
-        <table>
-          <thead><tr><th scope="col">{labels.date}</th><th scope="col">{labels.count}</th></tr></thead>
-          <tbody>
-            {activity.days.map(({ date, count }) => (
-              <tr><td><time datetime={date}>{date}</time></td><td>{count}</td></tr>
-            ))}
-          </tbody>
-        </table>
-      </details>
     </>
   ) : <p class="text-sm text-muted-foreground">{labels.unavailable}</p>}
 </section>
@@ -105,7 +85,11 @@ const cells = activity?.days.map(({ date, count }) => {
     background: hsl(var(--muted));
   }
 
-  .activity-grid span[data-active] {
-    background: hsl(var(--primary) / var(--strength));
+  .activity-grid span[data-level]:not([data-level='0']) {
+    background: hsl(var(--primary) / var(--strength, 1));
   }
+
+  [data-level='1'] { --strength: 0.28; }
+  [data-level='2'] { --strength: 0.52; }
+  [data-level='3'] { --strength: 0.76; }
 </style>

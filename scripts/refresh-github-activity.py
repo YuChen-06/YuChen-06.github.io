@@ -1,4 +1,4 @@
-"""Refresh the About page from the anonymous GitHub profile calendar."""
+"""Refresh the blog heatmap from the anonymous GitHub profile calendar."""
 
 import json
 import re
@@ -12,6 +12,10 @@ from urllib.request import Request, urlopen
 URL = "https://github.com/users/YuChen-06/contributions"
 SNAPSHOT = Path(__file__).resolve().parents[1] / "src/data/github-activity.json"
 ONE_DAY = timedelta(days=1)
+
+
+def activity_level(count):
+    return sum(count >= threshold for threshold in (1, 4, 8, 16))
 
 
 class Calendar(HTMLParser):
@@ -68,7 +72,8 @@ def parse_calendar(html, today):
         raise ValueError("incomplete or stale calendar")
 
     return {"updated": today.isoformat(), "days": [
-        {"date": day.isoformat(), "count": days[day]} for day in recent if day >= today - 365 * ONE_DAY
+        {"date": day.isoformat(), "level": activity_level(days[day])}
+        for day in recent if day >= today - 365 * ONE_DAY
     ]}
 
 

@@ -7,7 +7,7 @@ const snapshot = z.strictObject({
   updated: date,
   days: z.array(z.strictObject({
     date,
-    count: z.number().int().nonnegative()
+    level: z.number().int().min(0).max(4)
   })).min(1).max(366)
 })
 

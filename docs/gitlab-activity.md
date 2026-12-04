@@ -1,6 +1,16 @@
 # GitLab 公开活动
 
-About 页可选显示每天的 GitLab 事件合计。统计日期按 UTC 计算，数据覆盖最近一次更新前最多 366 天。事件可以包括推送、议题和合并请求等 GitLab 贡献动作。一次推送可能包含多次提交。
+首页与 About 可以显示过去最多 366 天的 GitLab 活动颜色等级，日期按 UTC 计算。推送和议题等活动按事件统计。一条推送事件可能包含多次提交。
+
+## GitLab 18.11 设置
+
+1. 在 GitLab 的 **Edit profile** 查看 **Private profile**。如果希望访客能查看个人主页，取消勾选。保持 **Include private contributions on my profile** 关闭，避免 GitLab 原生日历把私有活动混进汇总。[GitLab 18.11 用户资料](https://archives.docs.gitlab.com/18.11/user/profile/)
+2. 用未登录窗口访问个人主页及 `/users/<username>/calendar.json`。如果仍跳到登录页，请让实例管理员查看 **Admin → Settings → General → Visibility and access controls → Restricted visibility levels** 是否限制了 **Public**，并检查实例入口是否要求 SSO。限制 Public 会让个人主页只对登录用户可见。学校的实例可以保持原有策略，博客仍能用在校内生成的静态快照。[GitLab 18.11 可见性设置](https://archives.docs.gitlab.com/18.11/administration/settings/visibility_and_access_controls/)
+3. 确认哪些项目已获准对外公开。使用 GitLab 18.11 的 `GET /users/:id/events` 取得自己的活动时，从到得了实例的环境用短期 `read_user` 令牌。先按作者和获准项目过滤，再核对项目的 **Visibility level** 确为 **Public**。跳过 Internal、Private、无项目和无法核实的条目。该 API 缺少部分活动，例如合并请求事件，图表只反映所用数据源覆盖的活动。[GitLab 18.11 Events API](https://archives.docs.gitlab.com/18.11/api/events/)
+
+贡献日历接口只返回每日合计，无法按项目核验。匿名访问成功可证明访客能获取日历，但本站的快照仍需独立核实活动来源。
+
+## 探测与发布
 
 匿名探测检查 GitLab 个人页、活动日历、用户 API 和版本 API 的 HTTP 状态。
 
@@ -12,10 +22,10 @@ GITLAB_PROFILE_URL=https://gitlab.example.org/username node scripts/probe-gitlab
 
 GitHub Actions 的 main 推送和手动构建也可以做同样的匿名探测。在仓库的 Actions Secret 中设置 `GITLAB_PROFILE_URL`，值为个人主页地址。探测过程不需要用户名、密码或令牌。
 
-只有在确认来源的项目是公开的、活动属于本人、用户同意公布每日合计后，才将审核过的汇总放进 `src/data/gitlab-activity.json`。文件结构为 `{ "updated": "YYYY-MM-DD", "days": [{ "date": "YYYY-MM-DD", "count": 0 }] }`。无数据的日期留空，已核实的零活动日可填 0。组件只用通过校验的静态数据绘制热力图，缺失或无效时提示无法核实数据。更新失败时保留已批准的快照，并继续显示原快照的更新时间。
+将已获准发布的日期和颜色等级保存到 `src/data/gitlab-activity.json`。文件结构为 `{ "updated": "YYYY-MM-DD", "days": [{ "date": "YYYY-MM-DD", "level": 0 }] }`。等级依次对应 0、1–3、4–7、8–15、16 次以上活动。缺少可靠数据的日期留空。没有有效快照时，页面提示暂无法核实。更新失败时继续显示已批准快照的原更新时间。
 
-如有新的构建脚本需要鉴权，在 GitHub Actions Secret 中提供最小权限凭据。构建产物和日志只保留经过审核的日期与计数，浏览器通过静态 HTML 读取。先确认过滤器会排除私有项目及可见性不明的事件，再汇总。
+将原始事件和令牌留在有权限的导出环境。若之后配置自动刷新，令牌只通过构建环境的 Secret 提供。站点、仓库和日志里只发布批准的快照或探测状态。
 
-2026-12-04 的本机匿名请求中，个人页和日历均返回 302，用户 API 返回 403，版本 API 返回 401。GitHub Actions 的四项请求均不可达。当前没有能核实公开项目范围的活动快照。
+2026-12-04 的本机匿名请求中，个人页和日历均返回 302，用户 API 返回 403，版本 API 返回 401。GitHub Actions 中个人页和日历请求失败，用户和版本 API 分别返回 403 和 401。当前没有能核实公开项目范围的活动快照。
 
 GitHub 计数来源与更新方式见[公开贡献日历](github-activity.md)。
