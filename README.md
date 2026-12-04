@@ -30,9 +30,9 @@ bun run preview
 
 ## 发布与回滚
 
-面向 `main` 的 PR 会构建和检查。合入 `main` 或从 `main` 手动运行工作流时发布到 GitHub Pages。自定义域名的切换和回滚见[域名迁移说明](docs/domain-cutover.md)。
+通过本地检查后直接提交并推送到 `main`。推送到 `main` 或从 `main` 手动运行工作流时，GitHub Actions 会构建、检查并发布到 GitHub Pages。自定义域名的切换和回滚见[域名迁移说明](docs/domain-cutover.md)。
 
-合并后若需回滚，用新的分支运行 `git revert <合入的提交>`，通过 PR 合回 `main`，让相同工作流重新构建和发布。上一版 Pure 的实际部署提交为 `c47eaec`。更早的站点在 `archive/pre-astro-pure`，使用该版本时须恢复 Pages 的 `main:/docs` 发布方式。
+发布后若需回滚，在最新的 `main` 上运行 `git revert <需撤销的提交>`，将回滚提交推送到 `main`。同一工作流会重新构建和发布。更早的站点在 `archive/pre-astro-pure`，使用该版本时须恢复 Pages 的 `main:/docs` 发布方式。
 
 ## 主题与许可
 
