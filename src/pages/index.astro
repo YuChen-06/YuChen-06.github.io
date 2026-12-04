@@ -6,47 +6,60 @@ import { PostPreview } from 'astro-pure/components/pages'
 import { getBlogCollection, sortMDByDate } from 'astro-pure/server'
 import { Button, Icon, Label } from 'astro-pure/user'
 import avatar from '@/assets/avatar.png'
+import GitHubActivity from '@/components/about/GitHubActivity.astro'
+import GitLabActivity from '@/components/about/GitLabActivity.astro'
 import Section from '@/components/home/Section.astro'
 import ProjectCard from '@/components/projects/ProjectCard.astro'
-import { projects } from '../data/projects'
 import PageLayout from '@/layouts/BaseLayout.astro'
 import config, { github } from '@/site-config'
+import { projects } from '../data/projects'
 
 const posts = sortMDByDate(await getBlogCollection()).slice(0, 5)
 ---
 
 <PageLayout meta={{ title: 'Home' }} highlightColor='#659EB9'>
-  <main class='flex w-full flex-col items-center'>
-    <section class='animate mb-10 flex flex-col items-center gap-y-5 text-center' id='content-header'>
+  <main class='mx-auto flex w-full max-w-4xl flex-col gap-y-10 pb-6 sm:gap-y-12'>
+    <section
+      class='animate flex flex-col items-start gap-5 py-5 sm:flex-row sm:items-center sm:gap-7 sm:py-8'
+      id='content-header'
+    >
       <Image
         src={avatar}
         alt={config.logo.alt ?? ''}
         width={112}
         height={112}
-        class='size-28 rounded-full border p-1'
+        class='size-20 shrink-0 rounded-full border p-1 sm:size-28'
         loading='eager'
         fetchpriority='high'
       />
-      <h1 class='text-3xl font-medium'>{config.author}</h1>
-      <div class='text-muted-foreground'>
-        <p>{config.description}</p>
-        <p lang='en'>Notes on learning and open source.</p>
+      <div class='flex min-w-0 flex-col gap-y-3'>
+        <h1 class='text-3xl font-medium sm:text-4xl'>{config.author}</h1>
+        <div class='text-muted-foreground'>
+          <p>{config.description}</p>
+          <p lang='en'>Notes on learning and open source.</p>
+        </div>
+        <div class='flex flex-wrap gap-2'>
+          <Label title='GitHub' as='a' href={github}>
+            <Icon name='github' class='size-4' slot='icon' />
+          </Label>
+          <Label title='About' as='a' href='/about/' />
+          <Label title='RSS' as='a' href='/rss.xml'>
+            <Icon name='rss' class='size-4' slot='icon' />
+          </Label>
+        </div>
       </div>
-      <Label title='GitHub' as='a' href={github}>
-        <Icon name='github' class='size-5' slot='icon' />
-      </Label>
     </section>
 
-    <div id='content' class='animate flex w-full flex-col gap-y-10 md:w-4/5'>
-      <Section title='Projects'>
+    <div id='content' class='animate flex min-w-0 flex-col gap-y-8 sm:gap-y-10'>
+      <Section title='Projects' class='border-t border-border pt-6'>
         <div class='flex min-w-0 flex-1 flex-col gap-3'>
-          <div class='grid gap-3 sm:grid-cols-2'>
+          <div class='grid gap-3 sm:grid-cols-2 lg:grid-cols-3'>
             {projects.slice(0, 3).map((project) => <ProjectCard {project} compact />)}
           </div>
-          <Button title='All Projects' class='w-fit self-end' href='/projects' variant='ahead' />
+          <Button title='All Projects' class='w-fit self-end' href='/projects/' variant='ahead' />
         </div>
       </Section>
-      <Section title='Recent Posts'>
+      <Section title='Recent Posts' class='border-t border-border pt-6'>
         {
           posts.length ? (
             <ul class='flex flex-col gap-y-1.5 sm:gap-y-2'>
@@ -54,7 +67,13 @@ const posts = sortMDByDate(await getBlogCollection()).slice(0, 5)
             </ul>
           ) : <p class='text-muted-foreground'>No published posts yet.</p>
         }
-        <Button title='Blog' class='w-fit self-end' href='/blog' variant='ahead' />
+        <Button title='Blog' class='w-fit self-end' href='/blog/' variant='ahead' />
+      </Section>
+      <Section title='Contributions' class='border-t border-border pt-6'>
+        <div class='flex min-w-0 flex-col gap-y-6'>
+          <GitHubActivity />
+          <GitLabActivity />
+        </div>
       </Section>
     </div>
   </main>

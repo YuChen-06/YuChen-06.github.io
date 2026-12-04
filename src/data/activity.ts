@@ -11,7 +11,7 @@ const snapshot = z.strictObject({
   })).min(1).max(366)
 })
 
-export function parseGitLabActivity(source: string | undefined, today = new Date().toISOString().slice(0, 10)) {
+export function parseActivity(source: string | undefined, today = new Date().toISOString().slice(0, 10)) {
   if (!source) return undefined
   let input: unknown
   try {

@@ -1,25 +1,31 @@
 ---
 // The Astro Theme Pure about page, adapted for this blog.
+import GitHubActivity from '@/components/about/GitHubActivity.astro'
 import GitLabActivity from '@/components/about/GitLabActivity.astro'
 import PageLayout from '@/layouts/CommonPage.astro'
 import config, { github } from '@/site-config'
 
 const headings = [
-  { depth: 2, slug: 'interests', text: 'Interests' },
+  { depth: 2, slug: 'profile', text: 'Profile' },
+  { depth: 2, slug: 'contributions', text: 'Contributions' },
   { depth: 2, slug: 'about-this-site', text: 'About This Site' }
 ]
 ---
 
 <PageLayout title='About' {headings}>
+  <h2 id='profile'>Profile</h2>
   <p>我是 {config.author}，这里记录我的学习与开源实践。</p>
   <p lang='en'>I’m {config.author}. I write about what I learn and build.</p>
+  <p id='interests'>公开项目和代码可以在 <a href='/projects/'>Projects</a> 和 <a href={github}>GitHub</a> 查看。</p>
   <p lang='en'>Feel free to contact me~</p>
 
-  <h2 id='interests'>Interests</h2>
-  <p>公开项目和代码可以在 <a href='/projects'>Projects</a> 或 <a href={github}>GitHub</a> 查看。</p>
-  <GitLabActivity />
+  <h2 id='contributions'>Contributions</h2>
+  <div class='not-prose flex min-w-0 flex-col gap-y-6'>
+    <GitHubActivity />
+    <GitLabActivity />
+  </div>
 
   <h2 id='about-this-site'>About This Site</h2>
-  <p>可以从 <a href='/blog'>Blog</a> 浏览文章，或使用 <a href='/rss.xml'>RSS</a> 订阅。</p>
+  <p>可以从 <a href='/blog/'>Blog</a> 浏览文章，或使用 <a href='/rss.xml'>RSS</a> 订阅。</p>
   <p>除非另有说明，原创文章采用 <a href='https://creativecommons.org/licenses/by-nc/4.0/'>CC BY-NC 4.0</a> 许可。</p>
 </PageLayout>

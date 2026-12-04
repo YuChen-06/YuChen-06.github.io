@@ -5,6 +5,8 @@ on:
     branches: [main]
   push:
     branches: [main]
+  schedule:
+    - cron: '23 14 * * *'
   workflow_dispatch:
 
 permissions:
@@ -33,6 +35,19 @@ jobs:
         with:
           bun-version-file: package.json
       - run: bun install --frozen-lockfile --registry https://registry.npmjs.org
+      - name: Refresh GitHub profile contributions
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        run: python3 scripts/refresh-github-activity.py || echo "::warning::Using the dated GitHub contribution fallback."
+      - name: Probe anonymous GitLab access
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+        env:
+          GITLAB_PROFILE_URL: ${{ secrets.GITLAB_PROFILE_URL }}
+        run: |
+          if [[ -n "$GITLAB_PROFILE_URL" ]]; then
+            node scripts/probe-gitlab.mjs
+          else
+            echo 'GitLab probe skipped. No profile is configured.'
+          fi
       - name: Verify public data snapshots
         run: bun test scripts
       - run: bun run build
