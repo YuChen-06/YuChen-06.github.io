@@ -28,8 +28,8 @@ jobs:
         with:
           bun-version-file: package.json
       - run: bun install --frozen-lockfile --registry https://registry.npmjs.org
-      - name: Verify GitLab snapshot validation
-        run: bun test scripts/gitlab-activity.test.ts
+      - name: Verify public data snapshots
+        run: bun test scripts
       - name: Probe GitLab anonymously
         if: github.event_name == 'push' && startsWith(github.ref, 'refs/heads/refactor/') && env.GITLAB_PROFILE_URL != ''
         env:

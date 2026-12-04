@@ -1,0 +1,33 @@
+---
+import snapshot from '../../data/friend-circle.json'
+import { friendCircleSnapshot, friendCircleTime } from '../../data/friend-circle'
+
+const { data } = friendCircleSnapshot.safeParse(snapshot)
+---
+
+<div data-pagefind-ignore class='[overflow-wrap:anywhere]'>
+  {
+    data ? (
+      <>
+        <p class='text-sm text-muted-foreground'>
+          Last updated{' '}
+          <time datetime={friendCircleTime(data.statistical_data.last_updated_time)}>
+            {data.statistical_data.last_updated_time.slice(0, 16)} (UTC+8)
+          </time>
+        </p>
+        {data.article_data.length ? (
+          <ul class='space-y-2'>
+            {data.article_data.map(({ title, link, author, created }) => (
+              <li>
+                <a href={link} rel='noreferrer'>{title}</a>
+                <div class='text-sm text-muted-foreground'>
+                  {author} · <time datetime={friendCircleTime(created)}>{created.slice(0, 10)}</time>
+                </div>
+              </li>
+            ))}
+          </ul>
+        ) : <p>No recent posts.</p>}
+      </>
+    ) : <p>{snapshot === null ? 'No feeds configured yet.' : 'Updates are temporarily unavailable.'}</p>
+  }
+</div>
