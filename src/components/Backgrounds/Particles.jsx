@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "preact/hooks";
-import { Renderer, Camera, Geometry, Program, Mesh } from "ogl";
+import { Camera, Geometry, Program, Mesh } from "ogl";
+import { createBackgroundRenderer } from "./createBackgroundRenderer.js";
 
 import './Particles.css';
 
@@ -98,7 +99,13 @@ const Particles = ({
     const container = containerRef.current;
     if (!container) return;
 
-    const renderer = new Renderer({ depth: false, alpha: true });
+    const renderer = createBackgroundRenderer({ depth: false, alpha: true });
+    if (!renderer) {
+      container.dataset.webgl = "unavailable";
+      return;
+    }
+
+    delete container.dataset.webgl;
     const gl = renderer.gl;
     container.appendChild(gl.canvas);
     gl.clearColor(0, 0, 0, 0);
@@ -276,7 +283,8 @@ const Particles = ({
   return (
     <div
       ref={containerRef}
-      className={`particles-container ${className}`}
+      className={`particles-container ${className ?? ""}`}
+      aria-hidden="true"
     />
   );
 };
