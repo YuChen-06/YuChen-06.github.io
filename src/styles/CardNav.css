@@ -516,3 +516,14 @@ html.dark .nav-card {
     display: none;
   }
 }
+
+@media (max-width: 360px) {
+  .card-nav-top {
+    padding-inline: 0.5rem;
+  }
+
+  .card-nav-left,
+  .card-nav-right-actions {
+    gap: 0.625rem;
+  }
+}

@@ -247,23 +247,16 @@ const postsData = allPosts.map((post) => ({
         }
 
         const keyword = this.keywordInput.value.toLowerCase().trim();
-        console.log("Searching for:", keyword);
-        console.log("Available posts:", this.posts.length);
 
-        let filteredPosts = this.posts.filter((post) => {
+        const filteredPosts = this.posts.filter((post) => {
           if (!keyword) return true;
 
           // 搜索标题、描述、内容和标签
           const searchText =
             `${post.title} ${post.description} ${post.content || ""} ${post.tags.join(" ")}`.toLowerCase();
-          const matches = searchText.includes(keyword);
-          if (matches) {
-            console.log("Found match:", post.title);
-          }
-          return matches;
+          return searchText.includes(keyword);
         });
 
-        console.log("Filtered posts:", filteredPosts.length);
         this.displayResults(filteredPosts);
         this.updateURL();
       }
@@ -387,7 +380,7 @@ const postsData = allPosts.map((post) => ({
 
   .search-layout {
     display: grid;
-    grid-template-columns: 1fr 350px;
+    grid-template-columns: minmax(0, 1fr) 350px;
     gap: 2rem;
     margin-bottom: 3rem;
   }
@@ -658,6 +651,7 @@ const postsData = allPosts.map((post) => ({
   }
 
   .search-input {
+    box-sizing: border-box;
     width: 100%;
     padding: 16px 50px 16px 20px;
     border: 2px solid rgba(255, 255, 255, 0.1);
@@ -751,7 +745,7 @@ const postsData = allPosts.map((post) => ({
   /* 响应式设计 */
   @media (max-width: 1024px) {
     .search-layout {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
       gap: 1.5rem;
     }
 
