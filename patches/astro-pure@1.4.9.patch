@@ -1,3 +1,14 @@
+diff --git a/components/basic/Header.astro b/components/basic/Header.astro
+--- a/components/basic/Header.astro
++++ b/components/basic/Header.astro
+@@ -26,7 +26,6 @@
+             <a
+               href={item.link}
+               class='w-full flex-none grow py-2 text-right font-medium transition-none hover:text-primary sm:w-fit sm:px-3'
+-              aria-label='Nav menu item'
+               data-astro-prefetch
+             >
+               {item.title}
 diff --git a/index.ts b/index.ts
 index 4b472d6ede457bed7f6a759cbebda0175bf4fc83..efff9cdb265d4013000bccbe757c1858f87a82d9 100644
 --- a/index.ts
