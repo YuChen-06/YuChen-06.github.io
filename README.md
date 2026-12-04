@@ -1,4 +1,4 @@
-# yuchen
+# Yc
 
 个人博客与项目索引。 [Blog](https://yuchen-06.github.io/blog/) · [Projects](https://yuchen-06.github.io/projects/) · [Links](https://yuchen-06.github.io/links/) · [About](https://yuchen-06.github.io/about/) · [RSS](https://yuchen-06.github.io/rss.xml)
 
@@ -30,7 +30,7 @@ bun run preview
 
 ## 发布与回滚
 
-推送 `refactor/*` 和向 `main` 提 PR 都会构建并检查。只有 `main` 的推送或手动运行会发布构建产物到 GitHub Pages。
+面向 `main` 的 PR 会构建和检查。合入 `main` 或从 `main` 手动运行工作流时发布到 GitHub Pages。自定义域名的切换和回滚见[域名迁移说明](docs/domain-cutover.md)。
 
 合并后若需回滚，用新的分支运行 `git revert <合入的提交>`，通过 PR 合回 `main`，让相同工作流重新构建和发布。上一版 Pure 的实际部署提交为 `c47eaec`。更早的站点在 `archive/pre-astro-pure`，使用该版本时须恢复 Pages 的 `main:/docs` 发布方式。
 

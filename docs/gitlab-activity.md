@@ -8,7 +8,7 @@ About 页可选显示每天的 GitLab 事件合计。统计日期按 UTC 计算�
 GITLAB_PROFILE_URL=https://gitlab.example.org/username node scripts/probe-gitlab.mjs
 ```
 
-在 GitHub Actions 中，可临时设置 `BLOG_GITLAB_PROBE_PROFILE` 为待确认的个人主页 URL。推送 `refactor/*` 分支会运行同一个匿名探测。该值只是地址，不是鉴权凭据。探测结果只显示状态码，3xx 响应保留为跳转。GitLab 日历的可见性还受个人资料设置影响。
+探测结果只显示状态码，3xx 响应保留为跳转。GitLab 日历的可见性还受个人资料设置影响。
 
 只有在确认来源的项目是公开的、活动属于本人、用户同意公布每日合计后，才将审核过的汇总放进 `src/data/gitlab-activity.json`。文件结构为 `{ "updated": "YYYY-MM-DD", "days": [{ "date": "YYYY-MM-DD", "count": 0 }] }`。无数据的日期留空，已核实的零活动日可填 0。组件读取严格校验的静态数据，缺失或无效时隐藏。更新失败时保留已批准的快照，并继续显示原快照的更新时间。
 

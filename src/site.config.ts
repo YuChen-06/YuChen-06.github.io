@@ -2,10 +2,11 @@
 import type { Config, IntegrationUserConfig, ThemeUserConfig } from 'astro-pure/types'
 
 export const github = 'https://github.com/YuChen-06'
+export const siteName = 'Yc'
 
 export const theme: ThemeUserConfig = {
-  title: 'yuchen',
-  author: 'yuchen',
+  title: siteName,
+  author: siteName,
   description: '记录学习与开源实践。',
   favicon: '/favicon.png',
   socialCard: '/images/social-card.png',
@@ -15,7 +16,7 @@ export const theme: ThemeUserConfig = {
     dateLocale: 'zh-CN',
     dateOptions: { year: 'numeric', month: 'numeric', day: 'numeric', timeZone: 'UTC' }
   },
-  logo: { src: '/src/assets/avatar.png', alt: 'yuchen’s GitHub avatar' },
+  logo: { src: '/src/assets/avatar.png', alt: `${siteName}’s GitHub avatar` },
   header: {
     menu: [
       { title: 'Blog', link: '/blog' },

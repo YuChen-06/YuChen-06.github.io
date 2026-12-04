@@ -1,11 +1,13 @@
 """Check public Pages output without fetching third-party resources."""
 from html.parser import HTMLParser
+from os import getenv
 from pathlib import Path
 from urllib.parse import unquote, urljoin, urlsplit
 from xml.etree import ElementTree
 
 ROOT = Path("dist")
-ORIGIN = "https://yuchen-06.github.io"
+DEFAULT_ORIGIN = "https://yuchen-06.github.io"
+ORIGIN = getenv("BLOG_SITE_ORIGIN") or DEFAULT_ORIGIN
 OLD_HOST = b"yuchen06.xyz"
 FORBIDDEN = (
     OLD_HOST,
@@ -26,8 +28,18 @@ class InternalReferences(HTMLParser):
         self.links = set()
         self.open_anchors = 0
         self.invalid_anchors = False
+        self.canonical = []
+        self.open_graph_url = []
+        self.rss = []
 
     def handle_starttag(self, tag, attrs):
+        attributes = dict(attrs)
+        if tag == "link" and attributes.get("rel") == "canonical":
+            self.canonical.append(attributes.get("href"))
+        if tag == "meta" and attributes.get("property") == "og:url":
+            self.open_graph_url.append(attributes.get("content"))
+        if tag == "link" and attributes.get("type") == "application/rss+xml":
+            self.rss.append(attributes.get("href"))
         if tag == "a":
             self.invalid_anchors |= self.open_anchors > 0
             self.open_anchors += 1
@@ -65,7 +77,8 @@ def check_target(href, base, seen):
 
 
 def main():
-    require(not (ROOT / "CNAME").exists(), "Unexpected custom domain.")
+    require(ORIGIN in (DEFAULT_ORIGIN, "https://ychub.xyz"), "Unsupported canonical origin.")
+    require(not (ROOT / "CNAME").exists(), "The Pages workflow manages custom domains outside the artifact.")
     for file in ROOT.rglob("*"):
         if file.suffix in (".css", ".html", ".js", ".json", ".map", ".xml"):
             lower = file.read_bytes().lower()
@@ -87,18 +100,26 @@ def main():
             f"Nested or unmatched link elements in {file}.",
         )
         base = ORIGIN + "/" + str(file.relative_to(ROOT)).removesuffix("index.html")
+        if file.name == "404.html":
+            require(not parser.canonical and not parser.open_graph_url, "Unexpected 404 canonical URL.")
+        else:
+            for urls in (parser.canonical, parser.open_graph_url):
+                require(len(urls) == 1 and urls[0] and urls[0].rstrip("/") == base.rstrip("/"),
+                        f"Incorrect page URL in {file}.")
+        require(parser.rss == [f"{ORIGIN}/rss.xml"], f"Incorrect RSS discovery URL in {file}.")
         for href in parser.links:
             check_target(href, base, tested)
 
     channel = ElementTree.parse(ROOT / "rss.xml").find("channel")
     require(channel is not None, "Missing RSS channel.")
+    require(channel.findtext("title") == "Yc", "Incorrect RSS title.")
     rss_urls = [channel.findtext("link")]
     items = channel.findall("item")
     rss_urls.extend(item.findtext("link") for item in items)
     for link in rss_urls:
         require(
             link and (link == ORIGIN or link.startswith(ORIGIN + "/")),
-            "RSS must use the default HTTPS Pages origin.",
+            "RSS must use the configured HTTPS origin.",
         )
         check_target(link, ORIGIN, tested)
 
@@ -107,6 +128,9 @@ def main():
             link = entry.text
             require(link and (link == ORIGIN or link.startswith(ORIGIN + "/")), f"Unexpected sitemap URL {link!r}.")
             check_target(link, ORIGIN, tested)
+
+    require(f"Sitemap: {ORIGIN}/sitemap-index.xml" in (ROOT / "robots.txt").read_text(),
+            "robots.txt must use the configured origin.")
 
     for removed in ("blog/site-relaunch", *(f"posts/post-{n}" for n in range(1, 5))):
         require(not (ROOT / removed).exists(), f"Archived article is still published: {removed}.")

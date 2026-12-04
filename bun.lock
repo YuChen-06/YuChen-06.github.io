@@ -3,7 +3,7 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "astro-theme-pure",
+      "name": "yc",
       "dependencies": {
         "@astrojs/check": "0.9.12",
         "@astrojs/markdown-remark": "7.3.10",

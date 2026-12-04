@@ -1,3 +1,5 @@
+import { siteName } from '@/site-config'
+
 interface Project {
   name: string
   group: '科研' | '开源' | '其他'
@@ -45,7 +47,7 @@ export const projects: Project[] = [
     ]
   },
   {
-    name: 'yuchen',
+    name: siteName,
     group: '其他',
     summary: '使用 Astro Theme Pure 的个人博客与项目索引。',
     contribution: '整理站点内容和项目入口，维护静态构建、搜索、订阅和发布流程。',

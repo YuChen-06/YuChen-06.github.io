@@ -4,11 +4,15 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [main, "refactor/**"]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
   contents: read
+
+concurrency:
+  group: blog-pages-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build:
@@ -16,6 +20,7 @@ jobs:
     timeout-minutes: 10
     env:
       ASTRO_TELEMETRY_DISABLED: '1'
+      BLOG_SITE_ORIGIN: ${{ vars.BLOG_SITE_ORIGIN }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -30,11 +35,6 @@ jobs:
       - run: bun install --frozen-lockfile --registry https://registry.npmjs.org
       - name: Verify public data snapshots
         run: bun test scripts
-      - name: Probe GitLab anonymously
-        if: github.event_name == 'push' && startsWith(github.ref, 'refs/heads/refactor/') && env.GITLAB_PROFILE_URL != ''
-        env:
-          GITLAB_PROFILE_URL: ${{ secrets.BLOG_GITLAB_PROBE_PROFILE }}
-        run: node scripts/probe-gitlab.mjs
       - run: bun run build
       - run: python3 scripts/check-pages.py
       - if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
@@ -47,9 +47,6 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    concurrency:
-      group: github-pages
-      cancel-in-progress: false
     permissions:
       contents: read
       pages: write
