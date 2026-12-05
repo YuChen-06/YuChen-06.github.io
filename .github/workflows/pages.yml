@@ -38,6 +38,12 @@ jobs:
       - name: Refresh GitHub profile contributions
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         run: python3 scripts/refresh-github-activity.py || echo "::warning::Using the dated GitHub contribution fallback."
+      - name: Refresh verified public GitLab activity
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          GITLAB_PROFILE_URL: ${{ secrets.GITLAB_PROFILE_URL }}
+          GITLAB_ACTIVITY_TOKEN: ${{ secrets.GITLAB_ACTIVITY_TOKEN }}
+        run: node scripts/refresh-gitlab-activity.mjs || echo "::notice::GitLab activity unavailable; hiding the calendar or keeping the approved snapshot."
       - name: Probe anonymous GitLab access
         if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
         env:
@@ -48,6 +54,12 @@ jobs:
           else
             echo 'GitLab probe skipped. No profile is configured.'
           fi
+      - name: Refresh verified GitLab activity
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          GITLAB_PROFILE_URL: ${{ secrets.GITLAB_PROFILE_URL }}
+          GITLAB_ACTIVITY_TOKEN: ${{ secrets.GITLAB_ACTIVITY_TOKEN }}
+        run: node scripts/refresh-gitlab-activity.mjs || echo "::warning::Using the approved GitLab snapshot or hiding the heatmap."
       - name: Verify public data snapshots
         run: bun test scripts
       - run: bun run build

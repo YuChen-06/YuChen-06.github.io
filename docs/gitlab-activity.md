@@ -24,6 +24,8 @@ GitHub Actions 的 main 推送和手动构建也可以做同样的匿名探测�
 
 将已获准发布的日期和颜色等级保存到 `src/data/gitlab-activity.json`。文件结构为 `{ "updated": "YYYY-MM-DD", "days": [{ "date": "YYYY-MM-DD", "level": 0 }] }`。等级依次对应 0、1–3、4–7、8–15、16 次以上活动。缺少可靠数据的日期留空。没有有效快照时，页面提示暂无法核实。更新失败时继续显示已批准快照的原更新时间。
 
+仓库的 Pages workflow 会在 main 构建中调用 `scripts/refresh-gitlab-activity.mjs`。它只接受 `GITLAB_PROFILE_URL` 和 Actions Secret `GITLAB_ACTIVITY_TOKEN`，按作者与 Public 项目过滤事件；失败时不覆盖已有快照。令牌建议只授予 `read_user`，不进入前端请求、产物或日志。
+
 将原始事件和令牌留在有权限的导出环境。若之后配置自动刷新，令牌只通过构建环境的 Secret 提供。站点、仓库和日志里只发布批准的快照或探测状态。
 
 2026-12-04 的本机匿名请求中，个人页和日历均返回 302，用户 API 返回 403，版本 API 返回 401。GitHub Actions 中个人页和日历请求失败，用户和版本 API 分别返回 403 和 401。当前没有能核实公开项目范围的活动快照。
