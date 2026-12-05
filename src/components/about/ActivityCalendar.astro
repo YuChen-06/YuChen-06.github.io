@@ -16,13 +16,11 @@ const snapshots = import.meta.glob<string>(['/src/data/github-activity.json', '/
 const activity = parseActivity(snapshots[`/src/data/${key}-activity.json`])
 const chinese = (Astro.currentLocale ?? 'zh-CN').startsWith('zh')
 const labels = chinese ? {
-  title: isGitHub ? 'GitHub 公开贡献' : 'GitLab 活动',
-  updated: '数据更新于',
+  title: isGitHub ? 'GitHub' : 'GitLab',
   scale: '每格代表一天，颜色越深表示活动越多。',
   unavailable: isGitHub ? '暂无可用的公开贡献数据。' : '暂时无法核实 GitLab 活动数据。'
 } : {
-  title: isGitHub ? 'Public GitHub contributions' : 'GitLab activity',
-  updated: 'Data updated',
+  title: isGitHub ? 'GitHub' : 'GitLab',
   scale: 'Each square is one day. Stronger color indicates more activity.',
   unavailable: isGitHub ? 'Public contribution data is unavailable.' : 'GitLab activity could not be verified.'
 }
@@ -46,12 +44,6 @@ const colors = ['var(--activity-0)', 'var(--activity-1)', 'var(--activity-2)', '
   <h3 id={`${key}-activity-heading`} class="font-medium">{labels.title}</h3>
   {activity && cells ? (
     <>
-      <p class="text-sm text-muted-foreground">
-        <time datetime={activity.days[0].date}>{activity.days[0].date}</time> –
-        <time datetime={activity.days.at(-1)?.date}>{activity.days.at(-1)?.date}</time>
-        {' · '}{labels.updated} <time datetime={activity.updated}>{activity.updated}</time>
-      </p>
-
       <div class="activity-scroll" tabindex="0" role="region" aria-labelledby={`${key}-activity-heading`}>
         <svg
           class="activity-grid"
