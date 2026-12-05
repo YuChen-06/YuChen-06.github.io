@@ -51,10 +51,18 @@ jobs:
       - name: Build and verify Pages
         run: |
           bun run build
-          BLOG_BUILD_DIR=dist BLOG_PAGES_MIRROR="$BLOG_PAGES_MIRROR" python3 scripts/check-pages.py
+          BLOG_BUILD_DIR=dist python3 scripts/check-pages.py
+          if [[ "$GITHUB_REPOSITORY" == "YuChen-06/yc.github.io" ]]; then
+            mv dist .pages-primary
+            BLOG_PAGES_MIRROR=1 bun x astro build
+            BLOG_BUILD_DIR=dist BLOG_PAGES_MIRROR=1 python3 scripts/check-pages.py
+            mkdir -p .pages-primary/yc.github.io
+            cp -a dist/. .pages-primary/yc.github.io/
+            rm -rf dist
+            mv .pages-primary dist
+          fi
           touch dist/.nojekyll
         env:
-          BLOG_PAGES_MIRROR: ${{ github.event.repository.name == 'yc.github.io' && '1' || '' }}
           PUBLIC_CONTACT_EMAIL: ${{ vars.PUBLIC_CONTACT_EMAIL }}
           PUBLIC_WALINE_SERVER_URL: ${{ vars.PUBLIC_WALINE_SERVER_URL }}
           PUBLIC_UMAMI_SCRIPT_URL: ${{ vars.PUBLIC_UMAMI_SCRIPT_URL }}
