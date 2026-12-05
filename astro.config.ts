@@ -33,7 +33,7 @@ export default defineConfig({
   site,
   output: 'static',
   trailingSlash: 'ignore',
-  prefetch: { defaultStrategy: 'viewport' },
+  prefetch: false,
   image: { responsiveStyles: true },
 
   // [Markdown]

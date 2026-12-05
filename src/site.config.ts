@@ -19,11 +19,11 @@ export const theme: ThemeUserConfig = {
   logo: { src: '/src/assets/avatar.png', alt: `${siteName}’s GitHub avatar` },
   header: {
     menu: [
-      { title: 'Blog', link: '/blog' },
-      { title: 'Projects', link: '/projects' },
-      { title: 'Papers', link: '/papers' },
-      { title: 'Links', link: '/links' },
-      { title: 'About', link: '/about' }
+      { title: 'Blog', link: '/blog/' },
+      { title: 'Projects', link: '/projects/' },
+      { title: 'Papers', link: '/papers/' },
+      { title: 'Links', link: '/links/' },
+      { title: 'About', link: '/about/' }
     ]
   },
   footer: {
