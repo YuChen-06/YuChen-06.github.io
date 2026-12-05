@@ -16,15 +16,15 @@ const snapshots = import.meta.glob<string>(['/src/data/github-activity.json', '/
 const activity = parseActivity(snapshots[`/src/data/${key}-activity.json`])
 const chinese = (Astro.currentLocale ?? 'zh-CN').startsWith('zh')
 const labels = chinese ? {
-  title: isGitHub ? 'GitHub 公开贡献' : 'GitLab 公开活动',
+  title: isGitHub ? 'GitHub 公开贡献' : 'GitLab 活动',
   updated: '数据更新于',
   scale: '每格代表一天，颜色越深表示活动越多。',
-  unavailable: isGitHub ? '暂无可用的公开贡献数据。' : '暂时无法核实公开项目的活动数据。'
+  unavailable: isGitHub ? '暂无可用的公开贡献数据。' : '暂时无法核实 GitLab 活动数据。'
 } : {
-  title: isGitHub ? 'Public GitHub contributions' : 'Public GitLab activity',
+  title: isGitHub ? 'Public GitHub contributions' : 'GitLab activity',
   updated: 'Data updated',
   scale: 'Each square is one day. Stronger color indicates more activity.',
-  unavailable: isGitHub ? 'Public contribution data is unavailable.' : 'Public project activity could not be verified.'
+  unavailable: isGitHub ? 'Public contribution data is unavailable.' : 'GitLab activity could not be verified.'
 }
 
 const cells = activity?.days.map(({ date, level }) => {
