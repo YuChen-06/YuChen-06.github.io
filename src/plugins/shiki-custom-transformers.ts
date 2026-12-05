@@ -18,7 +18,7 @@ function parseMetaString(str = '') {
 }
 
 // Nest a div in the outer layer
-const codeIcons = (process.env.BLOG_PAGES_MIRROR === '1' ? '/yc.github.io' : '') + '/icons/code.svg'
+const codeIcons = '/icons/code.svg'
 
 export const updateStyle = (): ShikiTransformer => {
   return {

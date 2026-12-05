@@ -4,9 +4,9 @@
 
 | 功能 | Actions 变量 | 用途 |
 | --- | --- | --- |
+| 公开联系邮箱 | `PUBLIC_CONTACT_EMAIL` | About 显示邮箱地址，页脚提供邮件图标。两处都使用可点击的邮件链接。 |
 | Waline 评论与阅读量 | `PUBLIC_WALINE_SERVER_URL` | `https://comments.ychub.xyz`。Links 按 `/links/` 保存评论，文章按各自路径保存评论和阅读量。 |
 | Umami 访问统计 | `PUBLIC_UMAMI_SCRIPT_URL` 和 `PUBLIC_UMAMI_WEBSITE_ID` | Umami 网站设置提供的 HTTPS tracker 地址与网站 UUID。生产构建中由浏览器加载。 |
-| Substats 粉丝数 | `PUBLIC_SUBSTATS_ENABLED=true` | 构建时读取本站已公开的 GitHub 账号粉丝数。请求失败时省略数字。 |
 
 ## Waline
 
@@ -16,4 +16,4 @@
 
 Umami 需要独立实例或已有托管账户，站点访问统计可以在其后台查看。服务地址、网站 UUID 和浏览器请求可被访客看到。服务管理令牌、数据库凭据保存在各服务的环境中。
 
-实现参考 Arthals-Ink 的文章评论、页头统计和 About 粉丝卡片。 [Arthals-Ink 源码](https://github.com/zhuozhiyongde/Arthals-Ink/tree/02b4aebb9dffac830ba78fbf8229c3524a69e31e/src)
+实现参考 Arthals-Ink 的文章评论和页头统计。 [Arthals-Ink 源码](https://github.com/zhuozhiyongde/Arthals-Ink/tree/02b4aebb9dffac830ba78fbf8229c3524a69e31e/src)

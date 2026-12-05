@@ -9,7 +9,7 @@ type Props = SiteMeta & { language: string; alternates?: Record<string, string> 
 
 const { articleDate, description, ogImage, title, language, alternates } = Astro.props
 
-const siteTitle = `${title} ${config.titleDelimiter} ${config.title}`
+const siteTitle = title === config.title ? title : `${title} ${config.titleDelimiter} ${config.title}`
 const isNotFound = title === '404'
 const canonicalURL = new URL(rootPath(Astro.url.pathname), Astro.site)
 const socialImageURL = new URL(ogImage ? rootPath(ogImage) : config.socialCard, Astro.site).href
@@ -73,7 +73,7 @@ const socialImageURL = new URL(ogImage ? rootPath(ogImage) : config.socialCard, 
 <link
   rel='alternate'
   type='application/rss+xml'
-  title={config.title}
+  title={config.author}
   href={new URL('/rss.xml', Astro.site)}
 />
 

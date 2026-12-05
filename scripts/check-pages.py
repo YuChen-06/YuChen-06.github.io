@@ -7,9 +7,6 @@ from urllib.parse import unquote, urljoin, urlsplit
 from xml.etree import ElementTree
 
 ROOT = Path(getenv("BLOG_BUILD_DIR") or "dist")
-MIRROR = getenv("BLOG_PAGES_MIRROR") == "1"
-MIRROR_ORIGIN = "https://yuchen-06.github.io"
-MIRROR_BASE = "/yc.github.io"
 DEFAULT_ORIGIN = "https://yuchen-06.github.io"
 ORIGIN = getenv("BLOG_SITE_ORIGIN") or DEFAULT_ORIGIN
 OLD_HOST = b"yuchen06.xyz"
@@ -81,12 +78,9 @@ def require(ok, message):
 
 def check_target(href, base, seen):
     url = urlsplit(urljoin(base, href))
-    if url.scheme not in ("http", "https") or url.netloc not in ({urlsplit(ORIGIN).netloc, urlsplit(MIRROR_ORIGIN).netloc} if MIRROR else {urlsplit(ORIGIN).netloc}):
+    if url.scheme not in ("http", "https") or url.netloc != urlsplit(ORIGIN).netloc:
         return
     path = unquote(url.path)
-    if MIRROR and url.netloc == urlsplit(MIRROR_ORIGIN).netloc:
-        require(path.startswith(MIRROR_BASE + "/"), f"Path outside GitHub Pages mirror: {path!r}.")
-        path = path.removeprefix(MIRROR_BASE)
     target = ROOT.joinpath(path.lstrip("/")).resolve()
     require(target.is_relative_to(ROOT.resolve()), "Internal path is outside dist.")
     require(
@@ -133,8 +127,7 @@ def main():
         if urlsplit(base).path.startswith("/en/"):
             require(parser.language == "en", f"Incorrect English page language in {file}.")
         for href in parser.links:
-            browse_url = MIRROR_ORIGIN + MIRROR_BASE + urlsplit(base).path if MIRROR else base
-            check_target(href, browse_url, tested)
+            check_target(href, base, tested)
 
     for english_path, english_page in pages.items():
         if english_path != "/en" and not english_path.startswith("/en/"):
@@ -150,8 +143,8 @@ def main():
                 f"Incorrect language alternates for {english_path}.",
             )
             require(
-                (target, (MIRROR_ORIGIN + MIRROR_BASE + urlsplit(expected[target]).path if MIRROR else expected[target])) in [
-                    (locale, urljoin(MIRROR_ORIGIN if MIRROR else ORIGIN, href).rstrip("/")) for locale, href in page.language_switches if href
+                (target, expected[target]) in [
+                    (locale, urljoin(ORIGIN, href).rstrip("/")) for locale, href in page.language_switches if href
                 ],
                 f"Missing language switch for {english_path}.",
             )

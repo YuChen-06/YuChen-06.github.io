@@ -72,7 +72,7 @@ const alternates = languageLinks(Astro.url.pathname, !!articleDate)
         </div>
         <div class='flex flex-wrap items-center gap-3'>
           {config.footer.social?.map(({ label, href, icon }) => (
-            <a href={href.startsWith('/') ? sitePath(href) : href} target={href.startsWith('/') ? undefined : '_blank'} rel={href.startsWith('/') ? undefined : 'noopener noreferrer'} aria-label={label} title={label} class='rounded p-1 text-muted-foreground hover:text-foreground'>
+            <a href={href.startsWith('/') ? sitePath(href) : href} target={href.startsWith('https://') ? '_blank' : undefined} rel={href.startsWith('https://') ? 'noopener noreferrer' : undefined} aria-label={label} title={label} class='rounded p-1 text-muted-foreground hover:text-foreground'>
               <Icon name={icon} />
             </a>
           ))}

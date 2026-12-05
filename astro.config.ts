@@ -22,7 +22,6 @@ import {
 } from './src/plugins/shiki-official/transformers.ts'
 import config from './src/site.config.ts'
 
-const mirror = process.env.BLOG_PAGES_MIRROR === '1'
 const site = process.env.BLOG_SITE_ORIGIN || 'https://yuchen-06.github.io'
 if (site !== 'https://yuchen-06.github.io' && site !== 'https://ychub.xyz') {
   throw new Error('BLOG_SITE_ORIGIN must be the GitHub Pages URL or https://ychub.xyz.')
@@ -32,7 +31,6 @@ if (site !== 'https://yuchen-06.github.io' && site !== 'https://ychub.xyz') {
 export default defineConfig({
   // Static output for GitHub Pages
   site,
-  base: mirror ? '/yc.github.io' : '/',
   output: 'static',
   i18n: { defaultLocale: 'zh-CN', locales: ['zh-CN', 'en'] },
   trailingSlash: 'ignore',
