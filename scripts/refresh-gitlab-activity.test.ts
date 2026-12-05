@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-import { isInRange, level, nativeCalendarDays, parseProfile, shouldIncludeProject } from './refresh-gitlab-activity.mjs'
+import { isInRange, makeDailyCounts, nativeCalendarDays, parseProfile, shouldIncludeProject } from './refresh-gitlab-activity.mjs'
 
 test('private projects require the explicit activity opt-in', () => {
   assert.equal(shouldIncludeProject('public'), true)
@@ -12,16 +12,23 @@ test('private projects require the explicit activity opt-in', () => {
   assert.equal(shouldIncludeProject(undefined), false)
 })
 
-test('native GitLab activity thresholds map to levels without publishing counts', () => {
-  assert.deepEqual([0, 1, 9, 10, 19, 20, 29, 30, 100].map(level), [0, 1, 1, 2, 2, 3, 3, 4, 4])
-})
-
 test('native calendar import accepts date-count maps and keeps the requested window', () => {
   const dates = nativeCalendarDays({ '2025-12-04': 5, '2025-12-05': 10, '2025-12-06': 40 }, '2025-12-05', '2025-12-05')
   assert.deepEqual(dates, new Map([['2025-12-05', 10]]))
   assert.equal(nativeCalendarDays([{ date: '2025-12-05', count: 1 }], '2025-12-05', '2025-12-05'), undefined)
   assert.equal(nativeCalendarDays({ '2025-12-05': -1 }, '2025-12-05', '2025-12-05'), undefined)
   assert.equal(nativeCalendarDays({ '2025-02-31': 1 }, '2025-02-01', '2025-02-28'), undefined)
+})
+
+test('daily output preserves exact source counts and fills missing dates with zero', () => {
+  assert.deepEqual(
+    makeDailyCounts('2025-12-05', 3, new Map([['2025-12-05', 12], ['2025-12-07', 4]])),
+    [
+      { date: '2025-12-05', count: 12 },
+      { date: '2025-12-06', count: 0 },
+      { date: '2025-12-07', count: 4 }
+    ]
+  )
 })
 
 test('profile URL must be a plain HTTPS username path', () => {

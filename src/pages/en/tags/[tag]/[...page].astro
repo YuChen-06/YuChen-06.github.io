@@ -1,0 +1,7 @@
+---
+import TaggedPosts, { getStaticPaths as tagPaths } from '../../../tags/[tag]/[...page].astro'
+
+export const getStaticPaths = tagPaths
+---
+
+<TaggedPosts {...Astro.props} />

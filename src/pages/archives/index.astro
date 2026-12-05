@@ -5,29 +5,32 @@ import { getBlogCollection, groupCollectionsByYear, sortMDByDate } from 'astro-p
 import { Button } from 'astro-pure/user'
 import PageLayout from '@/layouts/BaseLayout.astro'
 
+import { localizedPath } from '@/i18n'
+
 export const prerender = true
 
 const allPosts = await getBlogCollection()
 const allPostsByDate = sortMDByDate(allPosts)
 const allPostsByYear = groupCollectionsByYear(allPostsByDate)
 
+const english = Astro.currentLocale === 'en'
 const meta = {
-  description: '按年份查看文章',
-  title: '归档'
+  description: english ? 'Browse posts by year.' : '按年份查看文章',
+  title: english ? 'Archives' : '归档'
 }
 ---
 
 <PageLayout {meta}>
-  <Button title='Back' href='/blog' variant='back' />
+  <Button title='Back' href={localizedPath(english, 'blog')} variant='back' />
 
   <main class='mt-6 lg:mt-10'>
     <div id='content-header' class='animate'>
-      <h1 class='mb-6 text-3xl font-medium'>归档</h1>
+      <h1 class='mb-6 text-3xl font-medium'>{meta.title}</h1>
     </div>
 
-    {allPosts.length === 0 && <p>暂无文章。</p>}
+    {allPosts.length === 0 && <p>{english ? 'No posts yet.' : '暂无文章。'}</p>}
 
-    <section id='content' class='animate' aria-label='文章列表'>
+    <section id='content' class='animate' aria-label={english ? 'Posts' : '文章列表'}>
       {
         allPostsByYear.map(([year, posts]) => (
           <div class='relative mt-20'>
@@ -38,7 +41,7 @@ const meta = {
               <samp>{year}</samp>
             </h2>
             <p class='px-5 text-muted-foreground'>
-              {posts.length} 篇
+              {posts.length} {english ? (posts.length === 1 ? 'post' : 'posts') : '篇'}
             </p>
             <ul class='flex flex-col text-start'>
               {posts.map((p) => (

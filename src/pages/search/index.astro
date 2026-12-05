@@ -5,14 +5,17 @@ import { Button } from 'astro-pure/user'
 import PageLayout from '@/layouts/BaseLayout.astro'
 import { integ } from '@/site-config'
 
+import { localizedPath } from '@/i18n'
+
+const english = Astro.currentLocale === 'en'
 const meta = {
-  description: '按关键词搜索本站文章',
+  description: english ? 'Search this site in Chinese or English.' : '用中英文关键词搜索本站。',
   title: 'Search'
 }
 ---
 
 <PageLayout {meta}>
-  <Button title='Back' href='/blog' variant='back' />
+  <Button title='Back' href={localizedPath(english, 'blog')} variant='back' />
   <main class='mt-6 lg:mt-10'>
     <div id='content-header' class='animate'>
       <h1 class='mb-6 text-3xl font-medium'>Search</h1>
@@ -22,11 +25,11 @@ const meta = {
       {
         integ.pagefind ? (
           <>
-            <p>Search the site in Chinese or English.</p>
+            <p>{meta.description}</p>
             <PFSearch />
           </>
         ) : (
-          <p>搜索暂不可用。</p>
+          <p>{english ? 'Search is unavailable.' : '搜索暂不可用。'}</p>
         )
       }
     </div>

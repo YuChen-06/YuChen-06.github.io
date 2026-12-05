@@ -1,6 +1,8 @@
 ---
 import PageLayout from '@/layouts/CommonPage.astro'
 
+const english = Astro.currentLocale === 'en'
+
 type Paper = {
   title: string
   authors: string
@@ -17,7 +19,7 @@ const visibleGroups = groups.filter(({ papers }) => papers.length)
 ---
 
 <PageLayout title='Papers'>
-  {!visibleGroups.length && <p>暂无公开论文或阅读笔记。</p>}
+  {!visibleGroups.length && <p>{english ? 'No public papers or reading notes yet.' : '暂无公开论文或阅读笔记。'}</p>}
   {visibleGroups.map(({ title, id, papers }) => (
     <section aria-labelledby={id}>
       <h2 id={id}>{title}</h2>

@@ -18,6 +18,7 @@
       "@/public/*": ["./public/*"],
       "@/components/*": ["./src/components/*"],
       "@/layouts/*": ["./src/layouts/*"],
+      "@/i18n": ["./src/i18n.ts"],
       "@/utils": ["./src/utils/index.ts"],
       "@/utils/*": ["./src/utils/*"],
       "@/plugins/*": ["./src/plugins/*"],

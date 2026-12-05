@@ -1,14 +1,52 @@
 diff --git a/components/basic/Header.astro b/components/basic/Header.astro
 --- a/components/basic/Header.astro
 +++ b/components/basic/Header.astro
-@@ -26,7 +26,6 @@
+@@ -2,6 +2,8 @@
+ import config from 'virtual:config'
+
+ import { Icon } from '../user'
++
++const { prefix = '' }: { prefix?: string } = Astro.props
+ ---
+
+ <header-component
+@@ -10,7 +12,7 @@
+   <a
+     class='z-30 text-xl font-medium group-[.not-top]:ms-2 sm:group-[.not-top]:ms-3'
+     style='transition:margin-inline 0.3s'
+-    href='/'
++    href={prefix + '/'}
+     aria-label='Brand'>{config.title}</a
+   >
+
+@@ -24,9 +26,8 @@
+         {
+           config.header.menu.map((item) => (
              <a
-               href={item.link}
+-              href={item.link}
++              href={prefix + item.link}
                class='w-full flex-none grow py-2 text-right font-medium transition-none hover:text-primary sm:w-fit sm:px-3'
 -              aria-label='Nav menu item'
                data-astro-prefetch
              >
                {item.title}
+@@ -34,7 +35,7 @@
+           ))
+         }
+         <div class='flex w-full grow flex-row justify-end gap-x-3 sm:w-fit sm:gap-x-5'>
+-          <a class='px-1 py-2 transition-none sm:px-2' href='/search' title='Search'>
++          <a class='px-1 py-2 transition-none sm:px-2' href={prefix + '/search/'} title='Search'>
+             <span class='sr-only'>Search</span>
+             <Icon name='search' class='size-5' />
+           </a>
+@@ -44,6 +45,7 @@
+
+     {/* buttons */}
+     <div class='z-30 flex gap-x-4 group-[.not-top]:gap-x-2' style='transition:gap 0.3s'>
++      <slot name='language' />
+       <button
+         id='toggleDarkMode'
+         class='group/dark box-content size-5 rounded-md border p-1.5 transition-colors hover:bg-border sm:group-[.not-top]:rounded-xl'
 diff --git a/index.ts b/index.ts
 index 4b472d6ede457bed7f6a759cbebda0175bf4fc83..efff9cdb265d4013000bccbe757c1858f87a82d9 100644
 --- a/index.ts

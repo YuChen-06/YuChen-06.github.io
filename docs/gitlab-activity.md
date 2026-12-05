@@ -1,6 +1,6 @@
 # GitLab activity calendar
 
-The site can show up to 366 days of GitLab activity as color levels. It publishes only dates and levels; it does not publish exact counts, project names, URLs, event details, or repository content. The level bands follow GitLab's native calendar thresholds: 0, 1–9, 10–19, 20–29, and 30 or more activities. These are activity levels, not commit counts.
+The site can show up to 366 days of GitLab activity with exact daily counts and a total. It publishes only dates and counts; it does not publish project names, URLs, event details, or repository content. The `source` field distinguishes counts imported from GitLab's native contributions calendar from counts computed using Events API events. Events are not commits or contributions; they must be labeled as event counts.
 
 ## Data source and visibility
 
@@ -12,11 +12,11 @@ Events are not a complete record of all GitLab contribution types. GitLab docume
 
 ## Configuration
 
-Set `GITLAB_PROFILE_URL` and `GITLAB_ACTIVITY_TOKEN` as GitHub Actions secrets. The token must belong to the same username as the profile URL and should be short-lived with only `read_user` scope. Do not store it in repository files, workflow logs, public JSON, or browser requests. Keep the private-activity variable unset unless you explicitly approve the date-level summary of private project activity for this public site. The variable changes only whether private-project event dates contribute to levels; it never publishes project identifiers or exact counts.
+Set `GITLAB_PROFILE_URL` and `GITLAB_ACTIVITY_TOKEN` as GitHub Actions secrets. Use a short-lived token with `read_user` scope for the same username as the profile URL. Keep the private-activity variable unset unless the owner approves publication of exact daily aggregates for private projects. Public snapshots contain only dates, counts, their sum, and the source type.
 
-The refresh requests a slightly wider API date range, then filters timestamps by UTC date to the exact displayed range. It follows GitLab pagination metadata and fails if pagination is incomplete or reaches its safety cap. It writes a temporary file and atomically replaces the approved snapshot only after all API responses and project visibility checks succeed. If a refresh fails with the opt-in enabled, CI uses the approved `gitlab-activity-fallback.json` snapshot and shows its date in the GitLab heading's tooltip.
+The refresh requests a slightly wider API date range, then filters timestamps by UTC date to the exact displayed range. It follows GitLab pagination metadata and fails if pagination is incomplete or reaches its safety cap. It replaces the selected snapshot only after verifying the source data. The approved native snapshot remains available if the Events API refresh fails.
 
-The public snapshot is `src/data/gitlab-activity.json`, with shape `{ "updated": "YYYY-MM-DD", "days": [{ "date": "YYYY-MM-DD", "level": 0 }] }`. No verified API activity means no new snapshot is written. A successful native calendar import can validly produce an all-zero snapshot.
+The Events API snapshot is `src/data/gitlab-activity.json`; the approved native calendar snapshot is `src/data/gitlab-activity-fallback.json`. Both use `{ "updated": "YYYY-MM-DD", "source": "native-calendar" | "events-api", "total": 12, "days": [{ "date": "YYYY-MM-DD", "count": 1 }] }`. `total` is the sum of daily counts. The site should prefer the approved native snapshot when present because Events API counts do not represent GitLab's native contribution totals. Pages skips API refresh while this native fallback exists, so an Events API refresh cannot replace the approved source. A native import with no dates in the displayed range is rejected; an empty online calendar falls back to the Events API.
 
 ## Owner local import
 
@@ -26,9 +26,9 @@ An owner may save the raw JSON date-to-count map from the native calendar into t
 GITLAB_INCLUDE_PRIVATE_ACTIVITY=true node scripts/refresh-gitlab-activity.mjs --native-file Refs/gitlab-calendar.json
 ```
 
-The command accepts only valid date/count entries in the current display window, requires at least one date, and writes only the approved date/level snapshot. Keep the raw file in `Refs/`; it is ignored by Git and must not be committed or published.
+The command accepts only valid date/count entries in the current display window, requires at least one date, and writes only `src/data/gitlab-activity-fallback.json`. Keep the raw file in `Refs/`; it is ignored by Git and must not be committed or published.
 
-After checking the result, commit only `src/data/gitlab-activity.json` to publish the approved snapshot. CI keeps the committed snapshot until it is replaced or removed. Remove it and unset the opt-in if you stop publishing private activity.
+After checking the result, commit only `src/data/gitlab-activity-fallback.json` to publish the approved native snapshot. The Events API refresh writes its own primary file and cannot overwrite this fallback. CI keeps committed snapshots until they are replaced or removed. Remove the native fallback and unset the opt-in if you stop publishing private activity.
 
 ## Anonymous access probe
 

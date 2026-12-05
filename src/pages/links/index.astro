@@ -3,15 +3,16 @@ import PageLayout from '@/layouts/CommonPage.astro'
 import FriendCircle from '@/components/links/FriendCircle.astro'
 import Waline from '@/components/Waline.astro'
 import { walineServer } from '../../data/public-services'
-import { github, theme } from '@/site-config'
+import { description } from '@/i18n'
+import { github, siteQuote } from '@/site-config'
 
+const english = Astro.currentLocale === 'en'
 const siteUrl = new URL('/', Astro.site ?? Astro.url).href
 const siteAvatar = new URL('/images/friends/yc.webp', siteUrl).href
-const siteName = '云散月明谁点缀，天容海色本澄清'
 const siteFields = [
-  ['Name', siteName],
+  ['Name', siteQuote.replace(' ', '，')],
   ['URL', siteUrl],
-  ['Description', theme.description],
+  ['Description', description(english)],
   ['Avatar', siteAvatar]
 ]
 const application = new URL('https://github.com/YuChen-06/YuChen-06.github.io/issues/new')
@@ -24,13 +25,13 @@ const friends = [
     name: "Axi's Blog",
     url: 'https://axi404.top/links',
     avatar: '/images/friends/axi.webp',
-    description: '技术随笔、科研笔记与生活记录。'
+    description: english ? 'Technical writing, research notes, and everyday life.' : '技术随笔、科研笔记与生活记录。'
   },
   {
     name: 'Arthals’ ink',
     url: 'https://arthals.ink/',
     avatar: '/images/friends/arthals.webp',
-    description: '计算机学习笔记与个人随笔。'
+    description: english ? 'Computer science notes and personal essays.' : '计算机学习笔记与个人随笔。'
   }
 ]
 
@@ -70,12 +71,12 @@ const headings = [
   </ul>
 
   <h2 id='apply-links'>Apply Links</h2>
-  <div class='apply-card not-prose' data-link-application>
+  <div class='apply-card not-prose' data-link-application={english ? 'en' : 'zh-CN'}>
     <div class='apply-heading'>
       <img src='/images/friends/yc.webp' alt='' width='48' height='48' />
       <div>
         <div class='font-medium'>Yc</div>
-        <p class='text-sm text-muted-foreground'>申请时请附上站名、链接、一句简介和头像地址。点击下方字段可复制本站资料。</p>
+        <p class='text-sm text-muted-foreground'>{english ? 'Include your site name, URL, a short description, and an avatar URL. Select a field below to copy my site details.' : '申请时请附上站名、链接、一句简介和头像地址。点击下方字段可复制本站资料。'}</p>
       </div>
     </div>
     <dl class='apply-fields'>
@@ -95,19 +96,21 @@ const headings = [
 
   <h2 id='friend-circle'>Friend Circle</h2>
   <FriendCircle />
-  {walineServer && <Waline language='zh-CN' heading pageview={false} />}
+  {walineServer && <Waline language={english ? 'en' : 'zh-CN'} path='/links/' heading pageview={false} />}
 </PageLayout>
 
 <script>
   document.addEventListener('click', async (event) => {
     if (!(event.target instanceof HTMLButtonElement) || !event.target.dataset.copy) return
-    const status = event.target.closest('[data-link-application]')?.querySelector('[role=status]')
+    const application = event.target.closest<HTMLElement>('[data-link-application]')
+    const status = application?.querySelector('[role=status]')
+    const english = application?.dataset.linkApplication === 'en'
     if (!status) return
     try {
       await navigator.clipboard.writeText(event.target.dataset.copy)
-      status.textContent = '已复制'
+      status.textContent = english ? 'Copied' : '已复制'
     } catch {
-      status.textContent = '无法自动复制，请手动选取文字。'
+      status.textContent = english ? 'Unable to copy. Select the text to copy it manually.' : '无法自动复制，请手动选取文字。'
     }
   })
 </script>

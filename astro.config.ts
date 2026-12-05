@@ -32,6 +32,7 @@ export default defineConfig({
   // Static output for GitHub Pages
   site,
   output: 'static',
+  i18n: { defaultLocale: 'zh-CN', locales: ['zh-CN', 'en'] },
   trailingSlash: 'ignore',
   prefetch: false,
   image: { responsiveStyles: true },

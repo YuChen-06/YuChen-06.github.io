@@ -4,52 +4,47 @@ import { test } from 'node:test'
 
 import { parseActivity } from '../src/data/activity'
 
-test('accepts an approved dated aggregate and orders days', () => {
-  const updated = '2024-03-01'
-  assert.deepEqual(parseActivity(JSON.stringify({
-    updated,
-    days: [{ date: updated, level: 0 }, { date: '2024-02-29', level: 2 }]
-  }), updated), {
-    updated,
-    days: [{ date: '2024-02-29', level: 2 }, { date: updated, level: 0 }]
+const updated = '2024-03-01'
+const day = { date: updated, count: 2 }
+
+test('accepts exact counts and orders days', () => {
+  const first = { date: '2024-02-29', count: 0 }
+  assert.deepEqual(parseActivity(JSON.stringify({ updated, total: 2, days: [day, first] }), 'GitHub', updated), {
+    updated, total: 2, days: [first, day]
   })
 })
 
-test('omits absent aggregates and rejects malformed or extra fields', () => {
-  const updated = '2024-03-01'
-  const day = { date: updated, level: 1 }
-  assert.equal(parseActivity(undefined, updated), undefined)
-  assert.equal(parseActivity('{', updated), undefined)
+test('rejects malformed data, inconsistent totals and extra fields', () => {
+  assert.equal(parseActivity(undefined, 'GitHub', updated), undefined)
+  assert.equal(parseActivity('{', 'GitHub', updated), undefined)
   for (const data of [
-    { updated, days: [] },
-    { updated, days: [day], total: 1 },
-    { updated, days: [day, day] },
-    { updated, days: [{ ...day, project: 'extra' }] },
-    { updated, days: [{ ...day, count: 1 }] },
-    { updated, days: [{ date: updated, count: 1 }] },
-    { updated, days: [{ ...day, level: -1 }] },
-    { updated, days: [{ ...day, level: 5 }] },
-    { updated, days: [{ ...day, date: '2023-02-29' }] },
-    { updated, days: [{ ...day, date: '2023-02-28' }] },
-    { updated, days: [{ ...day, date: '2024-03-02' }] },
-    { updated: '2024-03-02', days: [day] }
+    { updated, total: 0, days: [] },
+    { updated, total: 1, days: [day] },
+    { updated, total: 4, days: [day, day] },
+    { updated, total: 2, days: [{ ...day, project: 'extra' }] },
+    { updated, total: 2, days: [{ ...day, date: '2024-02-28', count: 0 }, day] },
+    { updated, total: 2, days: [{ ...day, date: '2023-02-29' }] },
+    { updated, total: 2, days: [{ ...day, date: '2024-03-02' }] },
+    { updated: '2024-03-02', total: 2, days: [day] }
   ]) {
-    assert.equal(parseActivity(JSON.stringify(data), updated), undefined)
+    assert.equal(parseActivity(JSON.stringify(data), 'GitHub', updated), undefined)
   }
 })
 
-test('accepts a GitHub total without accepting per-day counts', () => {
-  const updated = '2024-03-01'
-  const day = { date: updated, level: 1 }
-  const expected = { updated, days: [day], total: 2 }
-  assert.deepEqual(parseActivity(JSON.stringify(expected), updated, true), expected)
-  assert.equal(parseActivity(JSON.stringify({ ...expected, days: [{ ...day, count: 2 }] }), updated, true), undefined)
+test('preserves the source of exact GitLab counts and accepts the legacy calendar without deriving counts', () => {
+  for (const source of ['native-calendar', 'events-api']) {
+    const expected = { updated, source, total: 2, days: [day] }
+    assert.deepEqual(parseActivity(JSON.stringify(expected), 'GitLab', updated), expected)
+  }
+  const legacy = { updated, days: [{ date: updated, level: 1 }] }
+  assert.deepEqual(parseActivity(JSON.stringify(legacy), 'GitLab', updated), legacy)
+  assert.equal(parseActivity(JSON.stringify(legacy), 'GitHub', updated), undefined)
 })
 
-test('validates the GitHub contribution fallback snapshot', () => {
-  const snapshot = parseActivity(readFileSync(new URL('../src/data/github-activity.json', import.meta.url), 'utf8'), undefined, true)
-  assert.ok(snapshot)
-  assert.ok(snapshot.days.length >= 365)
-  const latest = Date.parse(snapshot.days.at(-1)!.date)
-  assert.equal(latest - Date.parse(snapshot.days[0].date), (snapshot.days.length - 1) * 86_400_000)
+test('validates the checked in GitHub and GitLab snapshots', () => {
+  for (const [platform, name] of [['GitHub', 'github-activity.json'], ['GitLab', 'gitlab-activity-fallback.json']] as const) {
+    const snapshot = parseActivity(readFileSync(new URL('../src/data/' + name, import.meta.url), 'utf8'), platform)
+    assert.ok(snapshot, name)
+    assert.ok(snapshot.days.length >= 365, name)
+  }
 })

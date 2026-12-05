@@ -3,12 +3,12 @@ import { walineServer as serverURL } from '../data/public-services'
 
 interface Props {
   language: string
+  path?: string
   heading?: boolean
   pageview?: boolean
 }
 
-const { language, heading = false, pageview = true } = Astro.props
-const path = Astro.url.pathname
+const { language, path = Astro.url.pathname, heading = false, pageview = true } = Astro.props
 const lang = language === 'en' ? 'en' : 'zh-CN'
 const cdn = 'https://cdn.jsdelivr.net/npm/@waline/client@3.16.3/dist'
 ---

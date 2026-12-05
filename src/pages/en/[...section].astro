@@ -1,0 +1,23 @@
+---
+import Home from '../index.astro'
+import About from '../about/index.astro'
+import Archives from '../archives/index.astro'
+import Links from '../links/index.astro'
+import Papers from '../papers/index.astro'
+import Projects from '../projects/index.astro'
+import Search from '../search/index.astro'
+import Tags from '../tags/index.astro'
+
+const sections = { '': Home, about: About, archives: Archives, links: Links, papers: Papers, projects: Projects, search: Search, tags: Tags }
+
+export function getStaticPaths() {
+  return [undefined, 'about', 'archives', 'links', 'papers', 'projects', 'search', 'tags'].map((section) => ({
+    params: { section }
+  }))
+}
+
+const section = (Astro.params.section ?? '') as keyof typeof sections
+const View = sections[section]
+---
+
+<View />

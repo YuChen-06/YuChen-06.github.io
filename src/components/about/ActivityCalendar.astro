@@ -8,31 +8,32 @@ interface Props {
 const { platform } = Astro.props
 const key = platform.toLowerCase()
 const isGitHub = platform === 'GitHub'
-const snapshots = import.meta.glob<string>(['/src/data/github-activity.json', '/src/data/gitlab-activity.json'], {
+const snapshots = import.meta.glob<string>(['/src/data/github-activity.json', '/src/data/gitlab-activity.json', '/src/data/gitlab-activity-fallback.json'], {
   eager: true,
   import: 'default',
   query: '?raw'
 })
-const activity = parseActivity(snapshots[`/src/data/${key}-activity.json`], undefined, isGitHub)
-const fallbackDate = !isGitHub && process.env.GITLAB_ACTIVITY_STALE === 'true' ? activity?.updated : undefined
-const chinese = (Astro.currentLocale ?? 'zh-CN').startsWith('zh')
-const labels = chinese ? {
-  scale: '每格代表一天。使用方向键查看日期和活动等级。',
-  levels: ['无活动', '低', '中', '高', '很高'],
-  unavailable: isGitHub ? '暂无可用的公开贡献数据。' : '暂时无法核实 GitLab 活动数据。'
-} : {
-  scale: 'Each square is one day. Use the arrow keys to explore dates and activity levels.',
-  levels: ['No activity', 'Low', 'Moderate', 'High', 'Very high'],
-  unavailable: isGitHub ? 'Public contribution data is unavailable.' : 'GitLab activity could not be verified.'
+const approved = !isGitHub && parseActivity(snapshots['/src/data/gitlab-activity-fallback.json'], platform)
+const native = approved && 'total' in approved && 'source' in approved && approved.source === 'native-calendar' ? approved : undefined
+const activity = native ?? parseActivity(snapshots[`/src/data/${key}-activity.json`], platform)
+const fallbackDate = !isGitHub && activity && (native || !('total' in activity)) ? activity.updated : undefined
+const unavailable = isGitHub ? 'Public contribution data is unavailable.' : 'GitLab activity counts could not be verified.'
+const thresholds = isGitHub ? [1, 4, 8, 16] : [1, 10, 20, 30]
+const eventCounts = activity && 'source' in activity && activity.source === 'events-api'
+const countLabel = (count: number) => {
+  const noun = eventCounts ? 'activity event' : 'contribution'
+  return `${count.toLocaleString('en-US')} ${noun}${count === 1 ? '' : 's'}`
 }
 
 const first = Date.parse(activity?.days[0].date ?? '')
 const offset = new Date(first).getUTCDay()
-const cells = activity?.days.map(({ date, level }) => {
+const cells = activity?.days.map((day) => {
+  const { date } = day
   const index = (Date.parse(date) - first) / 86_400_000 + offset
   return {
     date,
-    level,
+    label: 'count' in day ? `${countLabel(day.count)} on ${date}` : date,
+    level: 'count' in day ? thresholds.filter((threshold) => day.count >= threshold).length : day.level,
     column: Math.floor(index / 7),
     row: index % 7
   }
@@ -43,15 +44,14 @@ const months = cells?.filter((cell, index, all) =>
   cell.date.slice(0, 7) !== all[index - 1]?.date.slice(0, 7)
 ) ?? []
 if (months.length > 1 && months[1].column - months[0].column < 3) months.shift()
-const monthFormat = new Intl.DateTimeFormat(!isGitHub && chinese ? 'zh-CN' : 'en', { month: 'short', timeZone: 'UTC' })
+const monthFormat = new Intl.DateTimeFormat('en', { month: 'short', timeZone: 'UTC' })
 const colors = ['var(--activity-0)', 'var(--activity-1)', 'var(--activity-2)', 'var(--activity-3)', 'var(--activity-4)']
-const total = isGitHub && activity && 'total' in activity && typeof activity.total === 'number' ? activity.total : undefined
 const firstYear = activity?.days[0].date.slice(0, 4)
 const lastYear = activity?.days.at(-1)?.date.slice(0, 4)
-const years = firstYear === lastYear ? firstYear : `${firstYear}–${lastYear}`
+const years = firstYear === lastYear ? firstYear : `${firstYear} ~ ${lastYear}`
 ---
 
-<section class="min-w-0" data-platform={key} aria-labelledby={`${key}-activity-heading`} lang={chinese ? 'zh-CN' : 'en'}>
+<section class="min-w-0" data-platform={key} aria-labelledby={`${key}-activity-heading`} lang="en">
   <h2 id={`${key}-activity-heading`} class="font-medium" title={fallbackDate ? `Snapshot · ${fallbackDate}` : undefined}>{platform}</h2>
   {activity && cells ? (
     <activity-calendar>
@@ -62,14 +62,14 @@ const years = firstYear === lastYear ? firstYear : `${firstYear}–${lastYear}`
           width={width}
           height="130"
           role="img"
-          aria-label={labels.scale}
+          aria-label="Each square is one day. Use the arrow keys to explore the calendar."
         >
           {months.map(({ date, column }) => (
             <text x={Math.max(0, Math.min(column * 16, width - 32))} y="14" class="activity-month">
               {monthFormat.format(new Date(`${date}T00:00:00Z`))}
             </text>
           ))}
-          {cells.map(({ date, level, column, row }) => (
+          {cells.map(({ date, label, level, column, row }) => (
             <rect
               x={column * 16}
               y={22 + row * 16}
@@ -78,7 +78,7 @@ const years = firstYear === lastYear ? firstYear : `${firstYear}–${lastYear}`
               rx="2"
               data-date={date}
               data-level={level}
-              data-label={`${date} · ${labels.levels[level]}`}
+              data-label={label}
             />
           ))}
         </svg>
@@ -86,9 +86,8 @@ const years = firstYear === lastYear ? firstYear : `${firstYear}–${lastYear}`
       <div class="activity-tooltip" aria-hidden="true" hidden></div>
       <span class="sr-only" role="status"></span>
       <div class="activity-footer">
-        {total !== undefined && (
-          <span lang="en">{total.toLocaleString('en-US')} {total === 1 ? 'contribution' : 'contributions'} · {years}</span>
-        )}
+        {'total' in activity && typeof activity.total === 'number' && <span>{countLabel(activity.total)} in {years}</span>}
+        {fallbackDate && <span>Snapshot · <time datetime={fallbackDate}>{fallbackDate}</time></span>}
         <div class="activity-legend" aria-hidden="true">
           <span>Less</span>
           {colors.map((color) => <i style={{ background: color }} />)}
@@ -96,7 +95,7 @@ const years = firstYear === lastYear ? firstYear : `${firstYear}–${lastYear}`
         </div>
       </div>
     </activity-calendar>
-  ) : <p class="text-sm text-muted-foreground">{labels.unavailable}</p>}
+  ) : <p class="text-sm text-muted-foreground">{unavailable}</p>}
 </section>
 
 <script>

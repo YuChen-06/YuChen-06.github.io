@@ -10,8 +10,12 @@ __pycache__/
 /test-results/
 /playwright-report/
 /src/data/gitlab-activity.json.tmp
+/src/data/gitlab-activity.json
+/src/data/gitlab-activity-fallback.json.tmp
 
 /Refs/
+/docs/local/
+*.local.md
 
 .dev.vars
 .dev.vars.*

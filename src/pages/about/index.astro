@@ -3,24 +3,33 @@
 import GitHubActivity from '@/components/about/GitHubActivity.astro'
 import GitLabActivity from '@/components/about/GitLabActivity.astro'
 import Substats from '@/components/about/Substats.astro'
+import Tools from '@/components/about/Tools.astro'
 import PageLayout from '@/layouts/CommonPage.astro'
-import config, { github } from '@/site-config'
+import { localizedPath } from '@/i18n'
+import config, { contactEmail, github, location } from '@/site-config'
 
+const english = Astro.currentLocale === 'en'
+const profile = english ? 'Profile' : '个人简介'
+const tools = english ? 'Tools' : '常用工具'
+const about = english ? 'About This Site' : '关于本站'
 const headings = [
-  { depth: 2, slug: 'profile', text: 'Profile' },
+  { depth: 2, slug: 'profile', text: profile },
   { depth: 2, slug: 'github-activity-heading', text: 'GitHub' },
   { depth: 2, slug: 'gitlab-activity-heading', text: 'GitLab' },
-  { depth: 2, slug: 'tools', text: 'Tools' },
-  { depth: 2, slug: 'about-this-site', text: 'About This Site' }
+  { depth: 2, slug: 'tools', text: tools },
+  { depth: 2, slug: 'about-this-site', text: about }
 ]
 ---
 
 <PageLayout title='About' {headings}>
-  <h2 id='profile'>Profile</h2>
-  <p>我是 {config.author}，这里记录我的学习与开源实践。</p>
-  <p lang='en'>I’m {config.author}. I write about what I learn and build.</p>
-  <p id='interests'>公开项目和代码可以在 <a href='/projects/'>Projects</a> 和 <a href={github}>GitHub</a> 查看。</p>
-  <p lang='en'>Feel free to contact me~</p>
+  <h2 id='profile'>{profile}</h2>
+  <p>{english ? `I’m ${config.author}. I write about what I learn and build.` : `我是 ${config.author}，这里记录我的学习与开源实践。`}</p>
+  <p>{english ? 'Location' : '所在地'} · <span lang='en'>{location}</span></p>
+  <p id='interests'>
+    {english ? 'Find my public work on ' : '公开项目和代码可以在 '}
+    <a href={localizedPath(english, 'projects')}>Projects</a> {english ? 'and' : '和'} <a href={github}>GitHub</a>{english ? '.' : ' 查看。'}
+  </p>
+  <p lang='en'>Feel free to <a href={contactEmail ? `mailto:${contactEmail}` : github}>contact me</a>~</p>
   <Substats />
 
   <div id='contributions' class='not-prose my-8 flex min-w-0 flex-col gap-y-8'>
@@ -28,14 +37,20 @@ const headings = [
     <GitLabActivity />
   </div>
 
-  <h2 id='tools'>Tools</h2>
-  <dl class='grid grid-cols-[auto_1fr] gap-x-5 gap-y-2'>
-    <dt>Editor</dt><dd>Visual Studio Code</dd>
-    <dt>Video</dt><dd>DaVinci Resolve</dd>
-    <dt>OS</dt><dd>CachyOS · Ubuntu 22.04 LTS</dd>
-  </dl>
+  <h2 id='tools'>{tools}</h2>
+  <Tools />
 
-  <h2 id='about-this-site'>About This Site</h2>
-  <p>可以从 <a href='/blog/'>Blog</a> 浏览文章，或使用 <a href='/rss.xml'>RSS</a> 订阅。</p>
-  <p>除非另有说明，原创文章采用 <a href='https://creativecommons.org/licenses/by-nc/4.0/'>CC BY-NC 4.0</a> 许可。</p>
+  <h2 id='about-this-site'>{about}</h2>
+  <p>
+    {english ? 'Browse posts in the ' : '可以从 '}<a href={localizedPath(english, 'blog')}>Blog</a>
+    {english ? ' or subscribe via ' : ' 浏览文章，或使用 '}<a href='/rss.xml'>RSS</a>{english ? '.' : ' 订阅。'}
+  </p>
+  <ul aria-label={english ? 'Site mirrors' : '站点分发'}>
+    <li><a href={`https://ychub.xyz${localizedPath(english, 'about')}`}>ychub.xyz</a> · {english ? 'Cloudflare' : '主站 · Cloudflare'}</li>
+    <li><a href={`https://yuchen-06.github.io${localizedPath(english, 'about')}`}>yuchen-06.github.io</a> · GitHub Pages</li>
+  </ul>
+  <p>
+    {english ? 'Unless otherwise stated, original posts are licensed under ' : '除非另有说明，原创文章采用 '}
+    <a href='https://creativecommons.org/licenses/by-nc/4.0/'>CC BY-NC 4.0</a>{english ? '.' : ' 许可。'}
+  </p>
 </PageLayout>

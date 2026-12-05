@@ -1,0 +1,7 @@
+---
+import Blog, { getStaticPaths as blogPaths } from '../../blog/[...page].astro'
+
+export const getStaticPaths = blogPaths
+---
+
+<Blog {...Astro.props} />

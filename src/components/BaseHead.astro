@@ -4,9 +4,9 @@ import type { SiteMeta } from 'astro-pure/types'
 import config from 'virtual:config'
 import { umami } from '../data/public-services'
 
-type Props = SiteMeta & { language: string }
+type Props = SiteMeta & { language: string; alternates?: Record<string, string> }
 
-const { articleDate, description, ogImage, title, language } = Astro.props
+const { articleDate, description, ogImage, title, language, alternates } = Astro.props
 
 const siteTitle = `${title} ${config.titleDelimiter} ${config.title}`
 const isNotFound = title === '404'
@@ -26,6 +26,9 @@ const socialImageURL = new URL(ogImage ?? config.socialCard, Astro.site).href
 <link rel='icon' type={config.favicon.type} href={config.favicon.href} />
 {/* Canonical URL */}
 {isNotFound ? <meta name='robots' content='noindex' /> : <link rel='canonical' href={canonicalURL} />}
+{!isNotFound && alternates && Object.entries(alternates).map(([locale, path]) => (
+  <link rel='alternate' hreflang={locale} href={new URL(path, Astro.site)} />
+))}
 
 {/* Primary Meta Tags */}
 <meta content={siteTitle} name='title' />

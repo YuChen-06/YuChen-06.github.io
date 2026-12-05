@@ -2,6 +2,7 @@
 from html.parser import HTMLParser
 from os import getenv
 from pathlib import Path
+import re
 from urllib.parse import unquote, urljoin, urlsplit
 from xml.etree import ElementTree
 
@@ -16,8 +17,12 @@ FORBIDDEN = (
     b"pages-ci-synthetic-not-a-credential",
     b"PRIVATE-TOKEN",
 )
+CREDENTIAL_PATTERN = re.compile(
+    rb"(?:glpat-|cfat_|cfk_)[a-zA-Z0-9_-]{16,}|(?:remember_user_token|_gitlab_session)=",
+)
+LOCALIZED_PATHS = ("/", "/about/", "/projects/", "/papers/", "/links/", "/blog/", "/search/", "/archives/", "/tags/")
 ENTRY_PATHS = (
-    "/", "/about/", "/projects/", "/papers/", "/links/", "/blog/", "/search/", "/archives/", "/tags/", "/404.html",
+    *LOCALIZED_PATHS, *("/en" + path for path in LOCALIZED_PATHS), "/404.html",
     "/rss.xml", "/sitemap-index.xml", "/robots.txt", "/pagefind/pagefind.js", "/LICENSE",
 )
 
@@ -31,9 +36,18 @@ class InternalReferences(HTMLParser):
         self.canonical = []
         self.open_graph_url = []
         self.rss = []
+        self.language = None
+        self.alternates = []
+        self.language_switches = []
 
     def handle_starttag(self, tag, attrs):
         attributes = dict(attrs)
+        if tag == "html":
+            self.language = attributes.get("lang")
+        if tag == "link" and attributes.get("rel") == "alternate" and "hreflang" in attributes:
+            self.alternates.append((attributes["hreflang"], attributes.get("href")))
+        if tag == "a" and "hreflang" in attributes:
+            self.language_switches.append((attributes["hreflang"], attributes.get("href")))
         if tag == "link" and attributes.get("rel") == "canonical":
             self.canonical.append(attributes.get("href"))
         if tag == "meta" and attributes.get("property") == "og:url":
@@ -81,9 +95,10 @@ def main():
     require(not (ROOT / "CNAME").exists(), "The Pages workflow manages custom domains outside the artifact.")
     for file in ROOT.rglob("*"):
         if file.suffix in (".css", ".html", ".js", ".json", ".map", ".xml"):
-            lower = file.read_bytes().lower()
+            contents = file.read_bytes()
             require(
-                not any(marker.lower() in lower for marker in FORBIDDEN),
+                not CREDENTIAL_PATTERN.search(contents) and
+                not any(marker.lower() in contents.lower() for marker in FORBIDDEN),
                 f"Old host or credential marker in {file}.",
             )
 
@@ -91,6 +106,7 @@ def main():
     for path in ENTRY_PATHS:
         check_target(path, ORIGIN, tested)
     html_files = sorted(ROOT.rglob("*.html"))
+    pages = {}
     for file in html_files:
         parser = InternalReferences()
         parser.feed(file.read_text(encoding="utf-8"))
@@ -100,6 +116,7 @@ def main():
             f"Nested or unmatched link elements in {file}.",
         )
         base = ORIGIN + "/" + str(file.relative_to(ROOT)).removesuffix("index.html")
+        pages[urlsplit(base).path.rstrip("/") or "/"] = parser
         if file.name == "404.html":
             require(not parser.canonical and not parser.open_graph_url, "Unexpected 404 canonical URL.")
         else:
@@ -107,8 +124,30 @@ def main():
                 require(len(urls) == 1 and urls[0] and urls[0].rstrip("/") == base.rstrip("/"),
                         f"Incorrect page URL in {file}.")
         require(parser.rss == [f"{ORIGIN}/rss.xml"], f"Incorrect RSS discovery URL in {file}.")
+        if urlsplit(base).path.startswith("/en/"):
+            require(parser.language == "en", f"Incorrect English page language in {file}.")
         for href in parser.links:
             check_target(href, base, tested)
+
+    for english_path, english_page in pages.items():
+        if english_path != "/en" and not english_path.startswith("/en/"):
+            continue
+        chinese_path = english_path[3:] or "/"
+        chinese_page = pages.get(chinese_path)
+        require(chinese_page and chinese_page.language == "zh-CN", f"Missing Chinese pair for {english_path}.")
+        expected = {"zh-CN": ORIGIN + chinese_path.rstrip("/"), "en": ORIGIN + english_path}
+        for page, target in ((chinese_page, "en"), (english_page, "zh-CN")):
+            require(
+                len(page.alternates) == 2 and
+                {locale: url.rstrip("/") for locale, url in page.alternates if url} == expected,
+                f"Incorrect language alternates for {english_path}.",
+            )
+            require(
+                (target, expected[target]) in [
+                    (locale, urljoin(ORIGIN, href).rstrip("/")) for locale, href in page.language_switches if href
+                ],
+                f"Missing language switch for {english_path}.",
+            )
 
     channel = ElementTree.parse(ROOT / "rss.xml").find("channel")
     require(channel is not None, "Missing RSS channel.")

@@ -5,20 +5,23 @@ import { Button } from 'astro-pure/user'
 import { cn } from 'astro-pure/utils'
 import PageLayout from '@/layouts/BaseLayout.astro'
 
+import { localizedPath } from '@/i18n'
+
+const english = Astro.currentLocale === 'en'
 const allPosts = await getBlogCollection()
 const allTags = getUniqueTagsWithCount(allPosts)
 
 const meta = {
-  description: "按主题浏览博客文章",
-  title: '标签'
+  description: english ? 'Browse posts by topic.' : '按主题浏览博客文章',
+  title: english ? 'Tags' : '标签'
 }
 ---
 
 <PageLayout {meta}>
-  <Button title='Back' href='/blog' variant='back' />
+  <Button title='Back' href={localizedPath(english, 'blog')} variant='back' />
   <main class='mt-6 lg:mt-10'>
     <div id='content-header' class='animate'>
-      <h1 class='mb-6 text-3xl font-medium'>标签</h1>
+      <h1 class='mb-6 text-3xl font-medium'>{meta.title}</h1>
     </div>
 
     <div id='content' class='animate'>
@@ -28,7 +31,7 @@ const meta = {
             {allTags.map(([tag, val]) => (
               <li>
                 <Button
-                  href={`/tags/${tag}`}
+                  href={localizedPath(english, 'tags/' + encodeURIComponent(tag))}
                   variant='pill'
                   class={cn(
                     'items-start gap-x-1',
@@ -42,7 +45,7 @@ const meta = {
             ))}
           </ul>
         ) : (
-          <p>暂无标签。</p>
+          <p>{english ? 'No tags yet.' : '暂无标签。'}</p>
         )
       }
     </div>

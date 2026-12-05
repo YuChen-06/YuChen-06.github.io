@@ -14,10 +14,6 @@ SNAPSHOT = Path(__file__).resolve().parents[1] / "src/data/github-activity.json"
 ONE_DAY = timedelta(days=1)
 
 
-def activity_level(count):
-    return sum(count >= threshold for threshold in (1, 4, 8, 16))
-
-
 class Calendar(HTMLParser):
     def __init__(self):
         super().__init__()
@@ -73,7 +69,7 @@ def parse_calendar(html, today):
 
     recent = [day for day in recent if day >= today - 365 * ONE_DAY]
     return {"updated": today.isoformat(), "total": sum(days[day] for day in recent), "days": [
-        {"date": day.isoformat(), "level": activity_level(days[day])}
+        {"date": day.isoformat(), "count": days[day]}
         for day in recent
     ]}
 

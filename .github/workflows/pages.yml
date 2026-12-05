@@ -39,23 +39,12 @@ jobs:
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         run: python3 scripts/refresh-github-activity.py || echo "::warning::Using the dated GitHub contribution fallback."
       - name: Refresh verified GitLab activity
-        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && hashFiles('src/data/gitlab-activity-fallback.json') == ''
         env:
           GITLAB_PROFILE_URL: ${{ secrets.GITLAB_PROFILE_URL }}
           GITLAB_ACTIVITY_TOKEN: ${{ secrets.GITLAB_ACTIVITY_TOKEN }}
           GITLAB_INCLUDE_PRIVATE_ACTIVITY: ${{ vars.GITLAB_INCLUDE_PRIVATE_ACTIVITY }}
-        run: |
-          if git ls-files --error-unmatch src/data/gitlab-activity.json >/dev/null 2>&1; then
-            echo 'Using the approved native calendar snapshot.'
-          elif ! node scripts/refresh-gitlab-activity.mjs; then
-            if [[ "$GITLAB_INCLUDE_PRIVATE_ACTIVITY" == 'true' && -f src/data/gitlab-activity-fallback.json ]]; then
-              cp src/data/gitlab-activity-fallback.json src/data/gitlab-activity.json
-              echo 'GITLAB_ACTIVITY_STALE=true' >> "$GITHUB_ENV"
-              echo "::notice::Using the last approved GitLab snapshot."
-            else
-              echo "::notice::GitLab activity unavailable; hiding the calendar."
-            fi
-          fi
+        run: node scripts/refresh-gitlab-activity.mjs || echo "::notice::GitLab activity unavailable."
       - name: Probe anonymous GitLab access
         if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
         env:
@@ -70,6 +59,7 @@ jobs:
         run: bun test scripts
       - run: bun run build
         env:
+          PUBLIC_CONTACT_EMAIL: ${{ vars.PUBLIC_CONTACT_EMAIL }}
           PUBLIC_WALINE_SERVER_URL: ${{ vars.PUBLIC_WALINE_SERVER_URL }}
           PUBLIC_UMAMI_SCRIPT_URL: ${{ vars.PUBLIC_UMAMI_SCRIPT_URL }}
           PUBLIC_UMAMI_WEBSITE_ID: ${{ vars.PUBLIC_UMAMI_WEBSITE_ID }}

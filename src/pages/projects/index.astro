@@ -3,14 +3,16 @@ import ProjectCard from '@/components/projects/ProjectCard.astro'
 import PageLayout from '@/layouts/CommonPage.astro'
 import { projects } from '../../data/projects'
 
+const english = Astro.currentLocale === 'en'
 const groups = [
-  { name: '科研', slug: 'research' },
-  { name: '开源', slug: 'open-source' },
-  { name: '其他', slug: 'other' }
+  { name: english ? 'Research' : '科研', slug: 'research' },
+  { name: english ? 'Open Source' : '开源', slug: 'open-source' },
+  { name: english ? 'Other' : '其他', slug: 'other' }
 ].map(({ name, slug }) => ({
   name,
   slug,
-  projects: projects.filter((project) => project.group === name)
+  projects: projects.filter((project) => project.group === slug)
+    .map((project) => english ? { ...project, ...project.en } : project)
 }))
 const headings = groups.map(({ name, slug }) => ({ depth: 2, slug, text: name }))
 ---
@@ -23,7 +25,7 @@ const headings = groups.map(({ name, slug }) => ({ depth: 2, slug, text: name })
         <div class='not-prose grid gap-3 sm:grid-cols-2'>
           {projects.map((project) => <ProjectCard {project} />)}
         </div>
-      ) : <p>暂无公开项目。</p>}
+      ) : <p>{english ? 'No public projects yet.' : '暂无公开项目。'}</p>}
     </section>
   ))}
 </PageLayout>

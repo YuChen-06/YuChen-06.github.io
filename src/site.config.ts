@@ -2,7 +2,12 @@
 import type { Config, IntegrationUserConfig, ThemeUserConfig } from 'astro-pure/types'
 
 export const github = 'https://github.com/YuChen-06'
+export const location = 'China / ZhengZhou'
 export const siteName = 'Yc'
+export const siteQuote = '云散月明谁点缀 天容海色本澄清'
+const email = process.env.PUBLIC_CONTACT_EMAIL?.trim()
+export const contactEmail = email && /^[^\s@<>?&#]+@[^\s@<>?&#]+\.[^\s@<>?&#]+$/.test(email) ? email : undefined
+export const xiaohongshu = 'https://www.xiaohongshu.com/user/profile/6250fb6c000000000201b28d'
 
 export const theme: ThemeUserConfig = {
   title: siteName,
@@ -31,7 +36,8 @@ export const theme: ThemeUserConfig = {
     credits: false,
     social: [
       { icon: 'github', label: 'GitHub', href: github },
-      { icon: 'rss', label: 'RSS', href: '/rss.xml' }
+      { icon: 'rss', label: 'RSS', href: '/rss.xml' },
+      ...(contactEmail ? [{ icon: 'email' as const, label: 'Email', href: `mailto:${contactEmail}` }] : [])
     ]
   },
   content: {

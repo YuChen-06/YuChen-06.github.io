@@ -1,9 +1,11 @@
 ---
 // Modified from Astro Theme Pure for Yc.
-import { Footer, Header, ThemeProvider } from 'astro-pure/components/basic'
+import { Header, ThemeProvider } from 'astro-pure/components/basic'
 import type { SiteMeta } from 'astro-pure/types'
+import { Icon } from 'astro-pure/user'
 import BaseHead from '@/components/BaseHead.astro'
-import config from '@/site-config'
+import { description as siteDescription, languageLinks } from '@/i18n'
+import config, { xiaohongshu } from '@/site-config'
 
 // Import the global.css file here so that it is included on
 // all pages through the use of the <BaseLayout /> component.
@@ -17,16 +19,18 @@ interface Props {
 }
 
 const {
-  meta: { articleDate, description = config.description, ogImage, title },
+  meta: { articleDate, description = siteDescription(Astro.currentLocale === 'en'), ogImage, title },
   highlightColor,
-  language = config.locale.lang ?? 'zh-CN',
+  language = Astro.currentLocale ?? config.locale.lang ?? 'zh-CN',
   ...props
 } = Astro.props
+const english = Astro.currentLocale === 'en'
+const alternates = languageLinks(Astro.url.pathname, !!articleDate)
 ---
 
 <html lang={language}>
   <head>
-    <BaseHead {articleDate} {description} {ogImage} {title} {language} />
+    <BaseHead {articleDate} {description} {ogImage} {title} {language} {alternates} />
     <ThemeProvider />
   </head>
 
@@ -44,11 +48,32 @@ const {
       id='main-container'
       class='w-full max-w-[70rem] min-h-[100dvh] flex flex-col justify-between'
     >
-      <Header />
+      <Header prefix={english ? '/en' : ''}>
+        <a
+          slot='language'
+          href={english ? alternates?.['zh-CN'] ?? '/' : alternates?.en ?? '/en/'}
+          lang={english ? 'zh-CN' : 'en'}
+          hreflang={english ? 'zh-CN' : 'en'}
+          class='rounded-md border whitespace-nowrap px-2 py-1.5 text-sm hover:bg-border'
+        >{english ? '中文' : 'English'}</a>
+      </Header>
       <div class='flex-1 w-full'>
         <slot />
       </div>
-      <Footer />
+      <footer class='mx-auto mb-5 mt-16 flex w-full flex-wrap items-center justify-between gap-3 border-t pt-5 text-sm'>
+        <div class='flex flex-wrap items-center gap-x-3 text-muted-foreground'>
+          <span>{config.footer.year} {config.author}</span>
+          <a href='https://astro.build/' class='hover:underline'>Astro powered</a>
+        </div>
+        <div class='flex flex-wrap items-center gap-3'>
+          {config.footer.social?.map(({ label, href, icon }) => (
+            <a {href} aria-label={label} title={label} class='rounded p-1 text-muted-foreground hover:text-foreground'>
+              <Icon name={icon} />
+            </a>
+          ))}
+          <a href={xiaohongshu} class='rounded bg-[#c41840] px-1.5 py-0.5 text-xs font-medium text-white hover:underline'>小红书</a>
+        </div>
+      </footer>
     </div>
 
     {/* Set highlight color */}

@@ -5,7 +5,6 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 const profile = parseProfile(process.env.GITLAB_PROFILE_URL)
 const token = process.env.GITLAB_ACTIVITY_TOKEN
 const includePrivate = process.env.GITLAB_INCLUDE_PRIVATE_ACTIVITY === 'true'
-const snapshotPath = new URL('../src/data/gitlab-activity.json', import.meta.url)
 const days = 366
 const end = new Date()
 const start = new Date(end)
@@ -18,10 +17,6 @@ export function parseProfile(value) {
       /^\/[a-z0-9_][a-z0-9_.-]*\/?$/i.test(url.pathname)) return url
   } catch {}
   return undefined
-}
-
-export function level(count) {
-  return [1, 10, 20, 30].filter((threshold) => count >= threshold).length
 }
 
 export function shouldIncludeProject(visibility, allowPrivate = false) {
@@ -43,6 +38,16 @@ export function nativeCalendarDays(calendar, from, to) {
     counts.set(date, count)
   }
   return counts
+}
+
+export function makeDailyCounts(startDate, dayCount, counts) {
+  const start = new Date(`${startDate}T00:00:00Z`)
+  return Array.from({ length: dayCount }, (_, index) => {
+    const day = new Date(start)
+    day.setUTCDate(start.getUTCDate() + index)
+    const date = day.toISOString().slice(0, 10)
+    return { date, count: counts.get(date) ?? 0 }
+  })
 }
 
 async function request(url) {
@@ -124,17 +129,21 @@ async function main() {
   const startDate = start.toISOString().slice(0, 10)
   const endDate = end.toISOString().slice(0, 10)
   let counts
+  let source
 
   if (nativeFile) {
     counts = nativeCalendarDays(await readNativeFile(nativeFile), startDate, endDate)
     if (!counts?.size) throw new Error('Native calendar file has no dates in the display window')
+    source = 'native-calendar'
   } else {
     if (!profile) throw new Error('GitLab profile is required')
     const profileUsername = profile.pathname.replace(/^\//, '').replace(/\/$/, '')
     const nativeData = includePrivate ? await fetchNativeCalendar(profileUsername) : undefined
     counts = nativeCalendarDays(nativeData, startDate, endDate)
     if (!counts?.size) counts = undefined
-    if (!counts) {
+    if (counts) {
+      source = 'native-calendar'
+    } else {
       if (!token) throw new Error('GitLab API token is required when native calendar access is unavailable')
       const api = new URL('/api/v4/', profile)
       const { data: user } = await request(new URL('user', api))
@@ -170,25 +179,25 @@ async function main() {
         counts.set(date, (counts.get(date) ?? 0) + 1)
       }
       if (counts.size === 0) throw new Error('No verified GitLab activity')
+      source = 'events-api'
     }
   }
 
+  const dailyCounts = makeDailyCounts(startDate, days, counts)
   const snapshot = {
     updated: endDate,
-    days: Array.from({ length: days }, (_, index) => {
-      const date = new Date(start)
-      date.setUTCDate(start.getUTCDate() + index)
-      const key = date.toISOString().slice(0, 10)
-      return { date: key, level: level(counts.get(key) ?? 0) }
-    })
+    source,
+    total: dailyCounts.reduce((total, day) => total + day.count, 0),
+    days: dailyCounts
   }
-  const temporary = new URL('../src/data/gitlab-activity.json.tmp', import.meta.url)
+  const snapshotPath = new URL(source === 'native-calendar'
+    ? '../src/data/gitlab-activity-fallback.json'
+    : '../src/data/gitlab-activity.json', import.meta.url)
+  const temporary = new URL(`${snapshotPath.href}.tmp`)
   await mkdir(dirname(snapshotPath.pathname), { recursive: true })
   await writeFile(temporary, `${JSON.stringify(snapshot, null, 2)}\n`)
   await rename(temporary, snapshotPath)
-  console.log(nativeFile
-    ? 'Imported the approved GitLab calendar snapshot.'
-    : 'Refreshed the verified GitLab activity snapshot.')
+  console.log(nativeFile ? 'Imported the approved GitLab calendar snapshot.' : 'Refreshed the verified GitLab activity snapshot.')
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

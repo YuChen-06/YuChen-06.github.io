@@ -5,6 +5,7 @@ import type { SiteMeta } from 'astro-pure/types'
 import { Button, Icon } from 'astro-pure/user'
 import { cn } from 'astro-pure/utils'
 import PageLayout from '@/layouts/BaseLayout.astro'
+import { localizedPath } from '@/i18n'
 import { integ } from '@/site-config'
 
 interface Props {
@@ -14,7 +15,7 @@ interface Props {
   language?: string
 }
 
-const { meta, highlightColor, back = '/', ...props } = Astro.props
+const { meta, highlightColor, back = localizedPath(Astro.currentLocale === 'en'), ...props } = Astro.props
 ---
 
 <PageLayout {meta} {highlightColor} {...props}>
