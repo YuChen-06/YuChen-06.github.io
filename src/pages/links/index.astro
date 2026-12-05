@@ -1,20 +1,35 @@
 ---
 import PageLayout from '@/layouts/CommonPage.astro'
 import FriendCircle from '@/components/links/FriendCircle.astro'
+import Waline from '@/components/Waline.astro'
+import { walineServer } from '../../data/public-services'
 import { github, theme } from '@/site-config'
 
-const siteUrl = Astro.site?.href
+const siteUrl = new URL('/', Astro.site ?? Astro.url).href
+const siteAvatar = new URL('/images/friends/yc.webp', siteUrl).href
+const siteName = '云散月明谁点缀，天容海色本澄清'
+const siteFields = [
+  ['Name', siteName],
+  ['URL', siteUrl],
+  ['Description', theme.description],
+  ['Avatar', siteAvatar]
+]
+const application = new URL('https://github.com/YuChen-06/YuChen-06.github.io/issues/new')
+application.search = new URLSearchParams({
+  title: 'Friend link request',
+  body: 'Name:\nURL:\nDescription:\nAvatar:\n'
+}).toString()
 const friends = [
   {
     name: "Axi's Blog",
     url: 'https://axi404.top/links',
-    initials: 'Ax',
+    avatar: '/images/friends/axi.webp',
     description: '技术随笔、科研笔记与生活记录。'
   },
   {
     name: 'Arthals’ ink',
     url: 'https://arthals.ink/',
-    initials: 'Ar',
+    avatar: '/images/friends/arthals.webp',
     description: '计算机学习笔记与个人随笔。'
   }
 ]
@@ -23,7 +38,8 @@ const headings = [
   { depth: 2, slug: 'common-links', text: 'Common Links' },
   { depth: 2, slug: 'special-links', text: 'Special Links' },
   { depth: 2, slug: 'apply-links', text: 'Apply Links' },
-  { depth: 2, slug: 'friend-circle', text: 'Friend Circle' }
+  { depth: 2, slug: 'friend-circle', text: 'Friend Circle' },
+  ...(walineServer ? [{ depth: 2, slug: 'comments', text: 'Comments' }] : [])
 ]
 ---
 
@@ -36,11 +52,12 @@ const headings = [
 
   <h2 id='special-links'>Special Links</h2>
   <ul class='friend-grid not-prose'>
-    {friends.map(({ name, url, initials, description }) => (
+    {friends.map(({ name, url, avatar, description }) => (
       <li>
         <a class='friend-card' href={url}>
+          <img class='friend-backdrop' src={avatar} alt='' width='144' height='144' loading='lazy' />
           <span class='friend-avatar' aria-hidden='true'>
-            <span class='friend-initials'>{initials}</span>
+            <img src={avatar} alt='' width='144' height='144' loading='lazy' />
             <span class='friend-arrow'>↗</span>
           </span>
           <span class='friend-copy'>
@@ -53,19 +70,47 @@ const headings = [
   </ul>
 
   <h2 id='apply-links'>Apply Links</h2>
-  <p>可以通过 <a href="https://github.com/YuChen-06/YuChen-06.github.io/issues/new">GitHub Issues</a> 申请友链，请附上站点名称、链接和一句简介。</p>
-  <dl>
-    <dt>Name</dt>
-    <dd lang='zh-CN'>云散月明谁点缀，天容海色本澄清</dd>
-    <dt>URL</dt>
-    <dd><a href={siteUrl}>{siteUrl}</a></dd>
-    <dt>Description</dt>
-    <dd>{theme.description}</dd>
-  </dl>
+  <div class='apply-card not-prose' data-link-application>
+    <div class='apply-heading'>
+      <img src='/images/friends/yc.webp' alt='' width='48' height='48' />
+      <div>
+        <div class='font-medium'>Yc</div>
+        <p class='text-sm text-muted-foreground'>申请时请附上站名、链接、一句简介和头像地址。点击下方字段可复制本站资料。</p>
+      </div>
+    </div>
+    <dl class='apply-fields'>
+      {siteFields.map(([label, value]) => (
+        <div>
+          <dt>{label}</dt>
+          <dd><button type='button' data-copy={value} aria-label={`Copy ${label}`}>{value}</button></dd>
+        </div>
+      ))}
+    </dl>
+    <div class='apply-actions'>
+      <a href={application.href}>Apply on GitHub ↗</a>
+      {walineServer && <a href='#comments'>Apply in comments ↓</a>}
+      <span role='status' class='text-sm text-muted-foreground'></span>
+    </div>
+  </div>
 
   <h2 id='friend-circle'>Friend Circle</h2>
   <FriendCircle />
+  {walineServer && <Waline language='zh-CN' heading pageview={false} />}
 </PageLayout>
+
+<script>
+  document.addEventListener('click', async (event) => {
+    if (!(event.target instanceof HTMLButtonElement) || !event.target.dataset.copy) return
+    const status = event.target.closest('[data-link-application]')?.querySelector('[role=status]')
+    if (!status) return
+    try {
+      await navigator.clipboard.writeText(event.target.dataset.copy)
+      status.textContent = '已复制'
+    } catch {
+      status.textContent = '无法自动复制，请手动选取文字。'
+    }
+  })
+</script>
 
 <style>
   .friend-grid {
@@ -77,6 +122,7 @@ const headings = [
   }
 
   .friend-card {
+    position: relative;
     display: flex;
     align-items: center;
     gap: 0.875rem;
@@ -84,8 +130,8 @@ const headings = [
     padding: 0.875rem;
     border: 1px solid hsl(var(--border));
     border-radius: 0.875rem;
-    background: linear-gradient(120deg, hsl(var(--primary) / 0.10), transparent 65%),
-      hsl(var(--background));
+    overflow: hidden;
+    background: hsl(var(--background));
     color: hsl(var(--foreground));
     text-decoration: none;
   }
@@ -101,10 +147,12 @@ const headings = [
   }
 
   .friend-avatar {
+    position: relative;
     display: grid;
-    flex: 0 0 3rem;
-    min-height: 3rem;
+    flex: 0 0 3.5rem;
+    aspect-ratio: 1;
     place-items: center;
+    overflow: hidden;
     border: 1px solid hsl(var(--primary) / 0.28);
     border-radius: 50%;
     background: hsl(var(--background));
@@ -112,14 +160,36 @@ const headings = [
     font-weight: 600;
   }
 
-  .friend-avatar > span {
+  .friend-avatar > * {
     grid-area: 1 / 1;
-    transition: opacity 160ms ease;
   }
 
-  .friend-arrow,
-  .friend-card:is(:hover, :focus-visible) .friend-initials {
+  .friend-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .friend-backdrop {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 65%;
+    height: 100%;
+    pointer-events: none;
+    object-fit: cover;
+    opacity: 0.14;
+    mask-image: linear-gradient(to right, black, transparent);
+  }
+
+  .friend-arrow {
+    display: grid;
+    width: 100%;
+    height: 100%;
+    place-items: center;
+    background: rgb(0 0 0 / 0.58);
+    color: white;
     opacity: 0;
+    transition: opacity 160ms ease;
   }
 
   .friend-card:is(:hover, :focus-visible) .friend-arrow {
@@ -127,6 +197,7 @@ const headings = [
   }
 
   .friend-copy {
+    position: relative;
     display: grid;
     gap: 0.25rem;
     min-width: 0;
@@ -144,8 +215,48 @@ const headings = [
     line-height: 1.45;
   }
 
+  .apply-card {
+    padding: clamp(1rem, 3vw, 1.5rem);
+    border: 1px solid hsl(var(--border));
+    border-radius: 0.875rem;
+    background: linear-gradient(135deg, hsl(var(--primary) / 0.08), transparent 70%), hsl(var(--background));
+  }
+
+  .apply-heading,
+  .apply-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+  }
+
+  .apply-heading img { border-radius: 50%; }
+  .apply-fields { margin-block: 1rem; }
+  .apply-fields > div {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    align-items: baseline;
+    gap: 0.5rem;
+    padding-block: 0.25rem;
+    font-size: 0.875rem;
+  }
+
+  .apply-fields dt { color: hsl(var(--muted-foreground)); }
+  .apply-fields dd { margin: 0; }
+  .apply-fields button {
+    width: 100%;
+    border-radius: 0.375rem;
+    padding: 0.375rem 0.625rem;
+    background: hsl(var(--muted));
+    text-align: start;
+    overflow-wrap: anywhere;
+  }
+
+  .apply-fields button:hover { color: hsl(var(--primary)); }
+  .apply-actions a { text-decoration: underline; }
+
   @media (prefers-reduced-motion: reduce) {
-    .friend-avatar > span {
+    .friend-arrow {
       transition: none;
     }
   }

@@ -3,9 +3,11 @@ import { walineServer as serverURL } from '../data/public-services'
 
 interface Props {
   language: string
+  heading?: boolean
+  pageview?: boolean
 }
 
-const { language } = Astro.props
+const { language, heading = false, pageview = true } = Astro.props
 const path = Astro.url.pathname
 const lang = language === 'en' ? 'en' : 'zh-CN'
 const cdn = 'https://cdn.jsdelivr.net/npm/@waline/client@3.16.3/dist'
@@ -13,15 +15,16 @@ const cdn = 'https://cdn.jsdelivr.net/npm/@waline/client@3.16.3/dist'
 
 {serverURL && (
   <section class='mt-6' aria-label={lang === 'en' ? 'Comments' : '评论'}>
-    <p class='article-views mb-3 text-sm'>
+    {heading && <h2 id='comments'>Comments</h2>}
+    {pageview && <p class='article-views mb-3 text-sm'>
       {lang === 'en' ? 'Views' : '阅读量'} <span class='waline-pageview-count' data-path={path}></span>
-    </p>
+    </p>}
     <div id='waline'>{lang === 'en' ? 'Comments are unavailable.' : '暂时无法加载评论。'}</div>
     <link rel='stylesheet' href={`${cdn}/waline.css`} />
-    <script is:inline type='module' define:vars={{ serverURL, path, lang, cdn }}>
+    <script is:inline type='module' define:vars={{ serverURL, path, lang, cdn, pageview }}>
       try {
         const { init } = await import(`${cdn}/waline.js`)
-        init({ el: '#waline', serverURL, path, lang, dark: 'html.dark', pageview: true, imageUploader: false })
+        init({ el: '#waline', serverURL, path, lang, dark: 'html.dark', pageview, imageUploader: false })
       } catch {
         // Keep the unavailable message when the CDN cannot be reached.
       }

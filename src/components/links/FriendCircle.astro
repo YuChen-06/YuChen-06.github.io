@@ -5,29 +5,68 @@ import { friendCircleSnapshot, friendCircleTime } from '../../data/friend-circle
 const { data } = friendCircleSnapshot.safeParse(snapshot)
 ---
 
-<div data-pagefind-ignore class='[overflow-wrap:anywhere]'>
+<div data-pagefind-ignore class='not-prose friend-feed'>
   {
     data ? (
       <>
-        <p class='text-sm text-muted-foreground'>
-          Last updated{' '}
-          <time datetime={friendCircleTime(data.statistical_data.last_updated_time)}>
+        {data.article_data.length ? (
+          <ol>
+            {data.article_data.map(({ title, link, author, created }) => (
+              <li>
+                <a href={link} rel='noreferrer'>
+                  <span class='feed-title'>{title}</span>
+                  <span class='feed-meta'>
+                    <span>{author}</span>
+                    <time datetime={friendCircleTime(created)}>{created.slice(0, 10)}</time>
+                  </span>
+                  <span class='feed-arrow' aria-hidden='true'>↗</span>
+                </a>
+              </li>
+            ))}
+          </ol>
+        ) : <p>No recent posts.</p>}
+        <p class='feed-refresh text-xs text-muted-foreground'>
+          RSS snapshot · <time datetime={friendCircleTime(data.statistical_data.last_updated_time)}>
             {data.statistical_data.last_updated_time.slice(0, 16)} (UTC+8)
           </time>
         </p>
-        {data.article_data.length ? (
-          <ul class='space-y-2'>
-            {data.article_data.map(({ title, link, author, created }) => (
-              <li>
-                <a href={link} rel='noreferrer'>{title}</a>
-                <div class='text-sm text-muted-foreground'>
-                  {author} · <time datetime={friendCircleTime(created)}>{created.slice(0, 10)}</time>
-                </div>
-              </li>
-            ))}
-          </ul>
-        ) : <p>No recent posts.</p>}
       </>
     ) : <p>{snapshot === null ? 'No feeds configured yet.' : 'Updates are temporarily unavailable.'}</p>
   }
 </div>
+
+<style>
+  .friend-feed {
+    border: 1px solid hsl(var(--border));
+    border-radius: 0.875rem;
+    background: hsl(var(--background));
+    overflow-wrap: anywhere;
+  }
+
+  ol { margin: 0; padding: 0; list-style: none; }
+  li + li { border-top: 1px solid hsl(var(--border)); }
+  li a {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.25rem 0.75rem;
+    padding: 0.75rem 1rem;
+  }
+  li a:is(:hover, :focus-visible) { background: hsl(var(--muted)); }
+  .feed-meta {
+    grid-column: 1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.75rem;
+    color: hsl(var(--muted-foreground));
+    font-size: 0.8125rem;
+  }
+  .feed-arrow {
+    grid-area: 1 / 2;
+    color: hsl(var(--primary));
+  }
+  .friend-feed p {
+    margin: 0;
+    padding: 0.625rem 1rem;
+  }
+  .feed-refresh { border-top: 1px solid hsl(var(--border)); }
+</style>

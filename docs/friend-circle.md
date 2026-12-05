@@ -1,5 +1,7 @@
 # 更新 Friend Circle
 
+友链卡片参考 [Axi 的 Links 页面](https://axi404.top/links)和 [Arthals 的友链组件](https://github.com/zhuozhiyongde/Arthals-Ink/blob/02b4aebb9dffac830ba78fbf8229c3524a69e31e/src/components/links/FriendList.astro)。两位作者在各自的友链申请区提供了公开头像：[Axi](https://axi404.top/avatar/avatar.png)、[Arthals](https://cdn.arthals.ink/Arthals.png)。本站将头像压缩为本地 WebP，沿用已确认的两个站点和本站撰写的简介。
+
 Links 页构建时读取 `src/data/friend-circle.json`，展示最多 12 篇文章及快照时间。原始 RSS 日期来自各站发布字段，缺少该字段时，上游会使用 RSS 的更新时间。日期和快照时间按 UTC+8 显示。
 
 使用 [Friend Circle Lite](https://github.com/willow-god/Friend-Circle-Lite/tree/0d42db28e5465c60182e23cc8fb2b65fe40842b3) 的固定提交 `0d42db28e5465c60182e23cc8fb2b65fe40842b3` 生成 `all.json`。抓取程序由 Qinyang Liu 维护，采用 [MIT 许可](https://github.com/willow-god/Friend-Circle-Lite/blob/0d42db28e5465c60182e23cc8fb2b65fe40842b3/LICENSE)。本站自行渲染页面。

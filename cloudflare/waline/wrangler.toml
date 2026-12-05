@@ -1,0 +1,21 @@
+name = "yc-waline"
+main = "index.mjs"
+compatibility_date = "2026-12-05"
+workers_dev = false
+preview_urls = false
+routes = [{ pattern = "comments.ychub.xyz", custom_domain = true }]
+
+[vars]
+SITE_NAME = "Yc"
+SITE_URL = "https://ychub.xyz"
+SERVER_URL = "https://comments.ychub.xyz"
+SECURE_DOMAINS = "ychub.xyz,yuchen-06.github.io,comments.ychub.xyz"
+COMMENT_AUDIT = "true"
+DISABLE_REGION = "true"
+DISABLE_USERAGENT = "true"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "yc-waline"
+database_id = "0b2e0cd3-c5eb-4ed3-b653-6a02729440ec"
+migrations_dir = "node_modules/@waline/worker/migrations"

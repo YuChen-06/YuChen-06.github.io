@@ -12,3 +12,6 @@ __pycache__/
 /src/data/gitlab-activity.json.tmp
 
 /Refs/
+
+.dev.vars
+.dev.vars.*
