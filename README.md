@@ -1,6 +1,6 @@
 # Yc
 
-个人博客与项目索引。 [Blog](https://yuchen-06.github.io/blog/) · [Projects](https://yuchen-06.github.io/projects/) · [Links](https://yuchen-06.github.io/links/) · [About](https://yuchen-06.github.io/about/) · [RSS](https://yuchen-06.github.io/rss.xml)
+个人博客与项目索引。 [Blog](https://ychub.xyz/blog/) · [Projects](https://ychub.xyz/projects/) · [Links](https://ychub.xyz/links/) · [About](https://ychub.xyz/about/) · [RSS](https://ychub.xyz/rss.xml)
 
 ## 本地开发
 
