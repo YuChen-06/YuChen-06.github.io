@@ -6,5 +6,6 @@ The Ubuntu Circle of Friends is a trademark of Canonical Ltd.
 The image is from the Ubuntu website and accompanies a reference to Ubuntu.
 https://canonical.com/legal/intellectual-property-policy
 
-DaVinci Resolve and CachyOS marks are used as references to their respective
-products. The SVG files were obtained from Simple Icons, https://simpleicons.org/.
+DaVinci Resolve, CachyOS, Obsidian, Notion, Tailscale, and Zotero marks are
+used as references to their respective products. The SVG files were obtained
+from Simple Icons, https://simpleicons.org/.

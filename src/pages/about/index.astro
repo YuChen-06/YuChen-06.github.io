@@ -1,8 +1,8 @@
 ---
 // The Astro Theme Pure about page, adapted for this blog.
-import GitHubActivity from '@/components/about/GitHubActivity.astro'
-import GitLabActivity from '@/components/about/GitLabActivity.astro'
 import Tools from '@/components/about/Tools.astro'
+import Waline from '@/components/Waline.astro'
+import { walineServer } from '../../data/public-services'
 import PageLayout from '@/layouts/CommonPage.astro'
 import { localizedPath, rootPath, sitePath } from '@/i18n'
 import config, { contactEmail, github, location } from '@/site-config'
@@ -14,10 +14,9 @@ const tools = english ? 'Tools' : '常用工具'
 const about = english ? 'About This Site' : '关于本站'
 const headings = [
   { depth: 2, slug: 'profile', text: profile },
-  { depth: 2, slug: 'github-activity-heading', text: 'GitHub' },
-  { depth: 2, slug: 'gitlab-activity-heading', text: 'GitLab' },
   { depth: 2, slug: 'tools', text: tools },
-  { depth: 2, slug: 'about-this-site', text: about }
+  { depth: 2, slug: 'about-this-site', text: about },
+  ...(walineServer ? [{ depth: 2, slug: 'comments', text: 'Comments' }] : [])
 ]
 ---
 
@@ -30,11 +29,6 @@ const headings = [
     <a href={localizedPath(english, 'projects')}>Projects</a> {english ? 'and' : '和'} <a href={github} target='_blank' rel='noopener noreferrer'>GitHub</a>{english ? '.' : ' 查看。'}
   </p>
   <p lang='en'>Feel free to contact me~ {contactEmail && <a href={`mailto:${contactEmail}`} class='break-all'>{contactEmail}</a>}</p>
-
-  <div id='contributions' class='not-prose my-8 flex min-w-0 flex-col gap-y-8'>
-    <GitHubActivity />
-    <GitLabActivity />
-  </div>
 
   <h2 id='tools'>{tools}</h2>
   <Tools />
@@ -52,4 +46,6 @@ const headings = [
     {english ? 'Unless otherwise stated, original posts are licensed under ' : '除非另有说明，原创文章采用 '}
     <a href='https://creativecommons.org/licenses/by-nc/4.0/' target='_blank' rel='noopener noreferrer'>CC BY-NC 4.0</a>{english ? '.' : ' 许可。'}
   </p>
+
+  {walineServer && <Waline language={english ? 'en' : 'zh-CN'} path='/about/' heading pageview={false} />}
 </PageLayout>
