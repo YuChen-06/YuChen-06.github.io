@@ -54,6 +54,8 @@ const alternates = languageLinks(Astro.url.pathname, !!articleDate)
           href={english ? alternates?.['zh-CN'] ?? localizedPath(false) : alternates?.en ?? localizedPath(true)}
           lang={english ? 'zh-CN' : 'en'}
           hreflang={english ? 'zh-CN' : 'en'}
+          aria-label={english ? 'Switch to Chinese' : 'Switch to English'}
+          title={english ? 'Switch to Chinese' : 'Switch to English'}
           data-astro-prefetch
           class='inline-flex items-center gap-1.5 rounded-md border whitespace-nowrap px-2 py-1.5 text-sm hover:bg-border'
         >

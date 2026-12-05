@@ -55,17 +55,18 @@ body {
 /* Keep the navigation legible while preserving Pure's translucent surface. */
 #main-container > header-component {
   border-color: hsl(var(--border) / 0.72);
-  box-shadow: 0 8px 24px hsl(var(--foreground) / 0.04);
-  transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  box-shadow: none;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
 }
 
 #main-container > header-component.not-top:not(.expanded) {
   background-color: hsl(var(--background) / 0.78);
   -webkit-backdrop-filter: blur(16px) saturate(1.35);
   backdrop-filter: blur(16px) saturate(1.35);
+  box-shadow: 0 8px 24px hsl(var(--foreground) / 0.04);
 }
 
-#main-container > header-component.expanded {
+#main-container > header-component.not-top.expanded {
   background-color: hsl(var(--background) / 0.98);
   box-shadow: 0 12px 28px hsl(var(--foreground) / 0.08);
 }
