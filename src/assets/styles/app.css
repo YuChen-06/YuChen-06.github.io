@@ -54,9 +54,15 @@ body {
 
 /* Keep the navigation legible while preserving Pure's translucent surface. */
 #main-container > header-component {
-  border-color: hsl(var(--border) / 0.72);
+  border-color: transparent;
   box-shadow: none;
-  transition: background-color 0.2s ease, border-color 0.2s ease;
+  transition:
+    padding 0.3s,
+    transform 0.3s,
+    margin-inline 0.3s,
+    border 0.15s,
+    background-color 0.15s,
+    box-shadow 0.2s ease;
 }
 
 #main-container > header-component.not-top:not(.expanded) {
