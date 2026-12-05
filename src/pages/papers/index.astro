@@ -26,9 +26,9 @@ const visibleGroups = groups.filter(({ papers }) => papers.length)
       <ul>
         {[...papers].sort((a, b) => b.year - a.year).map((paper) => (
           <li>
-            <a href={paper.url} target='_blank' rel='noreferrer'>{paper.title}</a>
+            <a href={paper.url} target='_blank' rel='noopener noreferrer'>{paper.title}</a>
             <div class='text-sm text-muted-foreground'>{paper.authors} · {paper.year}</div>
-            {paper.note && <a href={paper.note} target='_blank' rel='noreferrer'>Read notes</a>}
+            {paper.note && <a href={paper.note} target='_blank' rel='noopener noreferrer'>Read notes</a>}
           </li>
         ))}
       </ul>

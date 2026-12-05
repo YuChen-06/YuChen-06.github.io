@@ -48,17 +48,17 @@ const skills = [
           <p lang='en' class='mt-1 text-sm'>{location}</p>
         </div>
         <div class='flex flex-wrap gap-2'>
-          <Label title='GitHub' as='a' href={github} target='_blank' rel='noreferrer'>
+          <Label title='GitHub' as='a' href={github} target='_blank' rel='noopener noreferrer'>
             <Icon name='github' class='size-4' slot='icon' />
           </Label>
           <Label title='About' as='a' href={localizedPath(english, 'about')} />
           <Label title='RSS' as='a' href={sitePath('/rss.xml')}>
             <Icon name='rss' class='size-4' slot='icon' />
           </Label>
-          {contactEmail && <Label title='Email' as='a' href={`mailto:${contactEmail}`} target='_blank' rel='noreferrer'>
+          {contactEmail && <Label title='Email' as='a' href={`mailto:${contactEmail}`} target='_blank' rel='noopener noreferrer'>
             <Icon name='email' class='size-4' slot='icon' />
           </Label>}
-          <Label title='小红书' as='a' href={xiaohongshu} target='_blank' rel='noreferrer'>小红书</Label>
+          <Label title='小红书' as='a' href={xiaohongshu} target='_blank' rel='noopener noreferrer'>小红书</Label>
         </div>
       </div>
     </section>

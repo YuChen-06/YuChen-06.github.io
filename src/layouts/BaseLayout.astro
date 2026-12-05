@@ -68,7 +68,7 @@ const alternates = languageLinks(Astro.url.pathname, !!articleDate)
       <footer class='mx-auto mb-5 mt-16 flex w-full flex-wrap items-center justify-between gap-3 border-t pt-5 text-sm'>
         <div class='flex flex-wrap items-center gap-x-3 text-muted-foreground'>
           <span>{config.footer.year} {config.author}</span>
-          <a href='https://astro.build/' target='_blank' rel='noreferrer' class='hover:underline'>Astro powered</a>
+          <a href='https://astro.build/' target='_blank' rel='noopener noreferrer' class='hover:underline'>Astro powered</a>
         </div>
         <div class='flex flex-wrap items-center gap-3'>
           {config.footer.social?.map(({ label, href, icon }) => (
@@ -76,7 +76,7 @@ const alternates = languageLinks(Astro.url.pathname, !!articleDate)
               <Icon name={icon} />
             </a>
           ))}
-          <a href={xiaohongshu} target='_blank' rel='noreferrer' class='rounded bg-[#c41840] px-1.5 py-0.5 text-xs font-medium text-white hover:underline'>小红书</a>
+          <a href={xiaohongshu} target='_blank' rel='noopener noreferrer' class='rounded bg-[#c41840] px-1.5 py-0.5 text-xs font-medium text-white hover:underline'>小红书</a>
         </div>
       </footer>
     </div>
@@ -125,7 +125,7 @@ const alternates = languageLinks(Astro.url.pathname, !!articleDate)
         document.querySelectorAll('a[href^="http://"], a[href^="https://"]').forEach((link) => {
           if (new URL(link.href, location.href).origin !== location.origin) {
             link.target = '_blank'
-            link.rel = 'noreferrer'
+            link.rel = 'noopener noreferrer'
           }
         })
       }

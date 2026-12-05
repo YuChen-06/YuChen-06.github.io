@@ -47,7 +47,7 @@ const headings = [
 <PageLayout title='Links' {headings}>
   <h2 id='common-links'>Common Links</h2>
   <ul>
-    <li><a href={github} target='_blank' rel='noreferrer'>GitHub</a></li>
+    <li><a href={github} target='_blank' rel='noopener noreferrer'>GitHub</a></li>
     <li><a href={sitePath('/rss.xml')}>RSS</a></li>
   </ul>
 
@@ -55,7 +55,7 @@ const headings = [
   <ul class='friend-grid not-prose'>
     {friends.map(({ name, url, avatar, description }) => (
       <li>
-        <a class='friend-card' href={url} target='_blank' rel='noreferrer'>
+        <a class='friend-card' href={url} target='_blank' rel='noopener noreferrer'>
           <img class='friend-backdrop' src={sitePath(avatar)} alt='' width='144' height='144' loading='lazy' />
           <span class='friend-avatar' aria-hidden='true'>
             <img src={sitePath(avatar)} alt='' width='144' height='144' loading='lazy' />
@@ -88,7 +88,7 @@ const headings = [
       ))}
     </dl>
     <div class='apply-actions'>
-      <a href={application.href} target='_blank' rel='noreferrer'>Apply on GitHub ↗</a>
+      <a href={application.href} target='_blank' rel='noopener noreferrer'>Apply on GitHub ↗</a>
       {walineServer && <a href='#comments'>Apply in comments ↓</a>}
       <span role='status' class='text-sm text-muted-foreground'></span>
     </div>
