@@ -71,7 +71,6 @@ const alternates = languageLinks(Astro.url.pathname, !!articleDate)
       <footer class='mx-auto mb-5 mt-16 flex w-full flex-wrap items-center justify-between gap-3 border-t pt-5 text-sm'>
         <div class='flex flex-wrap items-center gap-x-3 text-muted-foreground'>
           <span>{config.footer.year} {config.author}</span>
-          <a href='https://astro.build/' target='_blank' rel='noopener noreferrer' class='hover:underline'>Astro powered</a>
         </div>
         <div class='flex flex-wrap items-center gap-3'>
           {config.footer.social?.map(({ label, href, icon }) => (

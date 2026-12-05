@@ -9,9 +9,9 @@ import config, { contactEmail, github, location } from '@/site-config'
 
 const english = Astro.currentLocale === 'en'
 const aboutPath = rootPath(localizedPath(english, 'about'))
-const profile = english ? 'Profile' : '个人简介'
-const tools = english ? 'Tools' : '常用工具'
-const about = english ? 'About This Site' : '关于本站'
+const profile = 'About'
+const tools = 'Tools'
+const about = 'About Blog'
 const headings = [
   { depth: 2, slug: 'profile', text: profile },
   { depth: 2, slug: 'tools', text: tools },
@@ -38,6 +38,17 @@ const headings = [
     {english ? 'Browse posts in the ' : '可以从 '}<a href={localizedPath(english, 'blog')}>Blog</a>
     {english ? ' or subscribe via ' : ' 浏览文章，或使用 '}<a href={sitePath('/rss.xml')}>RSS</a>{english ? '.' : ' 订阅。'}
   </p>
+  <p>
+    {english
+      ? 'This bilingual site collects notes on learning, research, and open-source work.'
+      : '本站以双语形式记录学习、科研与开源实践。'}
+  </p>
+  <ul>
+    <li>{english ? 'Framework & theme: Astro + Pure' : '框架与主题：Astro + Pure'}</li>
+    <li>{english ? 'Comments: Waline (optional)' : '评论系统：Waline（可选）'}</li>
+    <li>{english ? 'Analytics: Umami (optional)' : '访问统计：Umami（可选）'}</li>
+    <li>{english ? 'Hosting: GitHub Pages with Cloudflare delivery for ychub.xyz' : '托管：GitHub Pages，ychub.xyz 由 Cloudflare 提供域名与访问服务'}</li>
+  </ul>
   <ul aria-label={english ? 'Site mirrors' : '站点分发'}>
     <li><a href={`https://ychub.xyz${aboutPath}`} target='_blank' rel='noopener noreferrer'>ychub.xyz</a> · {english ? 'Cloudflare' : '主站 · Cloudflare'}</li>
     <li><a href={`https://yuchen-06.github.io${aboutPath}`} target='_blank' rel='noopener noreferrer'>yuchen-06.github.io</a> · GitHub Pages</li>
