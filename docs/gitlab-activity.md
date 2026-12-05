@@ -22,6 +22,8 @@ GITLAB_PROFILE_URL=https://gitlab.example.org/username node scripts/probe-gitlab
 
 GitHub Actions 的 main 推送和手动构建也可以做同样的匿名探测。在仓库的 Actions Secret 中设置 `GITLAB_PROFILE_URL`，值为个人主页地址。探测过程不需要用户名、密码或令牌。
 
+如果实例不开放匿名日历，可以在 Actions Secret 中设置 `GITLAB_ACTIVITY_TOKEN`。工作流运行 `scripts/refresh-gitlab-activity.mjs`，用 `read_user` 读取活动，再逐个核对项目的可见性。令牌不进入浏览器、静态文件或日志。当前核验结果显示账号事件对应的项目都是 Private，因此脚本不会生成公开快照，页面继续隐藏 GitLab 热力图。
+
 将已获准发布的日期和颜色等级保存到 `src/data/gitlab-activity.json`。文件结构为 `{ "updated": "YYYY-MM-DD", "days": [{ "date": "YYYY-MM-DD", "level": 0 }] }`。等级依次对应 0、1–3、4–7、8–15、16 次以上活动。缺少可靠数据的日期留空。没有有效快照时，页面提示暂无法核实。更新失败时继续显示已批准快照的原更新时间。
 
 仓库的 Pages workflow 会在 main 构建中调用 `scripts/refresh-gitlab-activity.mjs`。它只接受 `GITLAB_PROFILE_URL` 和 Actions Secret `GITLAB_ACTIVITY_TOKEN`，按作者与 Public 项目过滤事件；失败时不覆盖已有快照。令牌建议只授予 `read_user`，不进入前端请求、产物或日志。
