@@ -68,7 +68,7 @@ const GET = async (context: AstroGlobal) => {
     stylesheet: sitePath('/scripts/pretty-feed-v3.xsl'),
 
     // Contents
-    title: config.title,
+    title: config.author,
     description: config.description,
     site: import.meta.env.SITE,
     items: await Promise.all(
