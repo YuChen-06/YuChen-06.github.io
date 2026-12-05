@@ -16,6 +16,7 @@ __pycache__/
 /Refs/
 /docs/local/
 /README.md
+/CHANGELOG.md
 *.local.md
 
 .dev.vars

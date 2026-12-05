@@ -1,29 +1,30 @@
 ---
-import { Card } from 'astro-pure/user'
+import { Icon } from 'astro-pure/user'
 import type { projects } from '../../data/projects'
 
 interface Props {
   project: (typeof projects)[number]
-  compact?: boolean
 }
 
-const { project, compact = false } = Astro.props
+const { project } = Astro.props
 ---
 
-<Card heading={project.name} subheading={project.summary} class='h-full'>
-  {
-    !compact && (
-      <div class='mb-3 text-sm text-muted-foreground'>
-        <p>{project.contribution}</p>
-        <p class='mt-1'>{project.status}</p>
-      </div>
-    )
-  }
-  <ul class='flex flex-wrap gap-x-4 gap-y-2 text-sm'>
-    {
-      project.links.map(({ label, href }) => (
-        <li><a class='underline underline-offset-4' href={href} aria-label={`${project.name} · ${label}`}>{label}</a></li>
-      ))
-    }
+<article class='project-card flex h-full min-w-0 flex-col gap-2.5 rounded-xl border border-border bg-muted/60 p-4 sm:p-5'>
+  <h3 class='text-base font-semibold text-foreground'>{project.name}</h3>
+  <p class='text-sm leading-relaxed'>{project.summary}</p>
+  <div class='flex flex-col gap-1 text-sm leading-relaxed text-muted-foreground'>
+    <p>{project.contribution}</p>
+    <p>{project.status}</p>
+  </div>
+  <ul class='mt-auto flex flex-wrap gap-2 pt-2 text-sm'>
+    {project.links.map(({ label, href }) => (
+      <li>
+        <a class='inline-flex min-h-9 items-center gap-2 rounded-full border border-border bg-background px-3 hover:border-primary focus-visible:outline-primary'
+          {href} aria-label={`${project.name} · ${label}`}>
+          {label === 'GitHub' && <span aria-hidden='true'><Icon name='github' class='size-4' /></span>}
+          {label}
+        </a>
+      </li>
+    ))}
   </ul>
-</Card>
+</article>

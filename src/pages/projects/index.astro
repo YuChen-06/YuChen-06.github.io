@@ -22,9 +22,9 @@ const headings = groups.map(({ name, slug }) => ({ depth: 2, slug, text: name })
     <section aria-labelledby={slug}>
       <h2 id={slug}>{name}</h2>
       {projects.length ? (
-        <div class='not-prose grid gap-3 sm:grid-cols-2'>
-          {projects.map((project) => <ProjectCard {project} />)}
-        </div>
+        <ul role='list' class='not-prose grid list-none gap-3 p-0 sm:grid-cols-2 sm:gap-4'>
+          {projects.map((project) => <li><ProjectCard {project} /></li>)}
+        </ul>
       ) : <p>{english ? 'No public projects yet.' : '暂无公开项目。'}</p>}
     </section>
   ))}

@@ -59,7 +59,7 @@ const skills = [
     </section>
 
     <div id='content' class='animate flex min-w-0 flex-col gap-y-8 sm:gap-y-10'>
-      <Section title={english ? 'Education' : '教育经历'} class='border-t border-border pt-6'>
+      <Section title='Education' class='border-t border-border pt-6'>
         <div class='flex flex-wrap items-start justify-between gap-2 rounded-xl border border-border bg-muted p-4 sm:p-5'>
           <div>
             <h3 class='font-medium'>{english ? 'Henan Agricultural University' : '河南农业大学'}</h3>
@@ -68,7 +68,7 @@ const skills = [
           <p class='text-sm text-muted-foreground'><time datetime='2024-08'>{english ? 'August 2024' : '2024 年 8 月'}</time> – {english ? 'Present' : '至今'}</p>
         </div>
       </Section>
-      <Section title={english ? 'Skills' : '技能'} class='border-t border-border pt-6'>
+      <Section title='Skills' class='border-t border-border pt-6'>
         <dl class='grid gap-y-4'>
           {skills.map(([group, items]) => (
             <div class='grid gap-2 sm:grid-cols-[9rem_1fr] sm:items-baseline'>

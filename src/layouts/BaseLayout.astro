@@ -54,8 +54,13 @@ const alternates = languageLinks(Astro.url.pathname, !!articleDate)
           href={english ? alternates?.['zh-CN'] ?? '/' : alternates?.en ?? '/en/'}
           lang={english ? 'zh-CN' : 'en'}
           hreflang={english ? 'zh-CN' : 'en'}
-          class='rounded-md border whitespace-nowrap px-2 py-1.5 text-sm hover:bg-border'
-        >{english ? '中文' : 'English'}</a>
+          class='inline-flex items-center gap-1.5 rounded-md border whitespace-nowrap px-2 py-1.5 text-sm hover:bg-border'
+        >
+          <svg class='size-4 shrink-0' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true' focusable='false'>
+            <path d='M3 5h12M9 3v2m3 0c-1 5-4 8-8 10m2-7c1.2 2.4 3.3 4.6 6 6m1 7 4-10 4 10m-6.5-3h5'/>
+          </svg>
+          {english ? '中文' : 'English'}
+        </a>
       </Header>
       <div class='flex-1 w-full'>
         <slot />
