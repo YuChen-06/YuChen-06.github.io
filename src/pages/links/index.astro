@@ -222,7 +222,13 @@ const headings = [
     background: linear-gradient(135deg, hsl(var(--primary) / 0.08), transparent 70%), hsl(var(--background));
   }
 
-  .apply-heading,
+  .apply-heading {
+    display: grid;
+    grid-template-columns: 3rem minmax(0, 1fr);
+    align-items: center;
+    gap: 0.75rem;
+  }
+
   .apply-actions {
     display: flex;
     align-items: center;
@@ -234,7 +240,7 @@ const headings = [
   .apply-fields { margin-block: 1rem; }
   .apply-fields > div {
     display: grid;
-    grid-template-columns: max-content minmax(0, 1fr);
+    grid-template-columns: 5rem minmax(0, 1fr);
     align-items: baseline;
     gap: 0.5rem;
     padding-block: 0.25rem;

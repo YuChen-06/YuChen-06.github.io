@@ -24,7 +24,7 @@ const cdn = 'https://cdn.jsdelivr.net/npm/@waline/client@3.16.3/dist'
     <script is:inline type='module' define:vars={{ serverURL, path, lang, cdn, pageview }}>
       try {
         const { init } = await import(`${cdn}/waline.js`)
-        init({ el: '#waline', serverURL, path, lang, dark: 'html.dark', pageview, imageUploader: false })
+        init({ el: '#waline', serverURL, path, lang, dark: 'html.dark', pageview, imageUploader: false, emoji: [] })
       } catch {
         // Keep the unavailable message when the CDN cannot be reached.
       }
