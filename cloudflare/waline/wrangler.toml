@@ -3,6 +3,7 @@ main = "index.mjs"
 compatibility_date = "2026-12-05"
 workers_dev = false
 preview_urls = false
+minify = true
 routes = [{ pattern = "comments.ychub.xyz", custom_domain = true }]
 
 [vars]
