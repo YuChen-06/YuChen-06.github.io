@@ -1,4 +1,5 @@
 ---
+import { sitePath } from '@/i18n'
 import snapshot from '../../data/friend-circle.json'
 import { friendCircleSnapshot, friendCircleTime } from '../../data/friend-circle'
 
@@ -20,7 +21,7 @@ const avatars: Record<string, string> = {
               const avatar = avatars[new URL(link).hostname]
               return (
                 <li>
-                  {avatar ? <img src={avatar} alt='' width='32' height='32' loading='lazy' /> :
+                  {avatar ? <img src={sitePath(avatar)} alt='' width='32' height='32' loading='lazy' /> :
                     <span class='feed-initial' aria-hidden='true'>{Array.from(author)[0]}</span>}
                   <a href={link} rel='noreferrer'>
                     <span class='feed-author'>{author}</span>

@@ -3,8 +3,8 @@ import PageLayout from '@/layouts/CommonPage.astro'
 import FriendCircle from '@/components/links/FriendCircle.astro'
 import Waline from '@/components/Waline.astro'
 import { walineServer } from '../../data/public-services'
-import { description } from '@/i18n'
-import { github, siteQuote } from '@/site-config'
+import { description, sitePath } from '@/i18n'
+import { github, pagesRepository, siteQuote } from '@/site-config'
 
 const english = Astro.currentLocale === 'en'
 const siteUrl = new URL('/', Astro.site ?? Astro.url).href
@@ -15,7 +15,7 @@ const siteFields = [
   ['Description', description(english)],
   ['Avatar', siteAvatar]
 ]
-const application = new URL('https://github.com/YuChen-06/YuChen-06.github.io/issues/new')
+const application = new URL(`${github}/${pagesRepository}/issues/new`)
 application.search = new URLSearchParams({
   title: 'Friend link request',
   body: 'Name:\nURL:\nDescription:\nAvatar:\n'
@@ -48,7 +48,7 @@ const headings = [
   <h2 id='common-links'>Common Links</h2>
   <ul>
     <li><a href={github}>GitHub</a></li>
-    <li><a href='/rss.xml'>RSS</a></li>
+    <li><a href={sitePath('/rss.xml')}>RSS</a></li>
   </ul>
 
   <h2 id='special-links'>Special Links</h2>
@@ -56,9 +56,9 @@ const headings = [
     {friends.map(({ name, url, avatar, description }) => (
       <li>
         <a class='friend-card' href={url}>
-          <img class='friend-backdrop' src={avatar} alt='' width='144' height='144' loading='lazy' />
+          <img class='friend-backdrop' src={sitePath(avatar)} alt='' width='144' height='144' loading='lazy' />
           <span class='friend-avatar' aria-hidden='true'>
-            <img src={avatar} alt='' width='144' height='144' loading='lazy' />
+            <img src={sitePath(avatar)} alt='' width='144' height='144' loading='lazy' />
             <span class='friend-arrow'>↗</span>
           </span>
           <span class='friend-copy'>
@@ -73,7 +73,7 @@ const headings = [
   <h2 id='apply-links'>Apply Links</h2>
   <div class='apply-card not-prose' data-link-application={english ? 'en' : 'zh-CN'}>
     <div class='apply-heading'>
-      <img src='/images/friends/yc.webp' alt='' width='48' height='48' />
+      <img src={sitePath('/images/friends/yc.webp')} alt='' width='48' height='48' />
       <div>
         <div class='font-medium'>Yc</div>
         <p class='text-sm text-muted-foreground'>{english ? 'Include your site name, URL, a short description, and an avatar URL. Select a field below to copy my site details.' : '申请时请附上站名、链接、一句简介和头像地址。点击下方字段可复制本站资料。'}</p>

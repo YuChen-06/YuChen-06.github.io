@@ -1,4 +1,6 @@
 ---
+import { sitePath } from '@/i18n'
+
 const tools = [
   { name: 'Visual Studio Code', description: 'Code editor', href: 'https://code.visualstudio.com/', image: 'vscode.svg' },
   { name: 'DaVinci Resolve', description: 'Video editing and color grading', href: 'https://www.blackmagicdesign.com/products/davinciresolve', symbol: 'M3 5h18v14H3zM7 5v14m10-14v14M3 10h4m-4 4h4m10-4h4m-4 4h4' },
@@ -13,7 +15,7 @@ const tools = [
       <a class='flex h-full items-center gap-3 rounded-lg border border-transparent p-2 no-underline hover:border-border hover:bg-muted focus-visible:border-border focus-visible:bg-muted' href={href}>
         <span class='grid size-10 shrink-0 place-items-center rounded-md bg-card' aria-hidden='true'>
           {image ? (
-            <img src={`/images/tools/${image}`} alt='' width='24' height='24' class='object-contain' loading='lazy' />
+            <img src={sitePath(`/images/tools/${image}`)} alt='' width='24' height='24' class='object-contain' loading='lazy' />
           ) : (
             <svg width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round' focusable='false'>
               <path d={symbol} />

@@ -23,6 +23,7 @@ jobs:
     env:
       ASTRO_TELEMETRY_DISABLED: '1'
       BLOG_SITE_ORIGIN: ${{ vars.BLOG_SITE_ORIGIN }}
+      BLOG_ORIGIN_SUBDIRECTORY: ${{ github.event.repository.name == 'yc.github.io' && '1' || '' }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -47,14 +48,18 @@ jobs:
         run: node scripts/refresh-gitlab-activity.mjs || echo "::notice::GitLab activity unavailable."
       - name: Verify public data snapshots
         run: bun test scripts
-      - run: bun run build
+      - name: Build and verify Pages
+        run: |
+          bun run build
+          BLOG_BUILD_DIR=dist BLOG_PAGES_MIRROR="$BLOG_PAGES_MIRROR" python3 scripts/check-pages.py
+          touch dist/.nojekyll
         env:
+          BLOG_PAGES_MIRROR: ${{ github.event.repository.name == 'yc.github.io' && '1' || '' }}
           PUBLIC_CONTACT_EMAIL: ${{ vars.PUBLIC_CONTACT_EMAIL }}
           PUBLIC_WALINE_SERVER_URL: ${{ vars.PUBLIC_WALINE_SERVER_URL }}
           PUBLIC_UMAMI_SCRIPT_URL: ${{ vars.PUBLIC_UMAMI_SCRIPT_URL }}
           PUBLIC_UMAMI_WEBSITE_ID: ${{ vars.PUBLIC_UMAMI_WEBSITE_ID }}
           PUBLIC_SUBSTATS_ENABLED: ${{ vars.PUBLIC_SUBSTATS_ENABLED }}
-      - run: python3 scripts/check-pages.py
       - if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4
         with:

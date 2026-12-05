@@ -80,3 +80,48 @@ index 7797e52678e306136bedb0d580c8595c68eea5e4..4bd79111ed6ce63680e1fd6cde5ec1dc
 -    // Listen theme change
 -    listenThemeChange(theme)
    }
+diff --git a/components/pages/PostPreview.astro b/components/pages/PostPreview.astro
+--- a/components/pages/PostPreview.astro
++++ b/components/pages/PostPreview.astro
+@@ -44,7 +44,7 @@
+       detailed && 'max-sm:px-4 sm:py-5',
+       detailed && previewData.heroImage && 'max-md:pt-24'
+     )}
+-    href={`/blog/${id}`}
++    href={`${import.meta.env.BASE_URL.replace(/\/$/, '')}/blog/${id}`}
+     data-astro-prefetch
+   >
+     {
+@@ -123,7 +123,7 @@
+                 <ul class='tag-list mt-1 flex gap-2'>
+                   {data.tags.map((tag: string) => (
+                     <li>
+-                      <Button as='a' title={tag} href={`/tags/${tag}`} variant='pill' />
++                      <Button as='a' title={tag} href={`${import.meta.env.BASE_URL.replace(/\/$/, '')}/tags/${encodeURIComponent(tag)}`} variant='pill' />
+                     </li>
+                   ))}
+                 </ul>
+diff --git a/components/pages/Hero.astro b/components/pages/Hero.astro
+--- a/components/pages/Hero.astro
++++ b/components/pages/Hero.astro
+@@ -90,7 +90,7 @@
+                 aria-label={`View more blogs with the tag ${tag}`}
+                 class='hover:underline hover:underline-offset-4'
+                 data-pagefind-filter='tag'
+-                href={`/tags/${tag}`}
++                href={`${import.meta.env.BASE_URL.replace(/\/$/, '')}/tags/${encodeURIComponent(tag)}`}
+               >
+                 {tag}
+               </a>
+diff --git a/components/pages/ArticleBottom.astro b/components/pages/ArticleBottom.astro
+--- a/components/pages/ArticleBottom.astro
++++ b/components/pages/ArticleBottom.astro
+@@ -11,7 +11,7 @@
+
+ // Get the requested entry
+ const { id, collections, class: className } = Astro.props
+-const path = Astro.url.pathname.split('/').slice(0, 2).join('/')
++const path = import.meta.env.BASE_URL.replace(/\/$/, '') + '/blog'
+
+ // Get the next and prev entries (modulo to wrap index)
+ const index = collections.findIndex((x) => x.id === id)

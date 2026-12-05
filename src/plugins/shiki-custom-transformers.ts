@@ -18,6 +18,8 @@ function parseMetaString(str = '') {
 }
 
 // Nest a div in the outer layer
+const codeIcons = (process.env.BLOG_PAGES_MIRROR === '1' ? '/yc.github.io' : '') + '/icons/code.svg'
+
 export const updateStyle = (): ShikiTransformer => {
   return {
     name: 'shiki-transformer-update-style',
@@ -105,12 +107,12 @@ export const addCopyButton = (timeout?: number): ShikiTransformer => {
         [
           h('div', { class: 'ready' }, [
             h('svg', { class: 'size-5' }, [
-              h('use', { href: '/icons/code.svg#mingcute-clipboard-line' })
+              h('use', { href: `${codeIcons}#mingcute-clipboard-line` })
             ])
           ]),
           h('div', { class: 'success hidden' }, [
             h('svg', { class: 'size-5' }, [
-              h('use', { href: '/icons/code.svg#mingcute-file-check-line' })
+              h('use', { href: `${codeIcons}#mingcute-file-check-line` })
             ])
           ])
         ]
@@ -140,7 +142,7 @@ export const addCollapse = (displayLineCount?: number): ShikiTransformer => {
         },
         [
           h('svg', { class: 'size-5' }, [
-            h('use', { href: '/icons/code.svg#mingcute-arrow-down-line' })
+            h('use', { href: `${codeIcons}#mingcute-arrow-down-line` })
           ]),
           h('span', { class: 'desc' }, ' code')
         ]

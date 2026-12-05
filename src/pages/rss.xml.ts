@@ -11,6 +11,7 @@ import { unified } from 'unified'
 import { visit } from 'unist-util-visit'
 
 import { getBlogCollection, sortMDByDate } from 'astro-pure/server'
+import { rootPath, sitePath } from '@/i18n'
 import config from 'virtual:config'
 
 // Get dynamic import of images as a map collection
@@ -36,7 +37,7 @@ const renderContent = async (post: CollectionEntry<'blog'>, site: URL) => {
           const promise = imagesGlob[imagePathPrefix]?.().then(async (res) => {
             const imagePath = res?.default
             if (imagePath) {
-              node.url = `${site}${(await getImage({ src: imagePath })).src.replace('/', '')}`
+              node.url = `${new URL(rootPath((await getImage({ src: imagePath })).src), site).href}`
             }
           })
           if (promise) promises.push(promise)
@@ -64,7 +65,7 @@ const GET = async (context: AstroGlobal) => {
     // Basic configs
     trailingSlash: false,
     xmlns: { atom: 'http://www.w3.org/2005/Atom' },
-    stylesheet: '/scripts/pretty-feed-v3.xsl',
+    stylesheet: sitePath('/scripts/pretty-feed-v3.xsl'),
 
     // Contents
     title: config.title,

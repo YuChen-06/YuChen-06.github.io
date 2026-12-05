@@ -10,7 +10,7 @@ import GitHubActivity from '@/components/about/GitHubActivity.astro'
 import GitLabActivity from '@/components/about/GitLabActivity.astro'
 import Section from '@/components/home/Section.astro'
 import PageLayout from '@/layouts/BaseLayout.astro'
-import { description, localizedPath } from '@/i18n'
+import { description, localizedPath, sitePath } from '@/i18n'
 import config, { github, location, siteQuote } from '@/site-config'
 
 const english = Astro.currentLocale === 'en'
@@ -51,7 +51,7 @@ const skills = [
             <Icon name='github' class='size-4' slot='icon' />
           </Label>
           <Label title='About' as='a' href={localizedPath(english, 'about')} />
-          <Label title='RSS' as='a' href='/rss.xml'>
+          <Label title='RSS' as='a' href={sitePath('/rss.xml')}>
             <Icon name='rss' class='size-4' slot='icon' />
           </Label>
         </div>

@@ -4,7 +4,7 @@ import { Header, ThemeProvider } from 'astro-pure/components/basic'
 import type { SiteMeta } from 'astro-pure/types'
 import { Icon } from 'astro-pure/user'
 import BaseHead from '@/components/BaseHead.astro'
-import { description as siteDescription, languageLinks } from '@/i18n'
+import { description as siteDescription, languageLinks, localizedPath, sitePath } from '@/i18n'
 import config, { xiaohongshu } from '@/site-config'
 
 // Import the global.css file here so that it is included on
@@ -48,10 +48,10 @@ const alternates = languageLinks(Astro.url.pathname, !!articleDate)
       id='main-container'
       class='w-full max-w-[70rem] min-h-[100dvh] flex flex-col justify-between'
     >
-      <Header prefix={english ? '/en' : ''}>
+      <Header prefix={sitePath(english ? '/en' : '')}>
         <a
           slot='language'
-          href={english ? alternates?.['zh-CN'] ?? '/' : alternates?.en ?? '/en/'}
+          href={english ? alternates?.['zh-CN'] ?? localizedPath(false) : alternates?.en ?? localizedPath(true)}
           lang={english ? 'zh-CN' : 'en'}
           hreflang={english ? 'zh-CN' : 'en'}
           class='inline-flex items-center gap-1.5 rounded-md border whitespace-nowrap px-2 py-1.5 text-sm hover:bg-border'
@@ -72,7 +72,7 @@ const alternates = languageLinks(Astro.url.pathname, !!articleDate)
         </div>
         <div class='flex flex-wrap items-center gap-3'>
           {config.footer.social?.map(({ label, href, icon }) => (
-            <a {href} aria-label={label} title={label} class='rounded p-1 text-muted-foreground hover:text-foreground'>
+            <a href={href.startsWith('/') ? sitePath(href) : href} aria-label={label} title={label} class='rounded p-1 text-muted-foreground hover:text-foreground'>
               <Icon name={icon} />
             </a>
           ))}

@@ -6,8 +6,12 @@ export const description = (english: boolean) =>
 export const localizedPath = (english: boolean, path = '/') =>
   getRelativeLocaleUrl(english ? 'en' : 'zh-CN', path)
 
+export const sitePath = (path: string) => import.meta.env.BASE_URL.replace(/\/$/, '') + path
+
+export const rootPath = (path: string) => path.startsWith(sitePath('/')) ? path.slice(sitePath('').length) : path
+
 export function languageLinks(path: string, isArticle: boolean) {
-  const route = path.replace(/^\/en(?=\/|$)/, '').replace(/^\/|\/$/g, '')
+  const route = rootPath(path).replace(/^\/en(?=\/|$)/, '').replace(/^\/|\/$/g, '')
   if (isArticle || !/^(?:about|links|papers|projects|search|archives|tags(?:\/[^/]+(?:\/\d+)?)?|blog(?:\/\d+)?)?$/.test(route)) {
     return undefined
   }

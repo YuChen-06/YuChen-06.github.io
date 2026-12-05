@@ -1,6 +1,8 @@
 // Site identity and settings adapted from Astro Theme Pure.
 import type { Config, IntegrationUserConfig, ThemeUserConfig } from 'astro-pure/types'
 
+export const pagesRenamed = process.env.BLOG_ORIGIN_SUBDIRECTORY === '1'
+export const pagesRepository = pagesRenamed ? 'yc.github.io' : 'YuChen-06.github.io'
 export const github = 'https://github.com/YuChen-06'
 export const location = 'China / ZhengZhou'
 export const siteName = 'Yc'

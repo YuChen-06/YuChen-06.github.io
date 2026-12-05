@@ -2,6 +2,7 @@
 // Modified from Astro Theme Pure for Yc.
 import type { SiteMeta } from 'astro-pure/types'
 import config from 'virtual:config'
+import { rootPath, sitePath } from '@/i18n'
 import { umami } from '../data/public-services'
 
 type Props = SiteMeta & { language: string; alternates?: Record<string, string> }
@@ -10,8 +11,8 @@ const { articleDate, description, ogImage, title, language, alternates } = Astro
 
 const siteTitle = `${title} ${config.titleDelimiter} ${config.title}`
 const isNotFound = title === '404'
-const canonicalURL = new URL(Astro.url.pathname, Astro.site)
-const socialImageURL = new URL(ogImage ?? config.socialCard, Astro.site).href
+const canonicalURL = new URL(rootPath(Astro.url.pathname), Astro.site)
+const socialImageURL = new URL(ogImage ? rootPath(ogImage) : config.socialCard, Astro.site).href
 ---
 
 <meta charset='utf-8' />
@@ -23,11 +24,11 @@ const socialImageURL = new URL(ogImage ?? config.socialCard, Astro.site).href
 <title>{siteTitle}</title>
 
 {/* Icons / Favicon */}
-<link rel='icon' type={config.favicon.type} href={config.favicon.href} />
+<link rel='icon' type={config.favicon.type} href={sitePath(config.favicon.href)} />
 {/* Canonical URL */}
 {isNotFound ? <meta name='robots' content='noindex' /> : <link rel='canonical' href={canonicalURL} />}
 {!isNotFound && alternates && Object.entries(alternates).map(([locale, path]) => (
-  <link rel='alternate' hreflang={locale} href={new URL(path, Astro.site)} />
+  <link rel='alternate' hreflang={locale} href={new URL(rootPath(path), Astro.site)} />
 ))}
 
 {/* Primary Meta Tags */}
@@ -66,14 +67,14 @@ const socialImageURL = new URL(ogImage ?? config.socialCard, Astro.site).href
 <meta content={socialImageURL} property='twitter:image' />
 
 {/* Sitemap */}
-<link href='/sitemap-index.xml' rel='sitemap' />
+<link href={new URL('/sitemap-index.xml', Astro.site)} rel='sitemap' />
 
 {/* RSS auto-discovery */}
 <link
   rel='alternate'
   type='application/rss+xml'
   title={config.title}
-  href={`${Astro.site}rss.xml`}
+  href={new URL('/rss.xml', Astro.site)}
 />
 
 <meta content={Astro.generator} name='generator' />
