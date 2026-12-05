@@ -2,31 +2,86 @@
 import { sitePath } from '@/i18n'
 
 const tools = [
-  { name: 'Visual Studio Code', description: 'Code editor', href: 'https://code.visualstudio.com/', image: 'vscode.svg' },
-  { name: 'DaVinci Resolve', description: 'Video editing and color grading for Windows, macOS, and Linux', href: 'https://www.blackmagicdesign.com/products/davinciresolve', image: 'davinci-resolve.svg' },
-  { name: 'CachyOS', description: 'Arch-based Linux distribution', href: 'https://cachyos.org/', image: 'cachyos.svg' },
-  { name: 'Ubuntu 22.04 LTS', description: 'Linux distribution', href: 'https://releases.ubuntu.com/jammy/', image: 'ubuntu.png' },
-  { name: 'Obsidian', description: 'Knowledge base and note-taking app', href: 'https://obsidian.md/', image: 'obsidian.svg' },
-  { name: 'Notion', description: 'Workspace for notes and projects', href: 'https://www.notion.so/', image: 'notion.svg' },
-  { name: 'Tailscale', description: 'Private networking for devices and services', href: 'https://tailscale.com/', image: 'tailscale.svg' },
-  { name: 'Zotero', description: 'Research reference manager', href: 'https://www.zotero.org/', image: 'zotero.svg' }
+  {
+    name: 'Visual Studio Code',
+    description: 'Code editor',
+    href: 'https://code.visualstudio.com/',
+    image: 'vscode.svg',
+    group: 'Development'
+  },
+  {
+    name: 'Tailscale',
+    description: 'Private networking for devices and services',
+    href: 'https://tailscale.com/',
+    image: 'tailscale.svg',
+    group: 'Development'
+  },
+  {
+    name: 'Obsidian',
+    description: 'Knowledge base and note-taking app',
+    href: 'https://obsidian.md/',
+    image: 'obsidian.svg',
+    group: 'Notes & Planning'
+  },
+  {
+    name: 'Notion',
+    description: 'Workspace for notes and projects',
+    href: 'https://www.notion.so/',
+    image: 'notion.svg',
+    group: 'Notes & Planning'
+  },
+  {
+    name: 'Zotero',
+    description: 'Research reference manager',
+    href: 'https://www.zotero.org/',
+    image: 'zotero.svg',
+    group: 'Research'
+  },
+  {
+    name: 'DaVinci Resolve',
+    description: 'Video editing and color grading for Windows, macOS, and Linux',
+    href: 'https://www.blackmagicdesign.com/products/davinciresolve',
+    image: 'davinci-resolve.svg',
+    group: 'Systems & Media'
+  },
+  {
+    name: 'CachyOS',
+    description: 'Arch-based Linux distribution',
+    href: 'https://cachyos.org/',
+    image: 'cachyos.svg',
+    group: 'Systems & Media'
+  },
+  {
+    name: 'Ubuntu 22.04 LTS',
+    description: 'Linux distribution',
+    href: 'https://releases.ubuntu.com/jammy/',
+    image: 'ubuntu.png',
+    group: 'Systems & Media'
+  }
 ]
+
+const groups = [...new Set(tools.map(({ group }) => group))]
 ---
 
-<ul class='not-prose grid list-none gap-2 rounded-xl border border-border p-2 sm:grid-cols-2 sm:p-3' lang='en'>
-  {tools.map(({ name, description, href, image }) => (
-    <li>
-      <a class='flex h-full items-center gap-3 rounded-lg border border-transparent p-2 no-underline hover:border-border hover:bg-muted focus-visible:border-border focus-visible:bg-muted' href={href} target='_blank' rel='noopener noreferrer'>
-        <span class='grid size-10 shrink-0 place-items-center rounded-md bg-card' aria-hidden='true'>
-          {image ? (
-            <img src={sitePath(`/images/tools/${image}`)} alt='' width='24' height='24' class='object-contain' loading='lazy' />
-          ) : null}
-        </span>
-        <span class='flex min-w-0 flex-col gap-0.5 text-sm'>
-          <span class='font-medium text-foreground'>{name}</span>
-          <span class='text-muted-foreground'>{description}</span>
-        </span>
-      </a>
-    </li>
+<div class='not-prose flex flex-col gap-5' lang='en'>
+  {groups.map((group) => (
+    <section aria-labelledby={`tools-${group.toLowerCase().replaceAll(' ', '-')}`}>
+      <h3 id={`tools-${group.toLowerCase().replaceAll(' ', '-')}`} class='mb-2 text-sm font-medium text-muted-foreground'>{group}</h3>
+      <ul class='grid list-none gap-2 rounded-xl border border-border p-2 sm:grid-cols-2 sm:p-3'>
+        {tools.filter((tool) => tool.group === group).map(({ name, description, href, image }) => (
+          <li>
+            <a class='flex h-full items-center gap-3 rounded-lg border border-transparent p-2 no-underline hover:border-border hover:bg-muted focus-visible:border-border focus-visible:bg-muted' href={href} target='_blank' rel='noopener noreferrer'>
+              <span class='grid size-10 shrink-0 place-items-center rounded-md bg-card' aria-hidden='true'>
+                <img src={sitePath(`/images/tools/${image}`)} alt='' width='24' height='24' class='object-contain' loading='lazy' />
+              </span>
+              <span class='flex min-w-0 flex-col gap-0.5 text-sm'>
+                <span class='font-medium text-foreground'>{name}</span>
+                <span class='text-muted-foreground'>{description}</span>
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
   ))}
-</ul>
+</div>

@@ -34,6 +34,28 @@ const cdn = 'https://cdn.jsdelivr.net/npm/@waline/client@3.16.3/dist'
 )}
 
 <style>
+  :global(#waline) {
+    --waline-theme-color: hsl(var(--primary));
+    --waline-active-color: hsl(var(--primary));
+    --waline-color: hsl(var(--foreground));
+    --waline-bg-color: hsl(var(--background));
+    --waline-bg-color-light: hsl(var(--muted));
+    --waline-bg-color-hover: hsl(var(--card));
+    --waline-border-color: hsl(var(--border));
+    --waline-disable-bg-color: hsl(var(--muted));
+    --waline-disable-color: hsl(var(--muted-foreground));
+    --waline-bq-color: hsl(var(--border));
+    --waline-badge-color: hsl(var(--primary));
+    --waline-info-bg-color: hsl(var(--muted));
+    --waline-info-color: hsl(var(--muted-foreground));
+    --waline-warning-bg-color: hsl(var(--muted));
+    --waline-warning-color: hsl(var(--muted-foreground));
+  }
+
+  :global(#waline .wl-rss) {
+    display: none !important;
+  }
+
   .article-views:has(.waline-pageview-count:empty) {
     display: none;
   }
