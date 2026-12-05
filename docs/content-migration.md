@@ -17,6 +17,6 @@
 | 不迁移 | 旧 GitHub Pages 验证文件及旧域名 | — | 旧域名已退出部署 |
 | 新增 | — | `/projects/`、`/links/` | 项目资料来自本人公开仓库。已加入 Axi 和 Arthals |
 
-当前下线文章没有对应替代内容，旧地址返回 404。若以后批准恢复某篇，优先保留原路径。需要搬迁时，用静态 HTML 跳转到对应的新文章，并检查跳转目标和 RSS。旧站资料可在 `archive/pre-astro-pure` 和 `archive/legacy/*` 查看，上一版 Pure 则可在 `c47eaec` 查看。
+当前下线文章没有对应替代内容，旧地址返回 404。若以后批准恢复某篇，优先保留原路径。需要搬迁时，用静态 HTML 跳转到对应的新文章，并检查跳转目标和 RSS。旧站归档保存在本地 Git bundle。
 
 旧文只沿用可核验的首次发布日期。新回顾文使用实际发布日期，把事件日期写在标题或正文。后续修改用 `updatedDate` 单列。暂无获批准迁移的旧文。科研公开成果待确认。GitLab 热力图的来源和公开范围见 [GitLab activity calendar](gitlab-activity.md)。

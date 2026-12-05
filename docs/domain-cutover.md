@@ -12,6 +12,8 @@
 
 博客内容照常推送 `main`。只有修改路由逻辑时，才使用 Wrangler 4.170.0 发布 `cloudflare/wrangler.jsonc`。先用 `--dry-run` 检查包，再用有 Workers 和路由权限的 Cloudflare 登录发布。GitHub Actions 不需要 Cloudflare 凭据。
 
+博客 Worker 只对 `/_astro/` 中带内容哈希的文件启用额外缓存。成功响应在边缘缓存 24 小时，浏览器可保留一年。错误响应不缓存。HTML、RSS 和 Pagefind 入口沿用源站的缓存策略。
+
 ## 回滚
 
 切换前的根域路由和各域绑定已在本地忽略目录中备份。要恢复切换前的协会根域，先恢复协会 Worker 的双域版本和对应 Access 路径，再把 Cloudflare 的 `ychub.xyz/*` 指回 `henau-economic-mathematics`。检查根域和子域的报名配置、后台登录跳转及博客原地址。回滚站点代码可在对应仓库撤销提交后重新发布。DNS、邮件记录和 D1 不需要回滚。

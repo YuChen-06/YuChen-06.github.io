@@ -1,6 +1,7 @@
 const site = 'https://ychub.xyz'
 const pages = 'https://yuchen-06.github.io'
 const association = 'https://matheco.ychub.xyz'
+const immutableAsset = /^\/_astro\/[a-zA-Z0-9_.-]+\.[\w-]{8,}\.[a-z0-9]+$/
 
 function withOrigin(url, origin) {
   url.host = new URL(origin).host
@@ -26,10 +27,14 @@ export default {
       const value = request.headers.get(name)
       if (value) headers.set(name, value)
     }
+    const versioned = immutableAsset.test(url.pathname)
     const response = await fetch(withOrigin(url, pages), {
       method: request.method,
       headers,
-      redirect: 'manual'
+      redirect: 'manual',
+      ...(versioned && !headers.has('range')
+        ? { cf: { cacheEverything: true, cacheTtlByStatus: { 200: 86400, '400-599': -1 } } }
+        : {})
     })
     const location = response.headers.get('location')
     if (location && [301, 302, 303, 307, 308].includes(response.status)) {
@@ -38,6 +43,9 @@ export default {
         return Response.redirect(withOrigin(destination, site), response.status)
       }
     }
-    return response
+    if (!versioned || (response.status < 400 && ![200, 206, 304].includes(response.status))) return response
+    const asset = new Response(response.body, response)
+    asset.headers.set('Cache-Control', response.status >= 400 ? 'no-store' : 'public, max-age=31536000, immutable')
+    return asset
   }
 }
