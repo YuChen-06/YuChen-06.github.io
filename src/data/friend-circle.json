@@ -1,1 +1,70 @@
-null
+{
+  "statistical_data": {
+    "last_updated_time": "2026-12-05 15:24:25",
+    "friends_num": 2,
+    "active_num": 2,
+    "error_num": 0
+  },
+  "article_data": [
+    {
+      "title": "走出北医的另一条路",
+      "author": "Arthals' ink",
+      "link": "https://arthals.ink/blog/beyond-pkuhsc",
+      "created": "2026-10-09 08:00"
+    },
+    {
+      "title": "Treehole Art",
+      "author": "Arthals' ink",
+      "link": "https://arthals.ink/blog/treehole-art",
+      "created": "2026-09-16 02:47"
+    },
+    {
+      "title": "具身十日谈：飞越奇点，后 Astra 时代的具身智能",
+      "author": "Axi's Blog",
+      "link": "https://axi404.top/blog/embodied-talk-5",
+      "created": "2026-09-14 08:00"
+    },
+    {
+      "title": "困在北医的五年",
+      "author": "Arthals' ink",
+      "link": "https://arthals.ink/blog/trapped-at-pkuhsc",
+      "created": "2026-09-11 16:26"
+    },
+    {
+      "title": "Pi Agent 小记",
+      "author": "Axi's Blog",
+      "link": "https://axi404.top/blog/pi-agent",
+      "created": "2026-08-30 08:00"
+    },
+    {
+      "title": "VRChat 上手纪实",
+      "author": "Axi's Blog",
+      "link": "https://axi404.top/blog/vrchat",
+      "created": "2026-08-11 08:00"
+    },
+    {
+      "title": "致新生的你/后日谈：极简新生手册",
+      "author": "Axi's Blog",
+      "link": "https://axi404.top/blog/advise-epilogue-3",
+      "created": "2026-08-05 08:00"
+    },
+    {
+      "title": "大四回忆录",
+      "author": "Axi's Blog",
+      "link": "https://axi404.top/blog/uni-memoir4",
+      "created": "2026-07-27 08:00"
+    },
+    {
+      "title": "更适合北大宝宝体质的 xv6 OS Lab 踩坑记 - Part8",
+      "author": "Arthals' ink",
+      "link": "https://arthals.ink/blog/xv6-os-lab-part8",
+      "created": "2026-01-12 07:00"
+    },
+    {
+      "title": "更适合北大宝宝体质的 xv6 OS Lab 踩坑记 - Part6",
+      "author": "Arthals' ink",
+      "link": "https://arthals.ink/blog/xv6-os-lab-part6",
+      "created": "2026-01-12 07:00"
+    }
+  ]
+}

@@ -38,6 +38,6 @@ Links 页构建时读取 `src/data/friend-circle.json`，展示最多 12 篇文�
    bun scripts/import-friend-circle.mjs Refs/Friend-Circle-Lite/all.json > Refs/friend-circle.next.json
    ```
 
-   导入时会检查失败站点数、时间和链接，保留作者、标题、文章链接、日期及快照信息。导入失败时保留旧快照，页面继续标明旧快照的实际时间。成功后将候选文件移到 `src/data/friend-circle.json`，用 `bun test scripts`、`bun run build` 和 `python3 scripts/check-pages.py` 检查，再通过 PR 提交更新。
+   导入时会检查失败站点数、时间和链接，保留作者、标题、文章链接、日期及快照信息。导入失败时保留旧快照，页面继续标明旧快照的实际时间。成功后将候选文件移到 `src/data/friend-circle.json`，用 `bun test scripts`、`bun run build` 和 `python3 scripts/check-pages.py` 检查，再提交并推送到 `main`。
 
 GitHub Pages 只使用版本库里的快照。抓取在独立目录手动执行，发布通过现有 Pages 工作流。
