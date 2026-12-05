@@ -52,11 +52,26 @@ body {
   font-family: system-ui, -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
 }
 
-/* Keep Pure's opaque mobile menu and browsers without background blur readable. */
-@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
-  #main-container > header-component.not-top:not(.expanded) {
-    background-color: hsl(var(--background) / 0.86);
-    -webkit-backdrop-filter: blur(14px) saturate(1.2);
-    backdrop-filter: blur(14px) saturate(1.2);
+/* Keep the navigation legible while preserving Pure's translucent surface. */
+#main-container > header-component {
+  border-color: hsl(var(--border) / 0.72);
+  box-shadow: 0 8px 24px hsl(var(--foreground) / 0.04);
+  transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+#main-container > header-component.not-top:not(.expanded) {
+  background-color: hsl(var(--background) / 0.78);
+  -webkit-backdrop-filter: blur(16px) saturate(1.35);
+  backdrop-filter: blur(16px) saturate(1.35);
+}
+
+#main-container > header-component.expanded {
+  background-color: hsl(var(--background) / 0.98);
+  box-shadow: 0 12px 28px hsl(var(--foreground) / 0.08);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #main-container > header-component {
+    transition: none;
   }
 }

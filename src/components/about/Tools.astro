@@ -3,24 +3,20 @@ import { sitePath } from '@/i18n'
 
 const tools = [
   { name: 'Visual Studio Code', description: 'Code editor', href: 'https://code.visualstudio.com/', image: 'vscode.svg' },
-  { name: 'DaVinci Resolve', description: 'Video editing and color grading', href: 'https://www.blackmagicdesign.com/products/davinciresolve', symbol: 'M3 5h18v14H3zM7 5v14m10-14v14M3 10h4m-4 4h4m10-4h4m-4 4h4' },
-  { name: 'CachyOS', description: 'Desktop Linux', href: 'https://wiki.cachyos.org/', symbol: 'M3 5h18v14H3zM7 9l3 3-3 3m6 0h4' },
+  { name: 'DaVinci Resolve', description: 'Video editing and color grading for Windows, macOS, and Linux', href: 'https://www.blackmagicdesign.com/products/davinciresolve', image: 'davinci-resolve.svg' },
+  { name: 'CachyOS', description: 'Arch-based Linux distribution', href: 'https://cachyos.org/', image: 'cachyos.svg' },
   { name: 'Ubuntu 22.04 LTS', description: 'Linux distribution', href: 'https://releases.ubuntu.com/jammy/', image: 'ubuntu.png' }
 ]
 ---
 
 <ul class='not-prose grid list-none gap-2 rounded-xl border border-border p-2 sm:grid-cols-2 sm:p-3' lang='en'>
-  {tools.map(({ name, description, href, image, symbol }) => (
+  {tools.map(({ name, description, href, image }) => (
     <li>
-      <a class='flex h-full items-center gap-3 rounded-lg border border-transparent p-2 no-underline hover:border-border hover:bg-muted focus-visible:border-border focus-visible:bg-muted' href={href}>
+      <a class='flex h-full items-center gap-3 rounded-lg border border-transparent p-2 no-underline hover:border-border hover:bg-muted focus-visible:border-border focus-visible:bg-muted' href={href} target='_blank' rel='noopener noreferrer'>
         <span class='grid size-10 shrink-0 place-items-center rounded-md bg-card' aria-hidden='true'>
           {image ? (
             <img src={sitePath(`/images/tools/${image}`)} alt='' width='24' height='24' class='object-contain' loading='lazy' />
-          ) : (
-            <svg width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round' focusable='false'>
-              <path d={symbol} />
-            </svg>
-          )}
+          ) : null}
         </span>
         <span class='flex min-w-0 flex-col gap-0.5 text-sm'>
           <span class='font-medium text-foreground'>{name}</span>

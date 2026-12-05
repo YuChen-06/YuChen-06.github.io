@@ -19,10 +19,9 @@ const activity = fresh ?? (approved || undefined)
 const fallbackDate = !isGitHub && !fresh ? activity?.updated : undefined
 const unavailable = isGitHub ? 'Public contribution data is unavailable.' : 'GitLab activity counts could not be verified.'
 const thresholds = isGitHub ? [1, 4, 8, 16] : [1, 10, 20, 30]
-const eventCounts = activity && 'source' in activity && activity.source === 'events-api'
 const countLabel = (count: number) => {
-  const noun = eventCounts ? 'activity event' : 'contribution'
-  return `${count.toLocaleString('en-US')} ${noun}${count === 1 ? '' : 's'}`
+  const noun = count === 1 ? 'contribution' : 'contributions'
+  return `${count.toLocaleString('en-US')} ${noun}`
 }
 
 const first = Date.parse(activity?.days[0].date ?? '')

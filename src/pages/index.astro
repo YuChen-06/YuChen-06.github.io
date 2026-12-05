@@ -41,7 +41,7 @@ const skills = [
         fetchpriority='high'
       />
       <div class='flex min-w-0 flex-col items-center gap-y-3'>
-        <h1 class='text-3xl font-medium sm:text-4xl'>{siteTitle}</h1>
+        <h1 class='text-3xl font-medium sm:text-4xl'>{config.author}</h1>
         <div class='flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-muted-foreground'>
           <Label title={location} lang='en'>
             <Icon name='location' class='size-5' slot='icon' />
@@ -57,12 +57,28 @@ const skills = [
       <Section title='Education' class='border-t border-border pt-6'>
         <div class='flex flex-wrap items-start justify-between gap-2 rounded-xl border border-border bg-muted p-4 sm:p-5'>
           <div>
-            <h3 class='font-medium'>{english ? 'Henan Agricultural University' : '河南农业大学'}</h3>
+            <h3 class='font-medium'>
+              <a href='https://www.henau.edu.cn/' target='_blank' rel='noopener noreferrer' class='hover:underline'>
+                {english ? 'Henan Agricultural University' : '河南农业大学'}
+              </a>
+            </h3>
             <p class='mt-1 text-sm text-muted-foreground'>{english ? 'Digital Economy' : '数字经济专业'}</p>
           </div>
           <p class='text-sm text-muted-foreground'><time datetime='2024-08'>{english ? 'August 2024' : '2024 年 8 月'}</time> – {english ? 'Present' : '至今'}</p>
         </div>
       </Section>
+      {posts.length > 0 && (
+        <Section title='Posts' class='border-t border-border pt-6'>
+          <ul class='flex flex-col gap-y-1.5 sm:gap-y-2'>
+            {posts.map((post) => <PostPreview {post} />)}
+          </ul>
+          <Button title={english ? 'More posts' : '更多文章'} class='w-fit self-end' href={localizedPath(english, 'blog')} variant='ahead' />
+        </Section>
+      )}
+      <div class='flex min-w-0 flex-col gap-y-6 border-t border-border pt-6'>
+        <GitHubActivity />
+        <GitLabActivity />
+      </div>
       <Section title='Skills' class='border-t border-border pt-6'>
         <dl class='grid gap-y-4'>
           {skills.map(([group, items]) => (
@@ -77,18 +93,6 @@ const skills = [
           ))}
         </dl>
       </Section>
-      {posts.length > 0 && (
-        <Section title='Posts' class='border-t border-border pt-6'>
-          <ul class='flex flex-col gap-y-1.5 sm:gap-y-2'>
-            {posts.map((post) => <PostPreview {post} />)}
-          </ul>
-          <Button title={english ? 'More posts' : '更多文章'} class='w-fit self-end' href={localizedPath(english, 'blog')} variant='ahead' />
-        </Section>
-      )}
-      <div class='flex min-w-0 flex-col gap-y-6 border-t border-border pt-6'>
-        <GitHubActivity />
-        <GitLabActivity />
-      </div>
     </div>
     <blockquote class='border-t border-border pt-6 text-center text-sm tracking-wider text-muted-foreground' lang='zh-CN'>{siteQuote}</blockquote>
   </main>

@@ -34,7 +34,7 @@ export default defineConfig({
   output: 'static',
   i18n: { defaultLocale: 'zh-CN', locales: ['zh-CN', 'en'] },
   trailingSlash: 'ignore',
-  prefetch: false,
+  prefetch: { prefetchAll: false },
   image: { responsiveStyles: true },
 
   // [Markdown]
