@@ -6,13 +6,14 @@ export const pagesRepository = pagesRenamed ? 'yc.github.io' : 'YuChen-06.github
 export const github = 'https://github.com/YuChen-06'
 export const location = 'China / ZhengZhou'
 export const siteName = 'Yc'
+export const siteTitle = "Yc's Blog"
 export const siteQuote = '云散月明谁点缀 天容海色本澄清'
 const email = process.env.PUBLIC_CONTACT_EMAIL?.trim()
 export const contactEmail = email && /^[^\s@<>?&#]+@[^\s@<>?&#]+\.[^\s@<>?&#]+$/.test(email) ? email : undefined
 export const xiaohongshu = 'https://www.xiaohongshu.com/user/profile/6250fb6c000000000201b28d'
 
 export const theme: ThemeUserConfig = {
-  title: siteName,
+  title: siteTitle,
   author: siteName,
   description: '记录学习与开源实践。',
   favicon: '/favicon.png',

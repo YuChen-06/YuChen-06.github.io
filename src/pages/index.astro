@@ -8,10 +8,11 @@ import { Button, Icon, Label } from 'astro-pure/user'
 import avatar from '@/assets/avatar.png'
 import GitHubActivity from '@/components/about/GitHubActivity.astro'
 import GitLabActivity from '@/components/about/GitLabActivity.astro'
+import Substats from '@/components/about/Substats.astro'
 import Section from '@/components/home/Section.astro'
 import PageLayout from '@/layouts/BaseLayout.astro'
 import { description, localizedPath, sitePath } from '@/i18n'
-import config, { github, location, siteQuote } from '@/site-config'
+import config, { contactEmail, github, location, siteQuote, siteTitle, xiaohongshu } from '@/site-config'
 
 const english = Astro.currentLocale === 'en'
 const posts = sortMDByDate(await getBlogCollection()).slice(0, 5)
@@ -25,7 +26,7 @@ const skills = [
 ] as const
 ---
 
-<PageLayout meta={{ title: english ? 'Home' : '首页' }} highlightColor='#659EB9'>
+<PageLayout meta={{ title: siteTitle }} highlightColor='#659EB9'>
   <main data-pagefind-body class='mx-auto flex w-full max-w-4xl flex-col gap-y-10 pb-6 sm:gap-y-12'>
     <section
       class='animate flex flex-col items-start gap-5 py-5 sm:flex-row sm:items-center sm:gap-7 sm:py-8'
@@ -41,19 +42,23 @@ const skills = [
         fetchpriority='high'
       />
       <div class='flex min-w-0 flex-col gap-y-3'>
-        <h1 class='text-3xl font-medium sm:text-4xl'>{config.author}</h1>
+        <h1 class='text-3xl font-medium sm:text-4xl'>{siteTitle}</h1>
         <div class='text-muted-foreground'>
           <p>{description(english)}</p>
           <p lang='en' class='mt-1 text-sm'>{location}</p>
         </div>
         <div class='flex flex-wrap gap-2'>
-          <Label title='GitHub' as='a' href={github}>
+          <Label title='GitHub' as='a' href={github} target='_blank' rel='noreferrer'>
             <Icon name='github' class='size-4' slot='icon' />
           </Label>
           <Label title='About' as='a' href={localizedPath(english, 'about')} />
           <Label title='RSS' as='a' href={sitePath('/rss.xml')}>
             <Icon name='rss' class='size-4' slot='icon' />
           </Label>
+          {contactEmail && <Label title='Email' as='a' href={`mailto:${contactEmail}`} target='_blank' rel='noreferrer'>
+            <Icon name='email' class='size-4' slot='icon' />
+          </Label>}
+          <Label title='小红书' as='a' href={xiaohongshu} target='_blank' rel='noreferrer'>小红书</Label>
         </div>
       </div>
     </section>
@@ -93,6 +98,7 @@ const skills = [
         <Button title='Blog' class='w-fit self-end' href={localizedPath(english, 'blog')} variant='ahead' />
       </Section>
       <div class='flex min-w-0 flex-col gap-y-6 border-t border-border pt-6'>
+        <Substats />
         <GitHubActivity />
         <GitLabActivity />
       </div>

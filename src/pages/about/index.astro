@@ -28,7 +28,7 @@ const headings = [
   <p>{english ? 'Location' : '所在地'} · <span lang='en'>{location}</span></p>
   <p id='interests'>
     {english ? 'Find my public work on ' : '公开项目和代码可以在 '}
-    <a href={localizedPath(english, 'projects')}>Projects</a> {english ? 'and' : '和'} <a href={github}>GitHub</a>{english ? '.' : ' 查看。'}
+    <a href={localizedPath(english, 'projects')}>Projects</a> {english ? 'and' : '和'} <a href={github} target='_blank' rel='noreferrer'>GitHub</a>{english ? '.' : ' 查看。'}
   </p>
   <p lang='en'>Feel free to <a href={contactEmail ? `mailto:${contactEmail}` : github}>contact me</a>~</p>
   <Substats />
@@ -47,11 +47,11 @@ const headings = [
     {english ? ' or subscribe via ' : ' 浏览文章，或使用 '}<a href={sitePath('/rss.xml')}>RSS</a>{english ? '.' : ' 订阅。'}
   </p>
   <ul aria-label={english ? 'Site mirrors' : '站点分发'}>
-    <li><a href={`https://ychub.xyz${aboutPath}`}>ychub.xyz</a> · {english ? 'Cloudflare' : '主站 · Cloudflare'}</li>
-    <li><a href={`https://yuchen-06.github.io${pagesRenamed ? '/yc.github.io' : ''}${aboutPath}`}>yuchen-06.github.io{pagesRenamed ? '/yc.github.io' : ''}</a> · GitHub Pages</li>
+    <li><a href={`https://ychub.xyz${aboutPath}`} target='_blank' rel='noreferrer'>ychub.xyz</a> · {english ? 'Cloudflare' : '主站 · Cloudflare'}</li>
+    <li><a href={`https://yuchen-06.github.io${pagesRenamed ? '/yc.github.io' : ''}${aboutPath}`} target='_blank' rel='noreferrer'>yuchen-06.github.io{pagesRenamed ? '/yc.github.io' : ''}</a> · GitHub Pages</li>
   </ul>
   <p>
     {english ? 'Unless otherwise stated, original posts are licensed under ' : '除非另有说明，原创文章采用 '}
-    <a href='https://creativecommons.org/licenses/by-nc/4.0/'>CC BY-NC 4.0</a>{english ? '.' : ' 许可。'}
+    <a href='https://creativecommons.org/licenses/by-nc/4.0/' target='_blank' rel='noreferrer'>CC BY-NC 4.0</a>{english ? '.' : ' 许可。'}
   </p>
 </PageLayout>
