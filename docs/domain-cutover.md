@@ -3,6 +3,7 @@
 自 2026-12-05 起，`ychub.xyz` 是 Yc 博客主站，`matheco.ychub.xyz` 是经济数学协会招新站。两个站点均使用现有 Cloudflare HTTPS。
 
 - GitHub Actions 每次发布同一份静态博客到 GitHub Pages。仓库变量 `BLOG_SITE_ORIGIN=https://ychub.xyz` 生成主站的 canonical、RSS 和 sitemap。
+- GitHub 账号已验证 `ychub.xyz` 的归属。保留 Cloudflare 上的 GitHub Pages 验证 TXT 记录。
 - Cloudflare Worker `yc-blog-edge` 将博客的 GET 和 HEAD 请求交给 `yuchen-06.github.io`，保留静态文件状态码。GitHub Pages 原地址可直接访问。浏览器 Cookie 和认证头不会转发到 GitHub。
 - `www.ychub.xyz` 临时跳转到主域，保留路径与查询参数。现有 DNS 和 Pages 绑定继续作为 Cloudflare 路由入口。
 - 协会招新站继续由 `henau-economic-mathematics` 和同一个 D1 数据库服务。后台的 Access 保护使用新域。

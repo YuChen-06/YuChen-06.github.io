@@ -4,6 +4,20 @@ import FriendCircle from '@/components/links/FriendCircle.astro'
 import { github, theme } from '@/site-config'
 
 const siteUrl = Astro.site?.href
+const friends = [
+  {
+    name: "Axi's Blog",
+    url: 'https://axi404.top/links',
+    initials: 'Ax',
+    description: '技术随笔、科研笔记与生活记录。'
+  },
+  {
+    name: 'Arthals’ ink',
+    url: 'https://arthals.ink/',
+    initials: 'Ar',
+    description: '计算机学习笔记与个人随笔。'
+  }
+]
 
 const headings = [
   { depth: 2, slug: 'common-links', text: 'Common Links' },
@@ -21,9 +35,21 @@ const headings = [
   </ul>
 
   <h2 id='special-links'>Special Links</h2>
-  <ul>
-    <li><a href='https://axi404.top/links'>Axi's Blog</a></li>
-    <li><a href='https://arthals.ink/'>Arthals' ink</a></li>
+  <ul class='friend-grid not-prose'>
+    {friends.map(({ name, url, initials, description }) => (
+      <li>
+        <a class='friend-card' href={url}>
+          <span class='friend-avatar' aria-hidden='true'>
+            <span class='friend-initials'>{initials}</span>
+            <span class='friend-arrow'>↗</span>
+          </span>
+          <span class='friend-copy'>
+            <span class='friend-name'>{name}</span>
+            <span class='friend-description'>{description}</span>
+          </span>
+        </a>
+      </li>
+    ))}
   </ul>
 
   <h2 id='apply-links'>Apply Links</h2>
@@ -40,3 +66,87 @@ const headings = [
   <h2 id='friend-circle'>Friend Circle</h2>
   <FriendCircle />
 </PageLayout>
+
+<style>
+  .friend-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    gap: 0.875rem;
+    padding: 0;
+    list-style: none;
+  }
+
+  .friend-card {
+    display: flex;
+    align-items: center;
+    gap: 0.875rem;
+    height: 100%;
+    padding: 0.875rem;
+    border: 1px solid hsl(var(--border));
+    border-radius: 0.875rem;
+    background: linear-gradient(120deg, hsl(var(--primary) / 0.10), transparent 65%),
+      hsl(var(--background));
+    color: hsl(var(--foreground));
+    text-decoration: none;
+  }
+
+  .friend-card:is(:hover, :focus-visible) {
+    border-color: hsl(var(--primary) / 0.65);
+    background-color: hsl(var(--muted));
+  }
+
+  .friend-card:focus-visible {
+    outline: 2px solid hsl(var(--primary));
+    outline-offset: 2px;
+  }
+
+  .friend-avatar {
+    display: grid;
+    flex: 0 0 3rem;
+    min-height: 3rem;
+    place-items: center;
+    border: 1px solid hsl(var(--primary) / 0.28);
+    border-radius: 50%;
+    background: hsl(var(--background));
+    color: hsl(var(--primary));
+    font-weight: 600;
+  }
+
+  .friend-avatar > span {
+    grid-area: 1 / 1;
+    transition: opacity 160ms ease;
+  }
+
+  .friend-arrow,
+  .friend-card:is(:hover, :focus-visible) .friend-initials {
+    opacity: 0;
+  }
+
+  .friend-card:is(:hover, :focus-visible) .friend-arrow {
+    opacity: 1;
+  }
+
+  .friend-copy {
+    display: grid;
+    gap: 0.25rem;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .friend-name {
+    font-size: 0.95rem;
+    font-weight: 600;
+  }
+
+  .friend-description {
+    color: hsl(var(--muted-foreground));
+    font-size: 0.8rem;
+    line-height: 1.45;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .friend-avatar > span {
+      transition: none;
+    }
+  }
+</style>
