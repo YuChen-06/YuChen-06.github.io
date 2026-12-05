@@ -14,9 +14,9 @@ const snapshots = import.meta.glob<string>(['/src/data/github-activity.json', '/
   query: '?raw'
 })
 const approved = !isGitHub && parseActivity(snapshots['/src/data/gitlab-activity-fallback.json'], platform)
-const native = approved && 'total' in approved && 'source' in approved && approved.source === 'native-calendar' ? approved : undefined
-const activity = native ?? parseActivity(snapshots[`/src/data/${key}-activity.json`], platform)
-const fallbackDate = !isGitHub && activity && (native || !('total' in activity)) ? activity.updated : undefined
+const fresh = parseActivity(snapshots[`/src/data/${key}-activity.json`], platform)
+const activity = fresh ?? (approved || undefined)
+const fallbackDate = !isGitHub && !fresh ? activity?.updated : undefined
 const unavailable = isGitHub ? 'Public contribution data is unavailable.' : 'GitLab activity counts could not be verified.'
 const thresholds = isGitHub ? [1, 4, 8, 16] : [1, 10, 20, 30]
 const eventCounts = activity && 'source' in activity && activity.source === 'events-api'

@@ -190,14 +190,14 @@ async function main() {
     total: dailyCounts.reduce((total, day) => total + day.count, 0),
     days: dailyCounts
   }
-  const snapshotPath = new URL(source === 'native-calendar'
+  const snapshotPath = new URL(nativeFile
     ? '../src/data/gitlab-activity-fallback.json'
     : '../src/data/gitlab-activity.json', import.meta.url)
   const temporary = new URL(`${snapshotPath.href}.tmp`)
   await mkdir(dirname(snapshotPath.pathname), { recursive: true })
   await writeFile(temporary, `${JSON.stringify(snapshot, null, 2)}\n`)
   await rename(temporary, snapshotPath)
-  console.log(nativeFile ? 'Imported the approved GitLab calendar snapshot.' : 'Refreshed the verified GitLab activity snapshot.')
+  console.log(`GitLab activity source: ${source}.`)
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

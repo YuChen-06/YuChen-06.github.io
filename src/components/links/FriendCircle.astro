@@ -3,6 +3,11 @@ import snapshot from '../../data/friend-circle.json'
 import { friendCircleSnapshot, friendCircleTime } from '../../data/friend-circle'
 
 const { data } = friendCircleSnapshot.safeParse(snapshot)
+const english = Astro.currentLocale === 'en'
+const avatars: Record<string, string> = {
+  'axi404.top': '/images/friends/axi.webp',
+  'arthals.ink': '/images/friends/arthals.webp'
+}
 ---
 
 <div data-pagefind-ignore class='not-prose friend-feed'>
@@ -10,63 +15,61 @@ const { data } = friendCircleSnapshot.safeParse(snapshot)
     data ? (
       <>
         {data.article_data.length ? (
-          <ol>
-            {data.article_data.map(({ title, link, author, created }) => (
-              <li>
-                <a href={link} rel='noreferrer'>
-                  <span class='feed-title'>{title}</span>
-                  <span class='feed-meta'>
-                    <span>{author}</span>
+          <ol role='list'>
+            {data.article_data.map(({ title, link, author, created }) => {
+              const avatar = avatars[new URL(link).hostname]
+              return (
+                <li>
+                  {avatar ? <img src={avatar} alt='' width='32' height='32' loading='lazy' /> :
+                    <span class='feed-initial' aria-hidden='true'>{Array.from(author)[0]}</span>}
+                  <a href={link} rel='noreferrer'>
+                    <span class='feed-author'>{author}</span>
+                    <span class='feed-title'>{title}</span>
                     <time datetime={friendCircleTime(created)}>{created.slice(0, 10)}</time>
-                  </span>
-                  <span class='feed-arrow' aria-hidden='true'>↗</span>
-                </a>
-              </li>
-            ))}
+                  </a>
+                </li>
+              )
+            })}
           </ol>
-        ) : <p>No recent posts.</p>}
+        ) : <p>{english ? 'No recent posts.' : '暂无朋友动态。'}</p>}
         <p class='feed-refresh text-xs text-muted-foreground'>
-          RSS snapshot · <time datetime={friendCircleTime(data.statistical_data.last_updated_time)}>
-            {data.statistical_data.last_updated_time.slice(0, 16)} (UTC+8)
+          {english ? 'Updated' : '更新于'} <time datetime={friendCircleTime(data.statistical_data.last_updated_time)}>
+            {data.statistical_data.last_updated_time.slice(0, 10)}
           </time>
         </p>
       </>
-    ) : <p>{snapshot === null ? 'No feeds configured yet.' : 'Updates are temporarily unavailable.'}</p>
+    ) : <p>{english ? 'Updates are temporarily unavailable.' : '动态暂时无法加载。'}</p>
   }
 </div>
 
 <style>
-  .friend-feed {
-    border: 1px solid hsl(var(--border));
-    border-radius: 0.875rem;
-    background: hsl(var(--background));
-    overflow-wrap: anywhere;
-  }
-
-  ol { margin: 0; padding: 0; list-style: none; }
-  li + li { border-top: 1px solid hsl(var(--border)); }
+  ol { display: grid; gap: 0.6rem; margin: 0; padding: 0; list-style: none; }
+  li { display: grid; grid-template-columns: 2rem minmax(0, 1fr); align-items: center; gap: 0.65rem; }
+  img, .feed-initial { width: 2rem; height: 2rem; border-radius: 50%; object-fit: cover; }
+  .feed-initial { display: grid; place-items: center; background: hsl(var(--muted)); }
   li a {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 0.25rem 0.75rem;
-    padding: 0.75rem 1rem;
+    grid-template-columns: minmax(0, 1fr) max-content;
+    align-items: baseline;
+    gap: 0.2rem 0.75rem;
+    padding: 0.55rem 0.75rem;
+    border: 1px solid hsl(var(--border));
+    border-radius: 0.75rem;
+    background: hsl(var(--muted) / 0.45);
+    overflow-wrap: anywhere;
   }
-  li a:is(:hover, :focus-visible) { background: hsl(var(--muted)); }
-  .feed-meta {
-    grid-column: 1;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.25rem 0.75rem;
+  li a:is(:hover, :focus-visible) { border-color: hsl(var(--primary)); }
+  .feed-author, li time {
     color: hsl(var(--muted-foreground));
-    font-size: 0.8125rem;
+    font-size: 0.75rem;
   }
-  .feed-arrow {
-    grid-area: 1 / 2;
-    color: hsl(var(--primary));
+  li time { grid-area: 1 / 2; font-variant-numeric: tabular-nums; }
+  .feed-title { grid-column: 1 / -1; font-size: 0.9rem; }
+  .feed-refresh { margin-top: 0.75rem; text-align: right; }
+
+  @media (min-width: 640px) {
+    li a { grid-template-columns: minmax(6rem, auto) minmax(0, 1fr) max-content; }
+    .feed-title { grid-column: 2; }
+    li time { grid-area: 1 / 3; }
   }
-  .friend-feed p {
-    margin: 0;
-    padding: 0.625rem 1rem;
-  }
-  .feed-refresh { border-top: 1px solid hsl(var(--border)); }
 </style>

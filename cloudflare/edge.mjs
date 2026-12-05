@@ -43,9 +43,17 @@ export default {
         return Response.redirect(withOrigin(destination, site), response.status)
       }
     }
-    if (!versioned || (response.status < 400 && ![200, 206, 304].includes(response.status))) return response
-    const asset = new Response(response.body, response)
-    asset.headers.set('Cache-Control', response.status >= 400 ? 'no-store' : 'public, max-age=31536000, immutable')
-    return asset
+    const result = new Response(response.body, response)
+    if (versioned && (result.status >= 400 || [200, 206, 304].includes(result.status))) {
+      result.headers.set('Cache-Control', result.status >= 400 ? 'no-store' : 'public, max-age=31536000, immutable')
+    }
+    result.headers.set('X-Content-Type-Options', 'nosniff')
+    if (result.headers.get('Content-Type')?.includes('text/html')) {
+      result.headers.set('X-Frame-Options', 'DENY')
+      result.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin')
+      result.headers.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()')
+      result.headers.append('Content-Security-Policy', "frame-ancestors 'none'; object-src 'none'; base-uri 'none'")
+    }
+    return result
   }
 }

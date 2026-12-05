@@ -16,7 +16,9 @@ Set `GITLAB_PROFILE_URL` and `GITLAB_ACTIVITY_TOKEN` as GitHub Actions secrets. 
 
 The refresh requests a slightly wider API date range, then filters timestamps by UTC date to the exact displayed range. It follows GitLab pagination metadata and fails if pagination is incomplete or reaches its safety cap. It replaces the selected snapshot only after verifying the source data. The approved native snapshot remains available if the Events API refresh fails.
 
-The Events API snapshot is `src/data/gitlab-activity.json`; the approved native calendar snapshot is `src/data/gitlab-activity-fallback.json`. Both use `{ "updated": "YYYY-MM-DD", "source": "native-calendar" | "events-api", "total": 12, "days": [{ "date": "YYYY-MM-DD", "count": 1 }] }`. `total` is the sum of daily counts. The site should prefer the approved native snapshot when present because Events API counts do not represent GitLab's native contribution totals. Pages skips API refresh while this native fallback exists, so an Events API refresh cannot replace the approved source. A native import with no dates in the displayed range is rejected; an empty online calendar falls back to the Events API.
+Pages tries to refresh on every scheduled or manual build and after pushes to `main`. A successful fetch writes the ignored `src/data/gitlab-activity.json`. The build uses that result first. If refresh fails, the build uses the approved `src/data/gitlab-activity-fallback.json` and shows its date. An empty online calendar falls back to the Events API.
+
+Both sources use `{ "updated": "YYYY-MM-DD", "source": "native-calendar" | "events-api", "total": 12, "days": [{ "date": "YYYY-MM-DD", "count": 1 }] }`. `total` is the sum of daily counts. Event counts are displayed as activity events.
 
 ## Owner local import
 
@@ -38,7 +40,7 @@ The probe reports status codes only and does not use a token:
 GITLAB_PROFILE_URL=https://gitlab.example.org/username node scripts/probe-gitlab.mjs
 ```
 
-GitHub Actions can run this probe when `GITLAB_PROFILE_URL` is configured. It is separate from authenticated API refresh and does not affect the published calendar.
+The probe can be run separately from authenticated API refresh.
 
 For the GitLab 18.11 API behavior, see the [Events API documentation](https://archives.docs.gitlab.com/18.11/api/events/) and [user profile visibility documentation](https://archives.docs.gitlab.com/18.11/user/profile/). The native calendar is a profile controller; a personal access token should not be assumed to authorize it. The authenticated fallback is the documented Events API.
 
