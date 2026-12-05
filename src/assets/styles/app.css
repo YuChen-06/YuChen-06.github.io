@@ -61,6 +61,7 @@ body {
 
 #main-container > header-component.not-top:not(.expanded) {
   background-color: hsl(var(--background) / 0.78);
+  border-color: transparent;
   -webkit-backdrop-filter: blur(16px) saturate(1.35);
   backdrop-filter: blur(16px) saturate(1.35);
   box-shadow: 0 8px 24px hsl(var(--foreground) / 0.04);
@@ -68,6 +69,7 @@ body {
 
 #main-container > header-component.not-top.expanded {
   background-color: hsl(var(--background) / 0.98);
+  border-color: transparent;
   box-shadow: 0 12px 28px hsl(var(--foreground) / 0.08);
 }
 
