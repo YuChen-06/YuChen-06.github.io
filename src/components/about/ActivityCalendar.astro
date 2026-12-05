@@ -13,74 +13,153 @@ const snapshots = import.meta.glob<string>(['/src/data/github-activity.json', '/
   import: 'default',
   query: '?raw'
 })
-const activity = parseActivity(snapshots[`/src/data/${key}-activity.json`])
+const activity = parseActivity(snapshots[`/src/data/${key}-activity.json`], undefined, isGitHub)
 const chinese = (Astro.currentLocale ?? 'zh-CN').startsWith('zh')
 const labels = chinese ? {
-  title: isGitHub ? 'GitHub' : 'GitLab',
-  scale: '每格代表一天，颜色越深表示活动越多。',
+  scale: '每格代表一天。使用方向键查看日期和活动等级。',
+  levels: ['无活动', '低', '中', '高', '很高'],
   unavailable: isGitHub ? '暂无可用的公开贡献数据。' : '暂时无法核实 GitLab 活动数据。'
 } : {
-  title: isGitHub ? 'GitHub' : 'GitLab',
-  scale: 'Each square is one day. Stronger color indicates more activity.',
+  scale: 'Each square is one day. Use the arrow keys to explore dates and activity levels.',
+  levels: ['No activity', 'Low', 'Moderate', 'High', 'Very high'],
   unavailable: isGitHub ? 'Public contribution data is unavailable.' : 'GitLab activity could not be verified.'
 }
 
+const first = Date.parse(activity?.days[0].date ?? '')
+const offset = new Date(first).getUTCDay()
 const cells = activity?.days.map(({ date, level }) => {
-  const index = (Date.parse(date) - Date.parse(activity.days[0].date)) / 86_400_000
-  const offset = (new Date(activity.days[0].date).getUTCDay() + 6) % 7
+  const index = (Date.parse(date) - first) / 86_400_000 + offset
   return {
     date,
     level,
-    column: Math.floor((index + offset) / 7) + 1,
-    row: ((index + offset) % 7) + 1
+    column: Math.floor(index / 7),
+    row: index % 7
   }
 })
 
-const months = cells?.filter((cell, index, all) => cell.date.slice(0, 7) !== all[index - 1]?.date.slice(0, 7)) ?? []
+const width = ((cells?.at(-1)?.column ?? 0) + 1) * 16 - 4
+const months = cells?.filter((cell, index, all) =>
+  cell.date.slice(0, 7) !== all[index - 1]?.date.slice(0, 7)
+) ?? []
+if (months.length > 1 && months[1].column - months[0].column < 3) months.shift()
+const monthFormat = new Intl.DateTimeFormat(!isGitHub && chinese ? 'zh-CN' : 'en', { month: 'short', timeZone: 'UTC' })
 const colors = ['var(--activity-0)', 'var(--activity-1)', 'var(--activity-2)', 'var(--activity-3)', 'var(--activity-4)']
+const total = isGitHub && activity && 'total' in activity && typeof activity.total === 'number' ? activity.total : undefined
+const firstYear = activity?.days[0].date.slice(0, 4)
+const lastYear = activity?.days.at(-1)?.date.slice(0, 4)
+const years = firstYear === lastYear ? firstYear : `${firstYear}–${lastYear}`
 ---
 
-<section class="min-w-0" aria-labelledby={`${key}-activity-heading`} lang={chinese ? 'zh-CN' : 'en'}>
-  <h3 id={`${key}-activity-heading`} class="font-medium">{labels.title}</h3>
+<section class="min-w-0" data-platform={key} aria-labelledby={`${key}-activity-heading`} lang={chinese ? 'zh-CN' : 'en'}>
+  <h2 id={`${key}-activity-heading`} class="font-medium">{platform}</h2>
   {activity && cells ? (
-    <>
+    <activity-calendar>
       <div class="activity-scroll" tabindex="0" role="region" aria-labelledby={`${key}-activity-heading`}>
         <svg
           class="activity-grid"
-          viewBox="0 0 844 130"
+          viewBox={`0 0 ${width} 130`}
+          width={width}
+          height="130"
           role="img"
           aria-label={labels.scale}
         >
-          <title>{labels.scale}</title>
           {months.map(({ date, column }) => (
-            <text x={(column - 1) * 16} y="10" class="activity-month">
-              {new Intl.DateTimeFormat(chinese ? 'zh-CN' : 'en', { month: 'short', timeZone: 'UTC' }).format(new Date(`${date}T00:00:00Z`))}
+            <text x={Math.max(0, Math.min(column * 16, width - 32))} y="14" class="activity-month">
+              {monthFormat.format(new Date(`${date}T00:00:00Z`))}
             </text>
           ))}
           {cells.map(({ date, level, column, row }) => (
             <rect
-              x={(column - 1) * 16}
-              y={16 + (row - 1) * 16}
+              x={column * 16}
+              y={22 + row * 16}
               width="12"
               height="12"
               rx="2"
               data-date={date}
               data-level={level}
-              fill="var(--activity-cell)"
-            >
-              <title>{date}</title>
-            </rect>
+              data-label={`${date} · ${labels.levels[level]}`}
+            />
           ))}
         </svg>
+      </div>
+      <div class="activity-tooltip" aria-hidden="true" hidden></div>
+      <span class="sr-only" role="status"></span>
+      <div class="activity-footer">
+        {total !== undefined && (
+          <span lang="en">{total.toLocaleString('en-US')} {total === 1 ? 'contribution' : 'contributions'} · {years}</span>
+        )}
         <div class="activity-legend" aria-hidden="true">
-          <span>{chinese ? '少' : 'Less'}</span>
+          <span>Less</span>
           {colors.map((color) => <i style={{ background: color }} />)}
-          <span>{chinese ? '多' : 'More'}</span>
+          <span>More</span>
         </div>
       </div>
-    </>
+    </activity-calendar>
   ) : <p class="text-sm text-muted-foreground">{labels.unavailable}</p>}
 </section>
+
+<script>
+  class ActivityCalendar extends HTMLElement {
+    connectedCallback() {
+      const scroll = this.querySelector<HTMLElement>('.activity-scroll')!
+      const tooltip = this.querySelector<HTMLElement>('.activity-tooltip')!
+      const status = this.querySelector('[role=status]')!
+      const cells = [...this.querySelectorAll<SVGRectElement>('rect[data-date]')]
+      let index = cells.length - 1
+      let active: SVGRectElement | undefined
+
+      const hide = () => {
+        active?.removeAttribute('data-active')
+        active = undefined
+        tooltip.hidden = true
+      }
+
+      const show = (cell: SVGRectElement, announce = false) => {
+        if (active !== cell) active?.removeAttribute('data-active')
+        active = cell
+        cell.setAttribute('data-active', '')
+        tooltip.textContent = cell.dataset.label!
+        tooltip.hidden = false
+        const anchor = cell.getBoundingClientRect()
+        const bounds = this.getBoundingClientRect()
+        const left = anchor.left + anchor.width / 2 - bounds.left - tooltip.offsetWidth / 2
+        tooltip.style.left = `${Math.min(Math.max(0, left), bounds.width - tooltip.offsetWidth)}px`
+        tooltip.style.top = `${anchor.top - bounds.top - tooltip.offsetHeight - 6}px`
+        if (announce) status.textContent = tooltip.textContent
+      }
+
+      scroll.addEventListener('pointerover', ({ target, pointerType }) => {
+        if (pointerType !== 'touch' && target instanceof SVGRectElement && target.dataset.date) show(target)
+        else hide()
+      })
+      scroll.addEventListener('pointerleave', ({ pointerType }) => {
+        if (pointerType !== 'touch') hide()
+      })
+      scroll.addEventListener('pointerup', ({ target, pointerType }) => {
+        if (pointerType === 'touch' && target instanceof SVGRectElement && target.dataset.date) {
+          if (active === target) hide()
+          else show(target)
+        }
+      })
+      scroll.addEventListener('scroll', () => {
+        if (active && document.activeElement === scroll) show(active)
+        else hide()
+      }, { passive: true })
+      scroll.addEventListener('blur', hide)
+      scroll.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') return hide()
+        const step = { ArrowLeft: -7, ArrowRight: 7, ArrowUp: -1, ArrowDown: 1 }[event.key]
+        if (!step) return
+        event.preventDefault()
+        if (active) index = Math.max(0, Math.min(cells.length - 1, index + step))
+        const cell = cells[index]
+        cell.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+        show(cell, true)
+      })
+    }
+  }
+  customElements.define('activity-calendar', ActivityCalendar)
+</script>
 
 <style>
   section {
@@ -99,6 +178,28 @@ const colors = ['var(--activity-0)', 'var(--activity-1)', 'var(--activity-2)', '
     --activity-4: #39d353;
   }
 
+  section[data-platform='gitlab'] {
+    --activity-0: #ebecf0;
+    --activity-1: #e1e8fd;
+    --activity-2: #9db6f9;
+    --activity-3: #628bee;
+    --activity-4: #3f5fc6;
+  }
+
+  :global(.dark) section[data-platform='gitlab'] {
+    --activity-0: #27272e;
+    --activity-1: #32356c;
+    --activity-2: #4b61c4;
+    --activity-3: #7992ed;
+    --activity-4: #d4ddff;
+  }
+
+  activity-calendar {
+    display: block;
+    position: relative;
+    margin-block-start: 0.5rem;
+  }
+
   .activity-scroll {
     direction: rtl;
     overflow-x: auto;
@@ -106,15 +207,50 @@ const colors = ['var(--activity-0)', 'var(--activity-1)', 'var(--activity-2)', '
 
   .activity-grid {
     display: block;
-    width: 844px;
-    height: 130px;
-    max-width: none;
-    margin: 0.375rem 0 0.75rem;
+    direction: ltr;
+    width: 100%;
+    height: auto;
+    min-width: 44rem;
   }
 
   .activity-month {
     fill: hsl(var(--muted-foreground));
-    font-size: 0.625rem;
+    font-size: 14px;
+  }
+
+  rect {
+    fill: var(--activity-cell);
+    stroke: currentColor;
+    stroke-opacity: 0.14;
+    stroke-width: 0.7;
+  }
+
+  rect[data-active] {
+    opacity: 0.8;
+    stroke-opacity: 0.8;
+  }
+
+  .activity-tooltip {
+    position: absolute;
+    z-index: 2;
+    pointer-events: none;
+    white-space: nowrap;
+    border: 1px solid hsl(var(--border));
+    border-radius: 0.375rem;
+    background: hsl(var(--foreground));
+    color: hsl(var(--background));
+    padding: 0.25rem 0.5rem;
+    font-size: 0.75rem;
+  }
+
+  .activity-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin-block-start: 0.5rem;
+    font-size: 0.75rem;
+    color: hsl(var(--muted-foreground));
   }
 
   .activity-legend {
@@ -122,8 +258,7 @@ const colors = ['var(--activity-0)', 'var(--activity-1)', 'var(--activity-2)', '
     align-items: center;
     justify-content: flex-end;
     gap: 0.25rem;
-    font-size: 0.75rem;
-    color: hsl(var(--muted-foreground));
+    margin-inline-start: auto;
   }
 
   .activity-legend i {

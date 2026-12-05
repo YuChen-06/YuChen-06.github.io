@@ -71,16 +71,17 @@ def parse_calendar(html, today):
     if not today - ONE_DAY <= last <= today or not days.keys() >= set(recent):
         raise ValueError("incomplete or stale calendar")
 
-    return {"updated": today.isoformat(), "days": [
+    recent = [day for day in recent if day >= today - 365 * ONE_DAY]
+    return {"updated": today.isoformat(), "total": sum(days[day] for day in recent), "days": [
         {"date": day.isoformat(), "level": activity_level(days[day])}
-        for day in recent if day >= today - 365 * ONE_DAY
+        for day in recent
     ]}
 
 
 def write_snapshot(snapshot):
     # Keep one readable line per day and replace the previous snapshot only after successful parsing.
     days = ",\n".join("    " + json.dumps(day) for day in snapshot["days"])
-    data = f'{{\n  "updated": "{snapshot["updated"]}",\n  "days": [\n{days}\n  ]\n}}\n'
+    data = f'{{\n  "updated": "{snapshot["updated"]}",\n  "total": {snapshot["total"]},\n  "days": [\n{days}\n  ]\n}}\n'
     with NamedTemporaryFile(mode="w", encoding="utf-8", dir=SNAPSHOT.parent, delete=False) as output:
         temporary = Path(output.name)
         try:

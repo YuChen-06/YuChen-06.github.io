@@ -10,8 +10,9 @@ const snapshot = z.strictObject({
     level: z.number().int().min(0).max(4)
   })).min(1).max(366)
 })
+const githubSnapshot = snapshot.extend({ total: z.number().int().nonnegative().optional() })
 
-export function parseActivity(source: string | undefined, today = new Date().toISOString().slice(0, 10)) {
+export function parseActivity(source: string | undefined, today = new Date().toISOString().slice(0, 10), allowTotal = false) {
   if (!source) return undefined
   let input: unknown
   try {
@@ -19,7 +20,7 @@ export function parseActivity(source: string | undefined, today = new Date().toI
   } catch {
     return undefined
   }
-  const result = snapshot.safeParse(input)
+  const result = (allowTotal ? githubSnapshot : snapshot).safeParse(input)
   if (!result.success || result.data.updated > today) return undefined
 
   const { updated, days } = result.data
@@ -32,5 +33,5 @@ export function parseActivity(source: string | undefined, today = new Date().toI
     seen.add(day.date)
   }
 
-  return { updated, days: [...days].sort((left, right) => left.date.localeCompare(right.date)) }
+  return { ...result.data, days: [...days].sort((left, right) => left.date.localeCompare(right.date)) }
 }

@@ -44,7 +44,12 @@ jobs:
           GITLAB_PROFILE_URL: ${{ secrets.GITLAB_PROFILE_URL }}
           GITLAB_ACTIVITY_TOKEN: ${{ secrets.GITLAB_ACTIVITY_TOKEN }}
           GITLAB_INCLUDE_PRIVATE_ACTIVITY: ${{ vars.GITLAB_INCLUDE_PRIVATE_ACTIVITY }}
-        run: node scripts/refresh-gitlab-activity.mjs || echo "::notice::GitLab activity unavailable; hiding the calendar or keeping the approved snapshot."
+        run: |
+          if git ls-files --error-unmatch src/data/gitlab-activity.json >/dev/null 2>&1; then
+            echo 'Using the approved native calendar snapshot.'
+          else
+            node scripts/refresh-gitlab-activity.mjs || echo "::notice::GitLab activity unavailable; hiding the calendar."
+          fi
       - name: Probe anonymous GitLab access
         if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
         env:
@@ -58,6 +63,11 @@ jobs:
       - name: Verify public data snapshots
         run: bun test scripts
       - run: bun run build
+        env:
+          PUBLIC_WALINE_SERVER_URL: ${{ vars.PUBLIC_WALINE_SERVER_URL }}
+          PUBLIC_UMAMI_SCRIPT_URL: ${{ vars.PUBLIC_UMAMI_SCRIPT_URL }}
+          PUBLIC_UMAMI_WEBSITE_ID: ${{ vars.PUBLIC_UMAMI_WEBSITE_ID }}
+          PUBLIC_SUBSTATS_ENABLED: ${{ vars.PUBLIC_SUBSTATS_ENABLED }}
       - run: python3 scripts/check-pages.py
       - if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4

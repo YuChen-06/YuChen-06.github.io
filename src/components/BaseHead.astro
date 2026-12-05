@@ -2,6 +2,7 @@
 // Modified from Astro Theme Pure for Yc.
 import type { SiteMeta } from 'astro-pure/types'
 import config from 'virtual:config'
+import { umami } from '../data/public-services'
 
 type Props = SiteMeta & { language: string }
 
@@ -73,3 +74,4 @@ const socialImageURL = new URL(ogImage ?? config.socialCard, Astro.site).href
 />
 
 <meta content={Astro.generator} name='generator' />
+{umami && <script is:inline defer src={umami.script} data-website-id={umami.websiteId}></script>}

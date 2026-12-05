@@ -26,8 +26,9 @@ bun run preview
 - 站点设置在 [`src/site.config.ts`](src/site.config.ts)，项目资料在 [`src/data/projects.ts`](src/data/projects.ts)。
 - Papers 页分论文成果和阅读笔记。通过 [`src/pages/papers/index.astro`](src/pages/papers/index.astro) 添加获准公开的条目及原文链接。
 - 在 `src/content/blog/` 添加 Markdown 或 MDX，填写 `title`、`description` 和实际 `publishDate`。用 `language: zh-CN` 或 `language: en` 标明文章语言。后续修订填写 `updatedDate`，待定稿内容设 `draft: true`。
-- [旧内容迁移清单](docs/content-migration.md)记录路径和日期依据。首页和 About 的贡献图分别使用 [GitHub 公开日历](docs/github-activity.md)和经核实的 [GitLab 公开活动](docs/gitlab-activity.md)。
+- [旧内容迁移清单](docs/content-migration.md)记录路径和日期依据。首页和 About 的热力图使用 [GitHub 公开日历](docs/github-activity.md)和已批准公开的 [GitLab 活动等级](docs/gitlab-activity.md)。
 - Links 页的 Friend Circle 由 Friend Circle Lite 生成数据。[更新流程](docs/friend-circle.md)记录公开来源、导入和回退方式。设计参考笔记放在本地忽略目录 `Refs/`。
+- [评论与统计](docs/blog-services.md)记录 Waline、Umami 和 Substats 的部署配置。
 
 ## 发布与回滚
 

@@ -2,12 +2,15 @@
 // The Astro Theme Pure about page, adapted for this blog.
 import GitHubActivity from '@/components/about/GitHubActivity.astro'
 import GitLabActivity from '@/components/about/GitLabActivity.astro'
+import Substats from '@/components/about/Substats.astro'
 import PageLayout from '@/layouts/CommonPage.astro'
 import config, { github } from '@/site-config'
 
 const headings = [
   { depth: 2, slug: 'profile', text: 'Profile' },
-  { depth: 2, slug: 'contributions', text: 'Contributions' },
+  { depth: 2, slug: 'github-activity-heading', text: 'GitHub' },
+  { depth: 2, slug: 'gitlab-activity-heading', text: 'GitLab' },
+  { depth: 2, slug: 'tools', text: 'Tools' },
   { depth: 2, slug: 'about-this-site', text: 'About This Site' }
 ]
 ---
@@ -18,12 +21,19 @@ const headings = [
   <p lang='en'>I’m {config.author}. I write about what I learn and build.</p>
   <p id='interests'>公开项目和代码可以在 <a href='/projects/'>Projects</a> 和 <a href={github}>GitHub</a> 查看。</p>
   <p lang='en'>Feel free to contact me~</p>
+  <Substats />
 
-  <h2 id='contributions'>Contributions</h2>
-  <div class='not-prose flex min-w-0 flex-col gap-y-6'>
+  <div id='contributions' class='not-prose my-8 flex min-w-0 flex-col gap-y-8'>
     <GitHubActivity />
     <GitLabActivity />
   </div>
+
+  <h2 id='tools'>Tools</h2>
+  <dl class='grid grid-cols-[auto_1fr] gap-x-5 gap-y-2'>
+    <dt>Editor</dt><dd>Visual Studio Code</dd>
+    <dt>Video</dt><dd>DaVinci Resolve</dd>
+    <dt>OS</dt><dd>CachyOS · Ubuntu 22.04 LTS</dd>
+  </dl>
 
   <h2 id='about-this-site'>About This Site</h2>
   <p>可以从 <a href='/blog/'>Blog</a> 浏览文章，或使用 <a href='/rss.xml'>RSS</a> 订阅。</p>

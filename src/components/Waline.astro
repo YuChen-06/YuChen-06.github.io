@@ -1,0 +1,36 @@
+---
+import { walineServer as serverURL } from '../data/public-services'
+
+interface Props {
+  language: string
+}
+
+const { language } = Astro.props
+const path = Astro.url.pathname
+const lang = language === 'en' ? 'en' : 'zh-CN'
+const cdn = 'https://cdn.jsdelivr.net/npm/@waline/client@3.16.3/dist'
+---
+
+{serverURL && (
+  <section class='mt-6' aria-label={lang === 'en' ? 'Comments' : '评论'}>
+    <p class='article-views mb-3 text-sm'>
+      {lang === 'en' ? 'Views' : '阅读量'} <span class='waline-pageview-count' data-path={path}></span>
+    </p>
+    <div id='waline'>{lang === 'en' ? 'Comments are unavailable.' : '暂时无法加载评论。'}</div>
+    <link rel='stylesheet' href={`${cdn}/waline.css`} />
+    <script is:inline type='module' define:vars={{ serverURL, path, lang, cdn }}>
+      try {
+        const { init } = await import(`${cdn}/waline.js`)
+        init({ el: '#waline', serverURL, path, lang, dark: 'html.dark', pageview: true, imageUploader: false })
+      } catch {
+        // Keep the unavailable message when the CDN cannot be reached.
+      }
+    </script>
+  </section>
+)}
+
+<style>
+  .article-views:has(.waline-pageview-count:empty) {
+    display: none;
+  }
+</style>

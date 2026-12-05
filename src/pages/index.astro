@@ -69,12 +69,10 @@ const posts = sortMDByDate(await getBlogCollection()).slice(0, 5)
         }
         <Button title='Blog' class='w-fit self-end' href='/blog/' variant='ahead' />
       </Section>
-      <Section title='Contributions' class='border-t border-border pt-6'>
-        <div class='flex min-w-0 flex-col gap-y-6'>
-          <GitHubActivity />
-          <GitLabActivity />
-        </div>
-      </Section>
+      <div class='flex min-w-0 flex-col gap-y-6 border-t border-border pt-6'>
+        <GitHubActivity />
+        <GitLabActivity />
+      </div>
     </div>
   </main>
 </PageLayout>

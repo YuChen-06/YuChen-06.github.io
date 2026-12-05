@@ -8,5 +8,6 @@ __pycache__/
 /coverage/
 /test-results/
 /playwright-report/
+/src/data/gitlab-activity.json.tmp
 
 /Refs/

@@ -1,0 +1,28 @@
+---
+import { github } from '@/site-config'
+
+let followers: number | undefined
+
+if (import.meta.env.PROD && import.meta.env.PUBLIC_SUBSTATS_ENABLED === 'true') {
+  try {
+    const account = new URL(github).pathname.split('/')[1]
+    const response = await fetch(`https://api.swo.moe/stats/github/${encodeURIComponent(account)}`, {
+      signal: AbortSignal.timeout(3000)
+    })
+    if (response.ok) {
+      const data = await response.json()
+      if (data?.failed === false && Number.isSafeInteger(data.count) && data.count >= 0) {
+        followers = data.count
+      }
+    }
+  } catch {
+    // A statistics outage must not block the static build.
+  }
+}
+---
+
+{followers !== undefined && (
+  <p class='text-sm text-muted-foreground'>
+    <a href={github}>GitHub</a> · {followers} followers
+  </p>
+)}

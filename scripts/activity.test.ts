@@ -22,6 +22,7 @@ test('omits absent aggregates and rejects malformed or extra fields', () => {
   assert.equal(parseActivity('{', updated), undefined)
   for (const data of [
     { updated, days: [] },
+    { updated, days: [day], total: 1 },
     { updated, days: [day, day] },
     { updated, days: [{ ...day, project: 'extra' }] },
     { updated, days: [{ ...day, count: 1 }] },
@@ -37,8 +38,16 @@ test('omits absent aggregates and rejects malformed or extra fields', () => {
   }
 })
 
+test('accepts a GitHub total without accepting per-day counts', () => {
+  const updated = '2024-03-01'
+  const day = { date: updated, level: 1 }
+  const expected = { updated, days: [day], total: 2 }
+  assert.deepEqual(parseActivity(JSON.stringify(expected), updated, true), expected)
+  assert.equal(parseActivity(JSON.stringify({ ...expected, days: [{ ...day, count: 2 }] }), updated, true), undefined)
+})
+
 test('validates the GitHub contribution fallback snapshot', () => {
-  const snapshot = parseActivity(readFileSync(new URL('../src/data/github-activity.json', import.meta.url), 'utf8'))
+  const snapshot = parseActivity(readFileSync(new URL('../src/data/github-activity.json', import.meta.url), 'utf8'), undefined, true)
   assert.ok(snapshot)
   assert.ok(snapshot.days.length >= 365)
   const latest = Date.parse(snapshot.days.at(-1)!.date)
