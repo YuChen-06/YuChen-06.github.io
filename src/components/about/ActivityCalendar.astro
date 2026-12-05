@@ -14,6 +14,7 @@ const snapshots = import.meta.glob<string>(['/src/data/github-activity.json', '/
   query: '?raw'
 })
 const activity = parseActivity(snapshots[`/src/data/${key}-activity.json`], undefined, isGitHub)
+const fallbackDate = !isGitHub && process.env.GITLAB_ACTIVITY_STALE === 'true' ? activity?.updated : undefined
 const chinese = (Astro.currentLocale ?? 'zh-CN').startsWith('zh')
 const labels = chinese ? {
   scale: '每格代表一天。使用方向键查看日期和活动等级。',
@@ -51,7 +52,7 @@ const years = firstYear === lastYear ? firstYear : `${firstYear}–${lastYear}`
 ---
 
 <section class="min-w-0" data-platform={key} aria-labelledby={`${key}-activity-heading`} lang={chinese ? 'zh-CN' : 'en'}>
-  <h2 id={`${key}-activity-heading`} class="font-medium">{platform}</h2>
+  <h2 id={`${key}-activity-heading`} class="font-medium" title={fallbackDate ? `Snapshot · ${fallbackDate}` : undefined}>{platform}</h2>
   {activity && cells ? (
     <activity-calendar>
       <div class="activity-scroll" tabindex="0" role="region" aria-labelledby={`${key}-activity-heading`}>

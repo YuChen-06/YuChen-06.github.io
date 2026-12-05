@@ -47,8 +47,14 @@ jobs:
         run: |
           if git ls-files --error-unmatch src/data/gitlab-activity.json >/dev/null 2>&1; then
             echo 'Using the approved native calendar snapshot.'
-          else
-            node scripts/refresh-gitlab-activity.mjs || echo "::notice::GitLab activity unavailable; hiding the calendar."
+          elif ! node scripts/refresh-gitlab-activity.mjs; then
+            if [[ "$GITLAB_INCLUDE_PRIVATE_ACTIVITY" == 'true' && -f src/data/gitlab-activity-fallback.json ]]; then
+              cp src/data/gitlab-activity-fallback.json src/data/gitlab-activity.json
+              echo 'GITLAB_ACTIVITY_STALE=true' >> "$GITHUB_ENV"
+              echo "::notice::Using the last approved GitLab snapshot."
+            else
+              echo "::notice::GitLab activity unavailable; hiding the calendar."
+            fi
           fi
       - name: Probe anonymous GitLab access
         if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
