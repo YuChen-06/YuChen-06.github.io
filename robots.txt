@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://ychub.xyz/sitemap-index.xml
