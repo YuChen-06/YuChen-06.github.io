@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="620" height="412" viewBox="0 0 620 412" role="img" aria-labelledby="title description">
+  <title id="title">OpenEternal 证据与人物召回</title>
+  <desc id="description">来源进入 Evidence。提取流程把 Claim 与 Evidence ID 关联。Recall 使用可见证据、论断状态和 Graph 的冲突记录，返回回答契约。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 0 10 5 0 10Z" fill="#537074"/>
+    </marker>
+  </defs>
+  <rect width="620" height="412" rx="20" fill="#f6f9f8"/>
+  <g fill="#16363b" font-family="system-ui, sans-serif">
+    <text x="28" y="43" font-size="24" font-weight="700">从原文到有出处的召回</text>
+    <g stroke="#537074" stroke-width="2.5" fill="none" marker-end="url(#arrow)">
+      <path d="M169 102H235"/>
+      <path d="M402 102H449"/>
+      <path d="M320 135V199"/>
+      <path d="M524 135V170H378V199"/>
+      <path d="M166 236H233" stroke-dasharray="6 5"/>
+      <path d="M320 269V320"/>
+    </g>
+    <g stroke="#b5cdcb" stroke-width="1.5">
+      <rect x="28" y="70" width="138" height="64" rx="11" fill="#fff"/>
+      <rect x="238" y="70" width="164" height="64" rx="11" fill="#dfefeb"/>
+      <rect x="452" y="70" width="140" height="64" rx="11" fill="#dfefeb"/>
+      <rect x="28" y="204" width="138" height="64" rx="11" fill="#fff"/>
+      <rect x="238" y="204" width="164" height="64" rx="11" fill="#dfefeb"/>
+      <rect x="98" y="325" width="444" height="61" rx="11" fill="#dfefeb"/>
+    </g>
+    <g font-size="22" font-weight="700">
+      <text x="43" y="98">来源</text>
+      <text x="253" y="98">Evidence</text>
+      <text x="467" y="98">Claim</text>
+      <text x="43" y="232">Graph</text>
+      <text x="253" y="232">Recall</text>
+      <text x="115" y="351">回答契约</text>
+    </g>
+    <g fill="#345058" font-size="18">
+      <text x="43" y="121">文本等材料</text>
+      <text x="253" y="121">正文与来源</text>
+      <text x="467" y="121">论断与引用</text>
+      <text x="43" y="255">已记录的冲突</text>
+      <text x="253" y="255">检查可见支撑</text>
+      <text x="115" y="375">grounded · speculative · refused</text>
+      <text x="408" y="85" font-size="15">抽取</text>
+    </g>
+  </g>
+</svg>

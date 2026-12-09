@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 340" width="720" height="340">
+  <title>Directional nearest-neighbor distances with incomplete reconstruction</title>
+  <desc>Blue reference points span the whole surface. Orange reconstruction points cover the left part. The nearest reconstruction for a reference point on the right is far away.</desc>
+  <rect width="720" height="340" rx="24" fill="#f7fafc"/>
+  <g font-family="system-ui,sans-serif" font-size="24" fill="#20304b">
+    <circle cx="78" cy="63" r="9" fill="#1859a1"/>
+    <text x="101" y="71">Reference S</text>
+    <circle cx="415" cy="63" r="9" fill="#a44314"/>
+    <text x="437" y="71">Reconstruction R</text>
+  </g>
+  <path d="M80 233q270-161 562 1" fill="none" stroke="#bad2ed" stroke-width="3"/>
+  <g fill="#1859a1">
+    <circle cx="80" cy="233" r="8"/><circle cx="145" cy="201" r="8"/><circle cx="213" cy="177" r="8"/>
+    <circle cx="280" cy="161" r="8"/><circle cx="350" cy="154" r="8"/><circle cx="423" cy="159" r="8"/>
+    <circle cx="496" cy="175" r="8"/><circle cx="570" cy="199" r="8"/><circle cx="642" cy="234" r="8"/>
+  </g>
+  <g fill="#a44314">
+    <circle cx="82" cy="246" r="7"/><circle cx="149" cy="216" r="7"/><circle cx="219" cy="190" r="7"/>
+    <circle cx="286" cy="177" r="7"/>
+  </g>
+  <g fill="none" stroke="#384962" stroke-width="3">
+    <path d="M632 232 300 179m0 0 13-6m-13 6 10 10" stroke-dasharray="8 6"/>
+    <path d="m219 213-5-26m0 0-7 10m7-10 10 7"/>
+  </g>
+  <g font-family="system-ui,sans-serif" font-size="24" fill="#20304b">
+    <text x="100" y="290">R → S: short</text>
+    <text x="442" y="290">S → R: long across gap</text>
+  </g>
+</svg>

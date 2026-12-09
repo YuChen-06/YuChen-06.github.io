@@ -1,1 +1,161 @@
-<?xml version="1.0" encoding="UTF-8"?><?xml-stylesheet href="/scripts/pretty-feed-v3.xsl" type="text/xsl"?><rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>Yc</title><description>记录学习与开源实践。</description><link>https://ychub.xyz</link></channel></rss>
+<?xml version="1.0" encoding="UTF-8"?><?xml-stylesheet href="/scripts/pretty-feed-v3.xsl" type="text/xsl"?><rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>Yc</title><description>记录学习与开源实践。</description><link>https://ychub.xyz</link><item><title>Paper Reading: Active Perception 1</title><link>https://ychub.xyz/blog/active-perception-reading</link><guid isPermaLink="true">https://ychub.xyz/blog/active-perception-reading</guid><description>下一张该拍哪里？对照四种观测价值，从辐射场方差与点云覆盖，到果实缺面与语言目标。</description><pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate><content:encoded>&lt;p&gt;同一株植物还可以从背面拍一张，补全整体轮廓，也可以靠近一颗果实，拍清被叶片挡住的边缘。前者增加场景覆盖，后者更直接地服务于果实量测。&lt;/p&gt;
+&lt;p&gt;Next Best View（NBV）要给候选相机位姿打分。位置和朝向共同决定能看到什么，机器人还受可达性、遮挡和移动耗时限制。下面四种评分依赖不同的现场信息。&lt;/p&gt;
+&lt;p&gt;| 方法 | 评价目标 | 计算依据 |
+| --- | --- | --- |
+| ActiveNeRF | 改善固定图像预算下的新视角渲染 | 辐射场方差与候选射线的渲染权重 |
+| ActiveInitSplat | 改善 3DGS 的初始化点云 | 点数与占用体素比例的乘积 |
+| NBV-SC | 补拍果实缺失的表面，并继续寻找新果实 | 果实形状补全、候选视角差异和移动代价 |
+| VISTA | 探索场景并寻找语言指定的目标 | 未知体素、观察方向差异和语义相关性 |&lt;/p&gt;
+&lt;h2&gt;ActiveNeRF&lt;/h2&gt;
+&lt;p&gt;&lt;a href=&quot;https://arxiv.org/abs/2209.08546v1&quot;&gt;arXiv&lt;/a&gt; · &lt;a href=&quot;https://hjfy.top/arxiv/2209.08546&quot;&gt;幻觉翻译&lt;/a&gt; · &lt;a href=&quot;https://github.com/LeapLabTHU/ActiveNeRF&quot;&gt;Code&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;ActiveNeRF 在 NeRF 中为采样点的颜色预测增加方差，并在体渲染过程中沿射线聚合。不确定性高的地方值得留意，但如果候选相机的射线几乎看不到那个位置，即使拍了也很难约束它。论文用先验与后验的方差差来处理这层关系。在其高斯观测模型下，单个采样位置的后验方差由当前方差、该点在候选射线中的渲染权重、以及射线的颜色方差共同决定。方差可在实际拍摄之前计算，后验均值则要等观测值。&lt;/p&gt;
+&lt;p&gt;对一张候选图像，把像素射线上各采样位置的方差下降加起来，作为选图分数。实验从已有训练图像留出的候选池逐轮选图，比较固定图像预算下的新视角质量。候选图像已经存在，因此实验把选图和机器人走到该位姿的成本分开了。&lt;/p&gt;
+&lt;h2&gt;ActiveInitSplat&lt;/h2&gt;
+&lt;p&gt;&lt;a href=&quot;https://arxiv.org/abs/2503.06859v2&quot;&gt;arXiv&lt;/a&gt; · &lt;a href=&quot;https://hjfy.top/arxiv/2503.06859&quot;&gt;幻觉翻译&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;ActiveInitSplat 把选图放在训练 3DGS 之前。加入一张图，先更新初始化点云，再用点数和被占用体素比例的乘积给它打分。点数量增加能提高密度分数，占用体素增加才会扩大空间覆盖。高斯过程使用此前位姿的实测分数来估计新位姿的表现，采集函数选取后验均值最高的候选。最后用选定的图像训练高斯场。&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;https://ychub.xyz/_astro/activeinitsplat-v2-fig02-selection-loop.Bw4AX_5H_eTIRp.webp&quot; alt=&quot;ActiveInitSplat 的迭代示意，下方用当前位姿评估点云，上方更新高斯过程预测并寻找下一候选位姿&quot;&gt;&lt;/p&gt;
+&lt;p&gt;&lt;em&gt;Polyzos 等，ActiveInitSplat v2 Figure 2，PDF 第 3 页。由原图裁切转为 WebP。底部的黑箱是点云评价，上方更新分数的代理分布并选取下一位姿。 &lt;a href=&quot;https://arxiv.org/abs/2503.06859v2&quot;&gt;arXiv: 2503.06859v2&lt;/a&gt; · &lt;a href=&quot;https://creativecommons.org/licenses/by/4.0/&quot;&gt;CC BY 4.0&lt;/a&gt;&lt;/em&gt;&lt;/p&gt;
+&lt;p&gt;论文在室内玉米与通用数据上用 LPIPS、SSIM、PSNR 比较渲染，同时跟踪点云分数随选图步数的变化。无人机实验也记录了采集与处理时间。&lt;/p&gt;
+&lt;h2&gt;NBV-SC&lt;/h2&gt;
+&lt;p&gt;&lt;a href=&quot;https://arxiv.org/abs/2209.15376v3&quot;&gt;arXiv&lt;/a&gt; · &lt;a href=&quot;https://hjfy.top/arxiv/2209.15376&quot;&gt;幻觉翻译&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;在温室里，寻找新果实和补拍已知果实共用机械臂的运动时间。NBV-SC 先用 RGB-D 点云拟合超椭球，沿拟合表面采样，剔除靠近已观测点的部分，得到预测缺面。规划器从缺面附近的自由空间生成候选视角。评分考虑缺面大小、相机是否对准缺面，以及与历史视角的差异，再按移动距离折减收益。找不到合适的补拍位置时，规划器回到未知区域探索。&lt;/p&gt;
+&lt;p&gt;三个 Gazebo 场景分别做了十次试验，每次以 120 秒轨迹执行时间为预算。NBV-SC 终点的平均体积估计准确率分别为 58.5%、62.0%、59.1%，相比 RVP 在三个场景中都有显著提升。图 5 中，场景 2、3 的检出数在中段接近持平。论文还用带深度传感器的 UR5e 演示了温室甜椒采集。&lt;/p&gt;
+&lt;h2&gt;VISTA&lt;/h2&gt;
+&lt;p&gt;&lt;a href=&quot;https://arxiv.org/abs/2507.01125v1&quot;&gt;arXiv&lt;/a&gt; · &lt;a href=&quot;https://hjfy.top/arxiv/2507.01125&quot;&gt;幻觉翻译&lt;/a&gt; · &lt;a href=&quot;https://github.com/StanfordMSL/VISTA&quot;&gt;Code&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;VISTA 沿候选相机的射线查询体素地图。射线遇到未知体素时获得最高几何收益。命中已占用体素时，系统比较候选方向与最接近的历史观测方向，差异越大，得分越高。语义得分由地图特征与语言查询的相关性给出。规划器将两种收益沿候选轨迹加权累计，并在重规划时逐步提高语义得分的相对权重。&lt;/p&gt;
+&lt;p&gt;固定图像预算的实验用留出图像比较几何选图，真机实验则验证无人机能否找到指定物体。移到作物采集场景，可以分别用新检出的器官数量和已检出器官的尺寸误差衡量探索与补拍。&lt;/p&gt;
+&lt;h2&gt;作物采集中的时间与视图预算&lt;/h2&gt;
+&lt;p&gt;同样多拍十张照片，轨迹可能花在十次短位移，也可能花在一次费时的绕行。对比固定路线和主动方法时，可以并列记录运动时间、有效视图数和目标尺寸误差。在同一组初始视角和可达范围内，这三个量能帮助判断策略是补到了目标器官，还是把预算花在了场景里其他容易观察的区域。&lt;/p&gt;
+&lt;p&gt;&lt;em&gt;幻觉翻译是第三方阅读入口，译文状态与访问条件以站点为准。&lt;/em&gt;&lt;/p&gt;</content:encoded></item><item><title>三维重建做得好，作物就能量得准吗？</title><link>https://ychub.xyz/blog/agricultural-reconstruction-to-measurement</link><guid isPermaLink="true">https://ychub.xyz/blog/agricultural-reconstruction-to-measurement</guid><description>从点云覆盖、麦穗实例和物理尺度出发，讨论如何验证视觉重建得到的作物表型读数。</description><pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate><content:encoded>&lt;p&gt;即使叶尖在所有采集视角中都被遮挡，重建模型也可能在留出视角里合成逼真的小麦图像。量叶长时，缺失的叶尖却直接影响读数。新视角合成以像素为比较单位，表型测量还需要确定器官身份、物理单位，以及结构缺失会带来多大偏差。&lt;/p&gt;
+&lt;h2&gt;点云的覆盖与偏离&lt;/h2&gt;
+&lt;p&gt;把扫描参考记为 $S$，重建点云记为 $R$。从 $S$ 中每个点出发，找 $R$ 中最近的点，再把距离平均，得到 $d(S \to R)$。换一个方向会得到另一组距离。假如重建只留下了一段贴得很准的叶脉，从重建出发看，所有点离参考都很近；从完整扫描出发看，许多参考点却找不到附近的重建点。&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;https://ychub.xyz/_astro/point-cloud-distance-directions.BeINm5IK_Z13oFkv.svg&quot; alt=&quot;原创示意图。完整参考点云与仅覆盖局部的重建叠合，重建到参考的距离较小，反向距离在缺失区域增大。&quot;&gt;&lt;/p&gt;
+&lt;p&gt;&lt;em&gt;原创示意。蓝色代表完整参考，橙色代表局部重建。两条箭头只说明距离方向。&lt;/em&gt;&lt;/p&gt;
+&lt;p&gt;实测中也会出现另一种大小关系。一项盆栽小麦实验把去盆后的 3DGS 点云与手持扫描做 ICP 配准，参考到重建的均距为 0.74 mm，重建到参考为 4.99 mm。重建中离参考较远的点会拉高后者，距离也受扫描可见范围、采样和配准影响。量叶面积时，叶缘与叶尖宜单独检查。[^stuart]&lt;/p&gt;
+&lt;h2&gt;实例匹配影响计数与尺寸&lt;/h2&gt;
+&lt;p&gt;相邻麦穗在稠密点云中可以拥有清晰的表面，跨视角分割仍可能把两穗合成一个实例。误合并同时影响计数、长度和体积。Wheat3DGS 用同日地面激光扫描对照匹配后的实例。逐穗的体积 MAPE 为 40.2%，按行平均后为 24.4%。评估品种之间的行均差异和测量一穗的体积，需要分别验证。[^wheat]&lt;/p&gt;
+&lt;p&gt;只对匹配成功的实例计算尺寸误差，就要同时报告未匹配的穗数。遮挡多、边界难找的穗更容易漏检。把检出率、误合并和匹配后的误差并列，可以看出方法对哪些穗还能给出可信读数。&lt;/p&gt;
+&lt;h2&gt;从模型尺度到物理单位&lt;/h2&gt;
+&lt;p&gt;如果模型中的 1 个单位实际代表 $s$ 厘米，长度乘 $s$，面积乘 $s^2$，体积乘 $s^3$。在形状完全一致、仅比例偏大的理想情况下，尺度高估 5% 就会让体积高估约 15.8%。这只是换算例子。在实际模型里，遮挡、配准和器官分割还会加上各自的误差。&lt;/p&gt;
+&lt;p&gt;田间航拍还需要地面参照。UAV3DCrop v1 用估计的冠层高程减去独立裸地航次得到的地面高程，再与田间测高比较。冠层和地面若一起偏高，误差可能抵消。换一块地，两种偏差也可能叠加。报告株高误差时，应一并说明地面参照、冠层取值方法和比较位置。[^uav]&lt;/p&gt;
+&lt;h2&gt;从目标性状倒推验证&lt;/h2&gt;
+&lt;p&gt;一个直接的办法是从要报告的性状倒推验证。量穗长就先定义端点、匹配同一穗，保存独立量尺或扫描参照，并记录漏检。量冠层高度就先对齐地面参考和取样位置。选定比较单元后，再看换视角、换方法或减少观测时，读数有没有超出该场景允许的误差。渲染结果在这里仍有用，它能帮助定位哪些观测、哪些部位值得回头查看。&lt;/p&gt;
+&lt;p&gt;进一步看作物重建、器官关联和测量任务的对照，可读&lt;a href=&quot;https://ychub.xyz/blog/plant-3d-vision-paper-list/&quot;&gt;植物三维表型论文清单&lt;/a&gt;。&lt;a href=&quot;https://ychub.xyz/blog/active-perception-reading/&quot;&gt;主动感知阅读笔记&lt;/a&gt;讨论采集预算有限时如何选择补拍视角。&lt;/p&gt;
+&lt;p&gt;[^stuart]: Stuart 等，&lt;em&gt;High-fidelity wheat plant reconstruction using 3D Gaussian splatting and neural radiance fields&lt;/em&gt;，表 7 比较两种方向的最近邻距离。&lt;a href=&quot;https://doi.org/10.1093/gigascience/giaf022&quot;&gt;DOI&lt;/a&gt;
+[^wheat]: &lt;em&gt;Wheat3DGS&lt;/em&gt;，表 3 的两组数值基于扫描点匹配及离群值处理后的比较样本，按逐穗与行均值分别统计。&lt;a href=&quot;https://arxiv.org/abs/2504.06978v1&quot;&gt;arXiv: 2504.06978v1&lt;/a&gt;
+[^uav]: &lt;em&gt;UAV3DCrop&lt;/em&gt;，这里依据 v1 的 Track A 冠层高度评估。&lt;a href=&quot;https://arxiv.org/abs/2608.06404v1&quot;&gt;arXiv: 2608.06404v1&lt;/a&gt;&lt;/p&gt;</content:encoded></item><item><title>Paper Reading: Gaussian Splatting 1</title><link>https://ychub.xyz/blog/gaussian-splatting-reading</link><guid isPermaLink="true">https://ychub.xyz/blog/gaussian-splatting-reading</guid><description>从一个高斯如何投到像素讲起，再看 SuGaR、2DGS 和 FDS-GS 怎样提取表面、约束深度或分配图元。</description><pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate><content:encoded>&lt;p&gt;叶尖在一张渲染图里可以很清晰，换一个视角，叶片之间却可能多出半透明的伪影。理解这两种现象，可以先看 3DGS 如何把空间中的高斯投到屏幕上，再看后续方法如何从图元恢复表面。&lt;/p&gt;
+&lt;h2&gt;3DGS：一个高斯如何变成像素&lt;/h2&gt;
+&lt;p&gt;&lt;a href=&quot;https://arxiv.org/abs/2308.04079v1&quot;&gt;arXiv&lt;/a&gt; · &lt;a href=&quot;https://hjfy.top/arxiv/2308.04079&quot;&gt;幻觉翻译&lt;/a&gt; · &lt;a href=&quot;https://repo-sam.inria.fr/fungraph/3d-gaussian-splatting/&quot;&gt;Project&lt;/a&gt; · &lt;a href=&quot;https://github.com/graphdeco-inria/gaussian-splatting&quot;&gt;Code&lt;/a&gt; · &lt;a href=&quot;https://doi.org/10.1145/3592433&quot;&gt;DOI&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;原始 3DGS 从 SfM 的相机位姿与稀疏点云起步。每个点初始化一个有位置、形状、不透明度和颜色参数的图元。图元的形状由协方差决定。沿长轴走同样远，影响衰减得比沿短轴慢。一个压扁的高斯因此能贴着叶面覆盖一小片区域，同时把法向上的影响限制在更窄的范围。&lt;/p&gt;
+&lt;p&gt;$$
+\Sigma = R\operatorname{diag}(s_x^2,s_y^2,s_z^2)R^\top,
+\qquad
+G(\mathbf{x}) = \exp!\left[-\tfrac12(\mathbf{x}-\boldsymbol\mu)^\top
+\Sigma^{-1}(\mathbf{x}-\boldsymbol\mu)\right].
+$$&lt;/p&gt;
+&lt;p&gt;这里 $R$ 转动三根主轴，$s_x,s_y,s_z$ 是各轴尺度，$\boldsymbol\mu$ 是中心。椭球是核函数的一条等值面。成像时用单独学习的不透明度控制这个核的峰值贡献，用球谐系数表示随观察方向变化的颜色。[^kerbl]&lt;/p&gt;
+&lt;h3&gt;投影与混合&lt;/h3&gt;
+&lt;p&gt;图元中心按透视相机投影。渲染器用投影在中心处的 Jacobian $J$ 近似中心附近的偏移。记 $W$ 为世界坐标到相机坐标的旋转部分，二维协方差为 $\Sigma_{2D}=JW\Sigma W^\top J^\top$。这里的 $J$ 取屏幕坐标对应的两行。在相同相机内参和姿态下，离相机更远的小图元通常占据更少像素。&lt;/p&gt;
+&lt;p&gt;投影后的椭圆给每个像素一个权重。把图元的不透明度乘以这个权重，得到它对该像素的 $\alpha_i$。由近到远处理覆盖该像素的 $N$ 个图元时，先累计图元的颜色，再加上未被遮挡的背景。原始实现按 tile 与图元深度排序，tile 内沿用该顺序。&lt;/p&gt;
+&lt;p&gt;$$
+\begin{aligned}
+T_i &amp;#x26;= \prod_{j&amp;#x3C;i}(1-\alpha_j),\
+C &amp;#x26;= \sum_{i=1}^{N} T_i\alpha_i c_i + T_{N+1}c_{\mathrm{bg}}.
+\end{aligned}
+$$&lt;/p&gt;
+&lt;p&gt;如果前景图元在某个像素的 $\alpha$ 是 0.8，后方图元共享剩余的 0.2 透射率。不同的深度和透明度组合可能产生相近的像素颜色，单凭训练视角的颜色损失难以区分这些解。&lt;/p&gt;
+&lt;h3&gt;哪些地方值得增加图元&lt;/h3&gt;
+&lt;p&gt;训练把合成图像和对应照片作比较。原论文把像素 L1 与结构相似度损失 D-SSIM 加权，用渲染梯度更新图元的位置、形状、颜色和不透明度。图元数量则通过训练间隔内的离散操作调整。高斯在视图空间的位置梯度较大时，小高斯走 &lt;strong&gt;Clone&lt;/strong&gt;，多放一个相近尺度的图元补覆盖。大高斯走 &lt;strong&gt;Split&lt;/strong&gt;，从原分布取样，用更小的高斯接替。&lt;strong&gt;Prune&lt;/strong&gt; 移除近乎透明的图元，也会限制过大的图元。[^kerbl]&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;https://ychub.xyz/_astro/3dgs-v1-fig04-densification.Bo2FrrEW_Z21oXcd.webp&quot; alt=&quot;上排是小高斯未覆盖轮廓时执行 Clone，下排是大高斯跨出轮廓时执行 Split，两排右侧均为继续优化后的结果&quot;&gt;&lt;/p&gt;
+&lt;p&gt;&lt;em&gt;图 1. 上排示意 Clone 补足覆盖，下排示意 Split 细化范围过大的图元。两组图元随后继续优化。裁自 Kerbl 等 arXiv v1 的 Fig. 4（&lt;a href=&quot;https://arxiv.org/pdf/2308.04079v1#page=6&quot;&gt;PDF 第 6 页&lt;/a&gt;），&lt;a href=&quot;https://creativecommons.org/licenses/by/4.0/&quot;&gt;CC BY 4.0&lt;/a&gt;。&lt;/em&gt;&lt;/p&gt;
+&lt;h2&gt;SuGaR：在哪里取网格的表面&lt;/h2&gt;
+&lt;p&gt;&lt;a href=&quot;https://arxiv.org/abs/2311.12775&quot;&gt;arXiv&lt;/a&gt; · &lt;a href=&quot;https://hjfy.top/arxiv/2311.12775&quot;&gt;幻觉翻译&lt;/a&gt; · &lt;a href=&quot;https://anttwo.github.io/sugar/&quot;&gt;Project&lt;/a&gt; · &lt;a href=&quot;https://github.com/Anttwo/SuGaR&quot;&gt;Code&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;当目标改成网格，直接把高斯中心当成表面点会遇到一个问题。中心可能散在不同深度，邻近高斯的影响却在真正可见的表面附近才接成一片。SuGaR 先用表面对齐正则鼓励薄高斯贴合，再从渲染深度附近沿视线取样。它寻找密度跨过指定阈值的位置，插值得到等值面上的点，取密度梯度作为法向，最后交给 Poisson 重建。把新高斯绑定到网格三角形后，还可以联合调整网格和外观。[^sugar]&lt;/p&gt;
+&lt;p&gt;同样经过表面对齐正则，在 Mip-NeRF 360 的网格提取消融中，阈值 0.3 的等值面采样得到 24.87 PSNR、0.776 SSIM、0.304 LPIPS，直接对中心点做 Poisson 则是 23.76、0.756、0.340。取点方式足以改变这组网格的渲染质量。量叶面积时，还要单独检查叶缘有没有缺失，以及相邻薄叶间是否出现多余的连接面。&lt;/p&gt;
+&lt;h2&gt;2DGS：直接让射线与表面相交&lt;/h2&gt;
+&lt;p&gt;&lt;a href=&quot;https://arxiv.org/abs/2403.17888v3&quot;&gt;arXiv&lt;/a&gt; · &lt;a href=&quot;https://hjfy.top/arxiv/2403.17888&quot;&gt;幻觉翻译&lt;/a&gt; · &lt;a href=&quot;https://surfsplatting.github.io/&quot;&gt;Project&lt;/a&gt; · &lt;a href=&quot;https://github.com/hbb1/2d-gaussian-splatting&quot;&gt;Code&lt;/a&gt; · &lt;a href=&quot;https://doi.org/10.1145/3641519.3657428&quot;&gt;DOI&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;2DGS 换了图元。它使用带方向的二维高斯圆盘，让每条相机射线与圆盘平面直接求交，再用交点的局部坐标求贡献。这个几何定义给了图元明确的法向，因此训练时可以要求圆盘的法向与深度图推导出的法向一致。另一个正则项把同一射线上对像素有较大贡献的图元拉到接近的深度，减少前后散开却仍能合成同一个像素的情况。[^2dgs]&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;https://ychub.xyz/_astro/2dgs-v3-fig02-ray-splat-intersection.aNHyJeGS_KnIrh.webp&quot; alt=&quot;左图中 3DGS 的取值截面随视角变化，右图中两个相机的射线与同一张二维高斯圆盘相交&quot;&gt;&lt;/p&gt;
+&lt;p&gt;&lt;em&gt;图 2. 两个视角的射线分别与同一个高斯圆盘求交。右侧蓝线是圆盘平面的侧视图。裁自 Huang 等 arXiv v3 的 Fig. 2（&lt;a href=&quot;https://arxiv.org/pdf/2403.17888v3#page=2&quot;&gt;PDF 第 2 页&lt;/a&gt;），&lt;a href=&quot;https://creativecommons.org/licenses/by/4.0/&quot;&gt;CC BY 4.0&lt;/a&gt;。&lt;/em&gt;&lt;/p&gt;
+&lt;p&gt;在论文的 DTU 对比里，30k 步的 2DGS 平均 Chamfer 距离为 0.80 mm，3DGS 为 1.96 mm，SuGaR 为 1.33 mm。相同一张表上，3DGS 的&lt;strong&gt;训练视角&lt;/strong&gt; PSNR 更高。两列恰好回答不同的问题。圆盘和深度正则对这个设置的几何有帮助，从照片合成得更接近原图仍可能由另一个方法做到。&lt;/p&gt;
+&lt;h2&gt;FDS-GS：把图元放到需要细节的地方&lt;/h2&gt;
+&lt;p&gt;&lt;a href=&quot;https://arxiv.org/abs/2503.07000v1&quot;&gt;arXiv&lt;/a&gt; · &lt;a href=&quot;https://hjfy.top/arxiv/2503.07000&quot;&gt;幻觉翻译&lt;/a&gt; · &lt;a href=&quot;https://github.com/whoiszzj/FDS-GS&quot;&gt;Code&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;FDS-GS 想改善的是细节如何分配。它把尺度拆成控制整体大小的标量和控制各轴比例的向量。邻近图元越密，整体尺度倾向于越小，因而可以用更多小高斯表达细节。它同时根据当前梯度分布调整增密阈值，再把高斯投到贡献较大的几个视图，在足迹内采样，用跨视图 SSIM 筛掉置信度过低的图元。[^fds]&lt;/p&gt;
+&lt;p&gt;论文用条纹来查看高频细节。条纹变细时，单个大足迹难以分开彼此相邻的亮暗变化，但一味分裂也会让相同区域挤进大量相似图元。值得对照的是两个不同结果。主表看多个数据集的新视角渲染，消融表把图像指标和基元数量一起给出。细纹可以来自叶缘，也可以来自平整叶面上的纹理或高光。FDS-GS 对前者是否有帮助，要在几何参考上区分这几种情况。&lt;/p&gt;
+&lt;p&gt;渲染图上的伪影可能来自图元分配，也可能源于同一像素的深度歧义。比较这些方法时，先确定输出是新视角图像、表面网格还是器官尺寸，再分别检查渲染误差、表面误差和量测误差。&lt;/p&gt;
+&lt;p&gt;&lt;em&gt;幻觉翻译是第三方阅读入口，译文状态与访问条件以站点为准。&lt;/em&gt;&lt;/p&gt;
+&lt;p&gt;[^kerbl]: Kerbl 等，&lt;em&gt;3D Gaussian Splatting for Real-Time Radiance Field Rendering&lt;/em&gt;。高斯与投影见 §4 式 4–6，损失见 §5.1 式 7，增密见 §5.2 与 Fig. 4。颜色式在 §2.3 式 3 基础上显式写出剩余的背景贡献，排序见 §6。表 1 对比渲染质量和速度，表 3 给出初始化、增密等消融。
+[^sugar]: Guédon 与 Lepetit，&lt;em&gt;Surface-Aligned Gaussian Splatting for Efficient 3D Mesh Reconstruction and High-Quality Mesh Rendering&lt;/em&gt;。等值面选择见 §4.2 与 &lt;a href=&quot;https://arxiv.org/pdf/2311.12775#page=6&quot;&gt;Fig. 6&lt;/a&gt;，绑定见 §4.3。网格提取的消融结果见表 2。
+[^2dgs]: Huang 等，&lt;em&gt;2D Gaussian Splatting for Geometrically Accurate Radiance Fields&lt;/em&gt;。DTU 对比见表 3，消融见表 5。正文对齐 arXiv v3，这两张表的相关结果也见 ACM 刊版。
+[^fds]: Zeng 等，&lt;em&gt;Frequency-Aware Density Control via Reparameterization for High-Quality Rendering of 3D Gaussian Splatting&lt;/em&gt;。v1 的 Fig. 2–3 解释尺度、筛除与增密，表 1–2 分别报告对比与组件消融。&lt;/p&gt;</content:encoded></item><item><title>OpenEternal：一条结论如何回到原始证据</title><link>https://ychub.xyz/blog/openeternal-engineering-exploration</link><guid isPermaLink="true">https://ychub.xyz/blog/openeternal-engineering-exploration</guid><description>从一条虚构的项目记录出发，看 OpenEternal 怎样保存来源、处理冲突，以及把多少判断留给调用方。</description><pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate><content:encoded>&lt;p&gt;假设群聊里有人说「Alice 准备把演示挪到周五」。关键词检索可以找到这句话，但「准备」表达的是意图。如果随后另一条记录写着「演示还是周四」，需要回到两条原话，确认它们指向同一场演示，以及哪一条反映了最终安排。&lt;/p&gt;
+&lt;p&gt;OpenEternal 是一个本地、单用户的记忆库。它分别记录原文、从原文提取的论断，以及论断之间的关系。召回时可以把候选结论、支撑材料和已知冲突一起交给调用方。&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;&lt;a href=&quot;https://github.com/YuChen-06/OpenEternal&quot;&gt;查看 OpenEternal 公开仓库&lt;/a&gt;&lt;/strong&gt;。正文和截图以提交 &lt;a href=&quot;https://github.com/YuChen-06/OpenEternal/commit/6137add17b506e12c837a3129bf4ff6bb73705c6&quot;&gt;&lt;code&gt;6137add&lt;/code&gt;&lt;/a&gt; 为准。[^version]&lt;/p&gt;
+&lt;h2&gt;先留原文，再提取论断&lt;/h2&gt;
+&lt;p&gt;导入文本或文件时，系统先保存一条 Evidence，保留正文、来源、时间和类型。配置的语言模型从 Evidence 生成候选 Claim。入库流程会检查候选并标记需要关注的项。每条 Claim 用 &lt;code&gt;evidence_ids&lt;/code&gt; 指回依据，也记录主体、内容和状态。&lt;a href=&quot;%5B%E8%AF%81%E6%8D%AE%E6%A8%A1%E5%9E%8B%5D(https://github.com/YuChen-06/OpenEternal/blob/6137add17b506e12c837a3129bf4ff6bb73705c6/src/openeternal/core/evidence/model.py)%E3%80%81%5B%E6%A8%A1%E5%9E%8B%E6%8A%BD%E5%8F%96%E4%B8%8E%E6%9D%A5%E6%BA%90%E7%BB%91%E5%AE%9A%5D(https://github.com/YuChen-06/OpenEternal/blob/6137add17b506e12c837a3129bf4ff6bb73705c6/src/openeternal/core/memory/extractor.py)%E3%80%81%5B%E5%85%A5%E5%BA%93%E5%92%8C%E9%87%8D%E5%A4%8D%E9%A1%B9%E5%A4%84%E7%90%86%5D(https://github.com/YuChen-06/OpenEternal/blob/6137add17b506e12c837a3129bf4ff6bb73705c6/src/openeternal/core/extraction/pipeline.py)%E3%80%82&quot;&gt;^extract&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;回到开头的例子，适合记录的 Claim 是「Alice 考虑把演示改到周五」。如果抽取成了「演示定在周五」，读者仍能沿引用回到原话，看到「准备」这个改变语义的词。状态字段允许后续标记错误或被替代的论断。原文自身也可以软删除，召回要重新判断它是否仍然可见。&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;https://ychub.xyz/_astro/openeternal-evidence-recall-flow.DsMb8e6J_Z7e6Sy.svg&quot; alt=&quot;OpenEternal 原创流程图。导入的文字成为 Evidence，模型抽取的 Claim 保存证据 ID。Recall 同时检查可见证据、活跃论断和图谱冲突，返回回答契约。&quot;&gt;&lt;/p&gt;
+&lt;p&gt;&lt;em&gt;图 1. 根据公开源码绘制。虚线旁的图谱项参与判断已记录的论断冲突。&lt;/em&gt;&lt;/p&gt;
+&lt;p&gt;在下面的虚构示例里，先导入演示记录，再手动添加一条引用它的 Claim。打开人物卡并点击证据 ID，就能查看原话。&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;https://ychub.xyz/_astro/openeternal-demo-claim-evidence.DSvVsQ0p_2alv2a.webp&quot; alt=&quot;OpenEternal 本地截图。上方是人物卡中 Alice 考虑改演示时间的论断及证据 ID，下方是点击该 ID 后加载的原文和来源。&quot;&gt;&lt;/p&gt;
+&lt;p&gt;&lt;em&gt;图 2. 从固定提交的真实 Web 界面截取的两个画面。数据和 96% 置信度均为演示输入。界面源码采用 &lt;a href=&quot;https://github.com/YuChen-06/OpenEternal/blob/6137add17b506e12c837a3129bf4ff6bb73705c6/LICENSE&quot;&gt;MIT 许可&lt;/a&gt;。&lt;/em&gt;&lt;/p&gt;
+&lt;h2&gt;召回可以回答到哪一步&lt;/h2&gt;
+&lt;p&gt;人物召回会找与这个人相关的论断和证据。随后，回答契约检查一条活跃的、归属于该人物的 Claim 有没有引用当前可见的 Evidence。词语相近能让材料进入候选集，而可追溯的引用决定候选能否走进 &lt;code&gt;grounded&lt;/code&gt; 分支。即使走进这条分支，原文的真实性和抽取是否准确仍需要判断。&lt;a href=&quot;%5B%E4%BA%BA%E7%89%A9%E5%8D%A1%E6%9E%84%E5%BB%BA%5D(https://github.com/YuChen-06/OpenEternal/blob/6137add17b506e12c837a3129bf4ff6bb73705c6/src/openeternal/core/recall/person_card.py)%E3%80%81%5B%E5%8F%AF%E8%A7%81%E8%AF%81%E6%8D%AE%E3%80%81%E5%86%B2%E7%AA%81%E4%B8%8E%E5%9B%9E%E7%AD%94%E5%88%86%E6%94%AF%5D(https://github.com/YuChen-06/OpenEternal/blob/6137add17b506e12c837a3129bf4ff6bb73705c6/src/openeternal/core/recall/recall_card_builder.py)%E3%80%82&quot;&gt;^recall&lt;/a&gt;&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;&lt;code&gt;grounded&lt;/code&gt;&lt;/strong&gt; 有符合条件的论断和可见的引用。结果给调用方相关 ID，便于展示来源。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;&lt;code&gt;speculative&lt;/code&gt;&lt;/strong&gt; 只有部分支撑。比如，系统能沿证据找到相关论断，却没有可靠的人物归属，或剩余论断都需要复核。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;&lt;code&gt;refused&lt;/code&gt;&lt;/strong&gt; 支撑不足或冲突覆盖了全部有依据的候选。结果仍能带原因与相关记录，供界面或调用方说明。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;如果「周四」和「周五」两条 Claim 之间已有冲突关系，人物召回会检查受影响的候选。全部可引用的候选都受影响时，契约返回冲突记录和拒答原因。如果仍有不受影响的候选，结果会给出这些论断的 ID，并标注部分冲突。判断的范围限于查询时可见的材料和已有关系。&lt;a href=&quot;%5B%E4%BA%BA%E7%89%A9%E5%8D%A1%E6%9E%84%E5%BB%BA%5D(https://github.com/YuChen-06/OpenEternal/blob/6137add17b506e12c837a3129bf4ff6bb73705c6/src/openeternal/core/recall/person_card.py)%E3%80%81%5B%E5%8F%AF%E8%A7%81%E8%AF%81%E6%8D%AE%E3%80%81%E5%86%B2%E7%AA%81%E4%B8%8E%E5%9B%9E%E7%AD%94%E5%88%86%E6%94%AF%5D(https://github.com/YuChen-06/OpenEternal/blob/6137add17b506e12c837a3129bf4ff6bb73705c6/src/openeternal/core/recall/recall_card_builder.py)%E3%80%82&quot;&gt;^recall&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;Graph 把 Claim 当作节点，边可以记录 &lt;code&gt;CONTRADICTS&lt;/code&gt;、&lt;code&gt;IMPLIES&lt;/code&gt; 或 &lt;code&gt;RELATED_TO&lt;/code&gt;，以及推断来源、置信度和可选的证据引用。因此，可以追问「哪两条记录彼此矛盾」或「这个关联从哪来」。关系解释本身仍标为 &lt;code&gt;speculative&lt;/code&gt;，因为两端各有证据，也不足以独立证明这条边成立。&lt;a href=&quot;%5B%E5%9B%BE%E5%85%B3%E7%B3%BB%E5%92%8C%E5%86%B2%E7%AA%81%E8%AF%B4%E6%98%8E%5D(https://github.com/YuChen-06/OpenEternal/blob/6137add17b506e12c837a3129bf4ff6bb73705c6/src/openeternal/infrastructure/db/graph_store.py)%E3%80%81%5B%E6%95%B0%E6%8D%AE%E5%BA%93%E6%A8%A1%E5%9E%8B%5D(https://github.com/YuChen-06/OpenEternal/blob/6137add17b506e12c837a3129bf4ff6bb73705c6/src/openeternal/infrastructure/db/models.py)%E3%80%82&quot;&gt;^graph&lt;/a&gt;&lt;/p&gt;
+&lt;h2&gt;记忆等级与证据质量分开&lt;/h2&gt;
+&lt;p&gt;一条有来源的 Claim 可能只在当前会话有用，另一条暂时有争议的 Claim 则值得保留以便日后复核。在这一版本中，Claim 的状态与 &lt;code&gt;session&lt;/code&gt;／&lt;code&gt;working&lt;/code&gt;／&lt;code&gt;long_term&lt;/code&gt; 等级分别保存。调整保留等级时，论断的来源和复核状态仍可独立查询。[^memory]&lt;/p&gt;
+&lt;h2&gt;本地优先的边界&lt;/h2&gt;
+&lt;p&gt;Evidence、Claim 和图关系放在本机 SQLite。CLI、Web 和本地 STDIO MCP 都提供检索入口，人物卡等操作复用应用服务。MCP 还暴露写入工具，是否调用取决于宿主。数据库把 Claim 中的证据 ID 存在 JSON 文本里，追溯能否成功仍有赖于应用检查引用和可见性。[^storage]&lt;/p&gt;
+&lt;p&gt;本机落盘与模型推理是两条不同的数据路径。用远程模型抽取时，相关原文可随请求发给配置的服务商。Web 默认绑定回环地址，受保护的接口校验 Bearer token，而这一提交的前端 API 封装还没有统一附带它。要用真实数据，需要先考虑模型调用会发送什么、哪些入口能读写数据库。[^boundaries]&lt;/p&gt;
+&lt;p&gt;[^version]: &lt;a href=&quot;https://github.com/YuChen-06/OpenEternal/blob/6137add17b506e12c837a3129bf4ff6bb73705c6/README.md&quot;&gt;固定提交的 README&lt;/a&gt;记录了该版本的数据边界。2026 年 12 月 9 日公开的 &lt;a href=&quot;https://github.com/YuChen-06/OpenEternal/releases/tag/v0.2.0&quot;&gt;v0.2.0 预发行版&lt;/a&gt;对应另一个提交，功能以该版本的发布说明为准。&lt;/p&gt;
+&lt;p&gt;[^memory]: &lt;a href=&quot;https://github.com/YuChen-06/OpenEternal/blob/6137add17b506e12c837a3129bf4ff6bb73705c6/src/openeternal/infrastructure/db/claim_memory.py&quot;&gt;Claim 等级管理&lt;/a&gt;、&lt;a href=&quot;https://github.com/YuChen-06/OpenEternal/blob/6137add17b506e12c837a3129bf4ff6bb73705c6/src/openeternal/infrastructure/db/memory_store.py&quot;&gt;会话记忆存储&lt;/a&gt;。&lt;/p&gt;
+&lt;p&gt;[^storage]: &lt;a href=&quot;https://github.com/YuChen-06/OpenEternal/blob/6137add17b506e12c837a3129bf4ff6bb73705c6/src/openeternal/infrastructure/paths.py&quot;&gt;SQLite 数据路径&lt;/a&gt;、&lt;a href=&quot;https://github.com/YuChen-06/OpenEternal/blob/6137add17b506e12c837a3129bf4ff6bb73705c6/src/openeternal/interfaces/service.py&quot;&gt;召回应用服务&lt;/a&gt;、&lt;a href=&quot;https://github.com/YuChen-06/OpenEternal/blob/6137add17b506e12c837a3129bf4ff6bb73705c6/src/openeternal/interfaces/mcp/server.py&quot;&gt;MCP 工具实现&lt;/a&gt;。&lt;/p&gt;
+&lt;p&gt;[^boundaries]: &lt;a href=&quot;https://github.com/YuChen-06/OpenEternal/blob/6137add17b506e12c837a3129bf4ff6bb73705c6/src/openeternal/cli/commands/serve.py&quot;&gt;Web 启动命令&lt;/a&gt;、&lt;a href=&quot;https://github.com/YuChen-06/OpenEternal/blob/6137add17b506e12c837a3129bf4ff6bb73705c6/web/server/auth.py&quot;&gt;Web 认证&lt;/a&gt;、&lt;a href=&quot;https://github.com/YuChen-06/OpenEternal/blob/6137add17b506e12c837a3129bf4ff6bb73705c6/web/src/lib/api.ts&quot;&gt;前端 API 封装&lt;/a&gt;。&lt;/p&gt;</content:encoded></item><item><title>3D Vision for Plant Phenotyping — Paper List</title><link>https://ychub.xyz/blog/plant-3d-vision-paper-list</link><guid isPermaLink="true">https://ychub.xyz/blog/plant-3d-vision-paper-list</guid><description>从盆栽小麦到航拍冠层，沿着多视角重建、器官关联、性状测量与跨期配准梳理八篇论文。</description><pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate><content:encoded>&lt;p&gt;植物三维视觉要处理不同尺度的测量任务。单株重建关心叶片表面，穗数统计要区分相邻实例，田间测高还需要地面参照。这里按多视角重建、器官关联、性状测量和跨期配准梳理八篇论文。&lt;/p&gt;
+&lt;h2&gt;多视角图像怎样成为三维表征&lt;/h2&gt;
+&lt;h3&gt;室内单株与相机位姿&lt;/h3&gt;
+&lt;h4&gt;Stuart 等：用机械臂采集盆栽小麦&lt;/h4&gt;
+&lt;p&gt;&lt;a href=&quot;https://doi.org/10.1093/gigascience/giaf022&quot;&gt;DOI&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;Stuart 等将植株放在转台上，用两台机械臂从多角度采集。机械臂提供相机变换，后续再用束调整细化。处理后的一组数据包含 RGB、深度、前景掩膜与变换。把这组输入交给不同的重建方法，可以把采集差异与表示差异分开看。&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;https://ychub.xyz/_astro/stuart-wheat-publisher-fig04-capture-pipeline.DkfQf2FB_Z1tjMfC.webp&quot; alt=&quot;两台机械臂拍摄转台上的盆栽小麦，生成 RGB、深度、掩膜和相机变换，再用于 NeRF 与 3DGS 重建&quot;&gt;&lt;/p&gt;
+&lt;p&gt;&lt;em&gt;Stuart 等，GigaScience 出版版 Figure 4，PDF 第 7 页。由原图裁切转为 WebP。原图展示整套采集和训练流程，各方法实际使用的输入还取决于训练配置。 &lt;a href=&quot;https://doi.org/10.1093/gigascience/giaf022&quot;&gt;DOI&lt;/a&gt; · &lt;a href=&quot;https://creativecommons.org/licenses/by/4.0/&quot;&gt;CC BY 4.0&lt;/a&gt;&lt;/em&gt;&lt;/p&gt;
+&lt;h4&gt;Plant3R：从图像估计相机位姿&lt;/h4&gt;
+&lt;p&gt;&lt;a href=&quot;https://doi.org/10.1016/j.plaphe.2026.100200&quot;&gt;DOI&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;Plant3R 用 MASt3R 做多视角匹配，先估计相机位姿和稀疏点云，再训练高斯表示。论文中，Plant3R 在拔节期的 PSNR 高于所列 NeRF 和原版 3DGS，到了成熟期则是原版 3DGS 较高。株高和叶片尺寸另有人工量测，可以对照两阶段的渲染表现和量测误差。&lt;/p&gt;
+&lt;h3&gt;大尺度场景与 Feed-forward Reconstruction&lt;/h3&gt;
+&lt;h4&gt;UAV3DCrop：逐场景优化与前馈重建&lt;/h4&gt;
+&lt;p&gt;&lt;a href=&quot;https://arxiv.org/abs/2608.06404v1&quot;&gt;arXiv&lt;/a&gt; · &lt;a href=&quot;https://hjfy.top/arxiv/2608.06404&quot;&gt;幻觉翻译&lt;/a&gt; · &lt;a href=&quot;https://link-dev.github.io/UAV3DCrop/&quot;&gt;Project&lt;/a&gt; · &lt;a href=&quot;https://github.com/Link-dev/UAV3DCrop&quot;&gt;Code&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;UAV3DCrop 分别评估逐场景优化与零样本前馈模型。前者报告新视角 RGB、相对摄影测量参考的深度，以及与田间测高对照的冠层高度。后者评估尺度、深度、点图和相机位姿。在 v1 的测高对比中，Scaffold-GS 和 Splatfacto 的场景宏平均 MAE 分别为 0.091 m 和 0.092 m，配对区间跨过零。&lt;/p&gt;
+&lt;h2&gt;从几何模型到器官身份&lt;/h2&gt;
+&lt;h3&gt;Wheat3DGS&lt;/h3&gt;
+&lt;p&gt;&lt;a href=&quot;https://arxiv.org/abs/2504.06978v1&quot;&gt;arXiv&lt;/a&gt; · &lt;a href=&quot;https://hjfy.top/arxiv/2504.06978&quot;&gt;幻觉翻译&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;密集麦田里，不同视角检测到的掩膜可能属于同一穗。Wheat3DGS 先从多视角照片重建高斯场，再用单张图的掩膜给一组高斯分配初步的前景标签。将标签重投影到其他视角，与各图已有的掩膜匹配，随后用匹配到的掩膜更新实例的高斯归属。经过关联后，每个麦穗实例由一组高斯表示。&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;https://ychub.xyz/_astro/wheat-instance-association.DhM4hH8o_Z13oFkv.svg&quot; alt=&quot;三步示意：单视角的麦穗掩膜提示部分高斯，用其他视角寻找同一穗的掩膜，再合并匹配结果形成三维实例&quot;&gt;&lt;/p&gt;
+&lt;p&gt;&lt;em&gt;原创示意。虚线框标记候选，实线椭圆标记合并后的麦穗身份。方法细节见 &lt;a href=&quot;https://arxiv.org/html/2504.06978v1#S3.F2&quot;&gt;Wheat3DGS v1 Figure 2&lt;/a&gt;。&lt;/em&gt;&lt;/p&gt;
+&lt;h3&gt;GaussianPlant 与 Cotton3DGaussians&lt;/h3&gt;
+&lt;h4&gt;GaussianPlant&lt;/h4&gt;
+&lt;p&gt;&lt;a href=&quot;https://arxiv.org/abs/2512.14087&quot;&gt;arXiv&lt;/a&gt; · &lt;a href=&quot;https://hjfy.top/arxiv/2512.14087&quot;&gt;幻觉翻译&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;GaussianPlant 将外观高斯绑定到结构基元，用柱体描述枝条、用圆盘表示叶片。外观与可读的植株结构可以一起优化。作者在室内拍摄的十株人工植物上做定量评估，并用室外真实植株做定性展示。评价分开看枝图的采样几何和叶实例，分别检验形状是否接近、器官是否对应。&lt;/p&gt;
+&lt;h4&gt;Cotton3DGaussians&lt;/h4&gt;
+&lt;p&gt;&lt;a href=&quot;https://doi.org/10.1016/j.compag.2025.110293&quot;&gt;DOI&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;Cotton3DGaussians 在室内拍摄棉株，在高斯表示中关联多视角棉铃掩膜。已知宽度的桌面为模型定尺度，LiDAR 提供量测对照。体积校验使用了 55 个分割较好的棉铃。自动计数与漏检结果则反映了完整流程的实际覆盖率。&lt;/p&gt;
+&lt;h2&gt;从三维结构到表型读数&lt;/h2&gt;
+&lt;p&gt;&lt;a href=&quot;https://ychub.xyz/blog/plant-3d-vision-paper-list/#wheat3dgs&quot;&gt;Wheat3DGS&lt;/a&gt; 从每支穗的点集估计长度、宽度与凸包体积，再用地面激光扫描（TLS）作参照。跨模态匹配时，TLS 与 MVS 数据需靠近 3DGS 实例、通过包围盒关联，并在统计前筛除离群值。这个设置下，逐穗长度 MAE 为 3DGS 1.48 cm、MVS 1.51 cm。按行取平均后，两者变成 0.79 cm 和 0.58 cm。研究成片作物时，两种统计结果对应不同的测量单元。&lt;/p&gt;
+&lt;h3&gt;CropCraft&lt;/h3&gt;
+&lt;p&gt;&lt;a href=&quot;https://arxiv.org/abs/2411.09693v2&quot;&gt;arXiv&lt;/a&gt; · &lt;a href=&quot;https://hjfy.top/arxiv/2411.09693&quot;&gt;幻觉翻译&lt;/a&gt; · &lt;a href=&quot;https://ajzhai.github.io/CropCraft/&quot;&gt;Project&lt;/a&gt; · &lt;a href=&quot;https://github.com/ajzhai/CropCraft&quot;&gt;Code&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;CropCraft 将植物形态参数化，以观测深度的统计量拟合生成的植株形态，再估计冠层的叶面积指数（LAI）和叶角分布。形态先验让严重遮挡的冠层也能估计整体性状。在论文的大豆和玉米实验中，CropCraft 的 LAI 误差低于表中对照，大豆平均叶倾角则是 Trust-Region 的误差更低。&lt;/p&gt;
+&lt;p&gt;| 要量什么 | 可以从哪篇读起 | 文中用来核验的证据 |
+| --- | --- | --- |
+| 单株表面 | Stuart 等 | 手持扫描参照，对齐后检查双向最近邻距离 |
+| 株高、叶长和叶宽 | Plant3R | 棋盘格定尺度，分生育阶段与人工量测比较 |
+| 穗长、棉铃体积 | Wheat3DGS、Cotton3DGaussians | 器官关联后，以 TLS 或 LiDAR 作参照 |
+| 冠层高度、叶面积指数 | UAV3DCrop、CropCraft | 分别对照田间测高、叶面积指数仪器读数 |&lt;/p&gt;
+&lt;h2&gt;跨时间的植物结构&lt;/h2&gt;
+&lt;h3&gt;GrowSplat&lt;/h3&gt;
+&lt;p&gt;&lt;a href=&quot;https://arxiv.org/abs/2505.10923v1&quot;&gt;arXiv&lt;/a&gt; · &lt;a href=&quot;https://hjfy.top/arxiv/2505.10923&quot;&gt;幻觉翻译&lt;/a&gt; · &lt;a href=&quot;https://berkeleyautomation.github.io/GrowSplat/&quot;&gt;Project&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;GrowSplat 在每个采集日期独立拟合高斯场，再用 Fast Global Registration 和 ICP 将重建对到共同坐标系。v1 用红杉和藜麦演示跨期配准。要追踪同一片叶，先用配准稳定坐标，再确定器官对应关系。GaussianPlant 的显式器官结构提供了另一半参考。跨期匹配还需处理枝叶新生、遮挡缺测和错配。&lt;/p&gt;
+&lt;p&gt;&lt;em&gt;幻觉翻译是第三方阅读入口，译文状态与访问条件以站点为准。&lt;/em&gt;&lt;/p&gt;</content:encoded></item></channel></rss>
