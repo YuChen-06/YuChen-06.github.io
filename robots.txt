@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://ychub.xyz/sitemap-index.xml
+Sitemap: https://yuchen-06.github.io/sitemap-index.xml
