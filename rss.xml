@@ -1,4 +1,75 @@
-<?xml version="1.0" encoding="UTF-8"?><?xml-stylesheet href="/scripts/pretty-feed-v3.xsl" type="text/xsl"?><rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>Yc</title><description>记录学习与开源实践。</description><link>https://ychub.xyz</link><item><title>Paper Reading: Active Perception 1</title><link>https://ychub.xyz/blog/active-perception-reading</link><guid isPermaLink="true">https://ychub.xyz/blog/active-perception-reading</guid><description>下一张该拍哪里？对照四种观测价值，从辐射场方差与点云覆盖，到果实缺面与语言目标。</description><pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate><content:encoded>&lt;p&gt;同一株植物还可以从背面拍一张，补全整体轮廓，也可以靠近一颗果实，拍清被叶片挡住的边缘。前者增加场景覆盖，后者更直接地服务于果实量测。&lt;/p&gt;
+<?xml version="1.0" encoding="UTF-8"?><?xml-stylesheet href="/scripts/pretty-feed-v3.xsl" type="text/xsl"?><rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>Yc</title><description>记录学习与开源实践。</description><link>https://ychub.xyz</link><item><title>LoopMap：前馈三维重建为什么需要迭代？</title><link>https://ychub.xyz/blog/loopmap</link><guid isPermaLink="true">https://ychub.xyz/blog/loopmap</guid><description>从固定深度前馈模型的局限出发，看 LoopMap 如何循环共享 Aggregator、何时停止，以及它与 AdaVGGT、显式几何优化和观测预算的关系。</description><pubDate>Sun, 13 Dec 2026 00:00:00 GMT</pubDate><content:encoded>&lt;p&gt;最近读到 LoopMap，也看了一篇关于 AdaVGGT 的讨论。两篇工作相隔不到一周，解决问题的思路却很不一样。&lt;/p&gt;
+&lt;p&gt;&lt;a href=&quot;https://arxiv.org/abs/2612.03732&quot;&gt;AdaVGGT&lt;/a&gt; 在推理阶段利用输入视频的几何一致性，继续优化模型中的少量参数；LoopMap 则让一个前馈 Transformer 反复处理自己的中间状态。后者有意思的地方在于，它把“再算一遍”变成模型已经学会的更新步骤，而不只是在外层手工加一轮优化。&lt;/p&gt;
+&lt;p&gt;&lt;a href=&quot;https://arxiv.org/abs/2612.10865&quot;&gt;arXiv&lt;/a&gt; · &lt;a href=&quot;https://hjfy.top/arxiv/2612.10865&quot;&gt;幻觉翻译&lt;/a&gt; · &lt;a href=&quot;https://facebookresearch.github.io/loopmap/&quot;&gt;Project&lt;/a&gt; · &lt;a href=&quot;https://github.com/facebookresearch/loopmap&quot;&gt;Code&lt;/a&gt;&lt;/p&gt;
+&lt;h2&gt;一次前向为什么不够&lt;/h2&gt;
+&lt;p&gt;传统 SfM 会先建立图像之间的对应关系，估计相机位姿和三维结构，再用 Bundle Adjustment（BA）修正结果。初始解有误差并不可怕，只要观测之间还存在足够可靠的约束，后续优化就有机会把它纠正。&lt;/p&gt;
+&lt;p&gt;VGGT 一类的前馈模型把大量几何先验放进网络参数，输入图像后直接预测相机和几何。这种方式很快，但固定深度的网络面对不同难度的场景，能够使用的计算量是有限的。&lt;/p&gt;
+&lt;p&gt;LoopMap 对这个问题的解释很具体：在多视图 Transformer 中，一个全局 Attention 层大约只能把位姿信息沿共视关系传播一跳。两张没有直接重叠的图像，需要通过中间的若干视图建立联系。作者在受控实验里训练了不同深度的 VGGT 类模型：2、4、8、16 层分别只能稳定定位 1、3、7、12 跳以内的视图，大致每层推进一跳。也就是说，所需深度随共视图半径增长，而不是像某些图算法那样只需要很浅的网络。&lt;/p&gt;
+&lt;p&gt;对长序列来说，这解释了一个常见现象：一次前向可以得到看起来不错的局部结构，却未必能让整个场景保持一致。视图图越稀疏、半径越大，固定深度的误差越明显。[^loopmap]&lt;/p&gt;
+&lt;h2&gt;让同一个 Transformer 再看一遍&lt;/h2&gt;
+&lt;p&gt;LoopMap 的结构并不复杂。图像先经过 Encoder，得到固定的输入 tokens $X$。之后不再重复编码图像，而是把上一轮的 latent state $Z_{k-1}$ 与 $X$ 融合，交给同一个多视图 Aggregator，得到新的状态：&lt;/p&gt;
+&lt;p&gt;$$
+Z_k = G_\theta\bigl(F_\phi(X, Z_{k-1})\bigr), \qquad Z_1 = G_\theta(X).
+$$&lt;/p&gt;
+&lt;p&gt;其中 $G_\theta$ 是共享权重的 Aggregator，$F_\phi$ 是融合模块。默认实现把 $X$ 与 $Z_{k-1}$ 按通道拼接后做线性投影，并把投影初始化为“只保留 $X$”。因此训练开始前，每一轮的行为都与原始前馈模型一致，循环是后来学出来的。&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;https://ychub.xyz/_astro/loopmap-v1-loop-architecture.DRyTgmj3_Z11OS1T.svg&quot; alt=&quot;LoopMap 的编码、循环融合、聚合与解码结构。图像只编码一次，X 在每一轮重新注入，Z 在循环中更新，预测头按需解码&quot;&gt;&lt;/p&gt;
+&lt;p&gt;&lt;em&gt;图 1. 根据论文第 3 节与公开源码绘制。Encoder 只运行一次；每轮融合固定的图像 tokens 和上一轮 latent state，再经过共享 Aggregator。停止条件只比较相邻两轮的 latent 变化，不需要提前解码相机或深度。&lt;/em&gt;&lt;/p&gt;
+&lt;p&gt;这里比较关键的是 $X$ 始终保留。如果只把上一轮的状态送回网络，前面产生的错误也会一起传下去。持续引入原始图像特征，至少给了模型重新利用观测证据的机会。&lt;/p&gt;
+&lt;p&gt;论文的 Table 4 给了一个很直接的消融结果。在训练最多使用四轮迭代的设置下，默认的线性融合运行到第 32 轮时，Pose AUC@5° 仍有 67.7；直接把输入 tokens 替换成上一轮状态的方式，则降到了 21.7。两次实验共享同一套训练设置，差别只在融合方式。[^table4]&lt;/p&gt;
+&lt;p&gt;训练时，作者对每个样本随机采样 $k \in {1,\dots,4}$，前面 $k-1$ 轮的梯度被截断，只对最后一轮做监督。这样反向传播只穿过一次更新，显存开销接近单次前向，模型却能在推理时运行到训练深度之外。&lt;/p&gt;
+&lt;p&gt;推理时则比较相邻两轮 latent tokens 的变化程度。论文分别对相机 token 与图像 patch token 计算平均逐 token RMSE，再把两项相加得到 $\delta_k$；当 $\delta_k &amp;#x3C; 0.2$ 时停止，最多运行 32 轮。公开代码里对应的默认参数是 &lt;code&gt;cutoff = 0.2&lt;/code&gt;、&lt;code&gt;max_steps = 32&lt;/code&gt;、&lt;code&gt;patience = 1&lt;/code&gt;。[^stop]&lt;/p&gt;
+&lt;p&gt;这里判断的是潜在状态是否趋于稳定，并不直接等价于几何误差已经达到最小值。两者相关，但不是同一个量。&lt;/p&gt;
+&lt;h2&gt;循环和加深网络有区别吗&lt;/h2&gt;
+&lt;p&gt;看到这篇工作时，一个很自然的问题是：既然循环本质上也在增加计算深度，直接把 VGGT 做得更深不就可以了吗？&lt;/p&gt;
+&lt;p&gt;论文比较了在相近计算量下的几种做法。下面的数据来自同一组消融实验，评测集是 23 个 TDX 数据集、2–64 个视图：&lt;/p&gt;
+&lt;p&gt;| 方法 | Pose AUC@5° |
+|---|---:|
+| 基础单次前向 | 59.7 |
+| 4× 深度，堆叠 | 61.6 |
+| 4× 深度，交错排列 | 62.1 |
+| 4× 深度，权重共享 | 60.4 |
+| LoopMap，循环 4 次 | 67.6 |&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;https://ychub.xyz/_astro/loopmap-v1-table4-comparison.jg6sIpxW_ZYNL36.svg&quot; alt=&quot;Table 4 的对照：循环 4 次与四倍深度单次前向；右侧是 32 轮时线性融合与状态替换的差距&quot;&gt;&lt;/p&gt;
+&lt;p&gt;&lt;em&gt;图 2. 数据来自 LoopMap 论文 Table 4。左图比较相同计算量下的单次深层网络与四轮循环，右图比较第 32 轮时两种融合方式。所有柱状从 0 起画，保留原始 AUC 数值。&lt;/em&gt;&lt;/p&gt;
+&lt;p&gt;循环除了增加有效深度，还引入了重复修正的结构：每次都从当前状态和原始观测出发，再运行同一个更新过程。普通深层网络没有这种显式的循环，也没有“下一轮还可以继续用同一组权重”的性质。&lt;/p&gt;
+&lt;p&gt;从计算预算的角度看，循环还有一个方便的地方。简单场景可以提前结束；如果当前状态仍在明显变化，就继续分配计算。论文报告，在真实场景中达到与最佳 ATE 相差 5% 以内所需的平均迭代次数，会随视图图半径和稀疏程度增加。&lt;/p&gt;
+&lt;p&gt;但更多迭代并不是无条件有益。论文 Figure 5 显示，位姿精度大约在 8 轮后趋于饱和；在 2–8 个视图的小集合上，AUC@5 在 $K=4$ 之后还会略有下降。深度指标则在第 4 轮最好，之后受 Sintel 和 TUM RGB-D 两个动态数据集影响，相对误差从 15.3% 漂到 16.2%。自适应停止把深度保持在接近 $K=4$ 的水平，但它仍然是一个启发式规则，不是几何误差的严格上界。[^loopmap]&lt;/p&gt;
+&lt;h2&gt;从 AdaVGGT 再看 learned optimization&lt;/h2&gt;
+&lt;p&gt;&lt;a href=&quot;https://shaoyaoqw.github.io/AdaVGGT/&quot;&gt;AdaVGGT&lt;/a&gt; · &lt;a href=&quot;https://arxiv.org/abs/2612.03732&quot;&gt;arXiv: 2612.03732&lt;/a&gt; · &lt;a href=&quot;https://github.com/shaoyaoqw/AdaVGGT&quot;&gt;Code&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;AdaVGGT 采用了另外一种做法。它冻结 VGGT 的主干，在相机位姿和深度预测头中加入 rank-8 LoRA，通过多视图光度重投影误差和跨帧深度一致性，在测试阶段更新少量参数。长视频按重叠窗口处理，适配器参数和 Adam 状态会从上一个窗口带到下一个窗口，不需要额外的离线训练数据或外部光流。[^adavggt]&lt;/p&gt;
+&lt;p&gt;这意味着模型可以利用当前视频中的观测来适应当前场景。LoopMap 在推理阶段不需要执行这种参数优化。它已经在训练中学习了如何反复更新 latent state，推理时只需要不断调用这个更新过程。&lt;/p&gt;
+&lt;p&gt;两者的区别可以从优化对象来看：&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;AdaVGGT 更新模型中的部分参数，显式利用当前视频提供的几何约束。&lt;/li&gt;
+&lt;li&gt;LoopMap 更新场景的潜在表示，更新方式由之前的训练决定。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;这让我想到一个更一般的问题：如果某种几何更新规则能够在大量场景上持续改善结果，那么是否可以直接学习这个更新规则？&lt;/p&gt;
+&lt;p&gt;ViT 原论文的 Figure 7 里有一个类似的观察。模型没有像 CNN 那样预先规定局部卷积结构，但浅层 Attention 中仍然出现了一些关注局部区域的头，同时也有能够访问全局信息的头。随着网络加深，平均 Attention Distance 逐渐增大。[^vit]&lt;/p&gt;
+&lt;p&gt;模型在数据中学到的计算方式，有时会与我们原先手工设计的结构相似。&lt;/p&gt;
+&lt;p&gt;LoopMap 的结果也可以从这个角度理解。传统 SfM 中的匹配、位姿修正和局部几何细化都是经过长期研究积累下来的有效策略。一个训练充分的循环模型，有机会学到一些功能相似、但表达形式不完全相同的更新过程。&lt;/p&gt;
+&lt;p&gt;目前还不能说 LoopMap 已经学会了 BA 的具体求解规则，也没有证据表明它直接学习了光度残差到几何更新量的映射。论文的表述是“optimizer-like behavior”，并且观察到在 128 个视图以内，BA 不再进一步提升它的位姿。这个说法比“学会 BA”保守，也更符合实验能看到的东西。&lt;/p&gt;
+&lt;h2&gt;对植物三维重建的启发&lt;/h2&gt;
+&lt;p&gt;如果把问题放回植物三维视觉，我比较关心的是计算预算和观测预算之间的关系。&lt;/p&gt;
+&lt;p&gt;之前整理 NBV 相关工作时，讨论的主要是怎样获取下一张有价值的图像。LoopMap 提供了另外一个角度：在图像集合不变的情况下，是否还可以通过增加计算，让已有观测之间的几何关系得到更充分的利用？&lt;/p&gt;
+&lt;p&gt;这两种预算其实可以放在同一个问题里考虑。&lt;/p&gt;
+&lt;p&gt;假设已经拍摄了一株植物，目前的模型还不够准确。接下来可以增加视角，也可以对已有图像进行更多轮重建。如果误差主要来自相机位姿不一致，继续优化已有观测或许已经足够；如果叶片背面始终没有被拍到，再多的迭代也无法提供真正缺失的观测。&lt;/p&gt;
+&lt;p&gt;因此，latent state 的变化、重建不确定性和观测缺失是否能够联系起来，是一个值得继续讨论的问题。一个模型什么时候应该继续计算，什么时候应该主动获取新的图像？&lt;/p&gt;
+&lt;p&gt;另外，农业场景里还有细小结构、重复纹理、遮挡、风致运动和物理尺度等问题。通用重建模型在相机位姿上的提升，最终能否转化成更准确的叶面积、株高或器官体积，仍然需要相应的实验。&lt;/p&gt;
+&lt;p&gt;LoopMap 自己的 3DGS 下游实验也说明了这一点。在 Mip-NeRF 360 的九个场景上，用随机点初始化并开启相机优化时，LoopMap 的 PSNR 为 28.07，COLMAP 为 28.14；关闭相机优化后，两者分别为 26.36 和 27.84。学习式重建已经能提供接近 COLMAP 的初始化，但相机和几何的联合优化仍然会影响最终渲染质量。[^table3]&lt;/p&gt;
+&lt;h2&gt;一点感想&lt;/h2&gt;
+&lt;p&gt;Rich Sutton 的 &lt;em&gt;The Bitter Lesson&lt;/em&gt; 提到，能够充分利用计算规模的通用方法，往往在长期发展中更占优势。[^sutton]&lt;/p&gt;
+&lt;p&gt;从这个角度看，LoopMap 比较吸引我的地方是，它让几何推理多了一个 Scaling 维度：除了扩大模型和训练数据，还可以增加推理过程中的有效计算。&lt;/p&gt;
+&lt;p&gt;不过，Learning 和 Geometry 之间也没有必要过早划出界限。几何规律可以是优化过程中的约束，可以用来构造训练目标，也可以用于检查模型输出究竟是否可靠。&lt;/p&gt;
+&lt;p&gt;对农业重建来说，最后还是得回到那个比较朴素的问题：这些恢复出来的三维结构，到底能不能被可靠地测量？&lt;/p&gt;
+&lt;p&gt;关于植物三维重建的讨论，也可以参见本站的&lt;a href=&quot;https://ychub.xyz/blog/active-perception-reading/&quot;&gt;主动感知阅读笔记&lt;/a&gt;与&lt;a href=&quot;https://ychub.xyz/blog/agricultural-reconstruction-to-measurement/&quot;&gt;三维重建做得好，作物就能量得准吗？&lt;/a&gt;。&lt;/p&gt;
+&lt;p&gt;本文基于公开论文、项目页和源码整理，未进行独立模型复现。&lt;/p&gt;
+&lt;p&gt;[^loopmap]: Pan et al., &lt;a href=&quot;https://arxiv.org/abs/2612.10865&quot;&gt;Structure-from-Motion by Looping a Feedforward Transformer&lt;/a&gt;, arXiv:2612.10865v1, 2026. 受控实验与视图半径分析见第 5.1 节，真实场景迭代次数见第 5.2 节。&lt;/p&gt;
+&lt;p&gt;[^table4]: 同上，Table 4。消融实验使用 23 个 TDX 数据集、2–64 个视图，所有变体从同一 VGGT-Ω checkpoint 后训练 70K 步。&lt;/p&gt;
+&lt;p&gt;[^stop]: 同上，第 3.5 节与附录 C；公开源码 &lt;code&gt;loopmap/models/adaptive_stopping.py&lt;/code&gt; 中 &lt;code&gt;DEFAULT_ADAPTIVE_STOPPING&lt;/code&gt; 为 cutoff 0.2、max_steps 32、patience 1。&lt;/p&gt;
+&lt;p&gt;[^adavggt]: Shan et al., &lt;a href=&quot;https://arxiv.org/abs/2612.03732&quot;&gt;AdaVGGT: Self-Supervised Test-Time Adaptation of VGGT&lt;/a&gt;, arXiv:2612.03732v1, 2026. 方法细节见论文摘要与官方仓库 README。&lt;/p&gt;
+&lt;p&gt;[^vit]: Dosovitskiy et al., &lt;a href=&quot;https://arxiv.org/abs/2010.11929&quot;&gt;An Image is Worth 16x16 Words: Transformers for Image Recognition at Scale&lt;/a&gt;, ICLR 2021, Figure 7.&lt;/p&gt;
+&lt;p&gt;[^table3]: Pan et al., 同前，Table 3。3DGS-MCMC 在 Mip-NeRF 360 九个场景上的结果，随机点初始化，比较开启与关闭相机优化的 PSNR。&lt;/p&gt;
+&lt;p&gt;[^sutton]: Rich Sutton, &lt;a href=&quot;http://www.incompleteideas.net/IncIdeas/BitterLesson.html&quot;&gt;The Bitter Lesson&lt;/a&gt;, 2019.&lt;/p&gt;</content:encoded></item><item><title>Paper Reading: Active Perception 1</title><link>https://ychub.xyz/blog/active-perception-reading</link><guid isPermaLink="true">https://ychub.xyz/blog/active-perception-reading</guid><description>下一张该拍哪里？对照四种观测价值，从辐射场方差与点云覆盖，到果实缺面与语言目标。</description><pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate><content:encoded>&lt;p&gt;同一株植物还可以从背面拍一张，补全整体轮廓，也可以靠近一颗果实，拍清被叶片挡住的边缘。前者增加场景覆盖，后者更直接地服务于果实量测。&lt;/p&gt;
 &lt;p&gt;Next Best View（NBV）要给候选相机位姿打分。位置和朝向共同决定能看到什么，机器人还受可达性、遮挡和移动耗时限制。下面四种评分依赖不同的现场信息。&lt;/p&gt;
 &lt;p&gt;| 方法 | 评价目标 | 计算依据 |
 | --- | --- | --- |

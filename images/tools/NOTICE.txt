@@ -6,6 +6,27 @@ The Ubuntu Circle of Friends is a trademark of Canonical Ltd.
 The image is from the Ubuntu website and accompanies a reference to Ubuntu.
 https://canonical.com/legal/intellectual-property-policy
 
-DaVinci Resolve, CachyOS, Obsidian, Notion, Tailscale, and Zotero marks are
-used as references to their respective products. The SVG files were obtained
-from Simple Icons, https://simpleicons.org/.
+DaVinci Resolve, CachyOS, Obsidian, Notion, and Tailscale marks are used as
+references to their respective products. Those SVG files were obtained from
+Simple Icons, https://simpleicons.org/.
+
+Zotero icon: official 512×512 brand asset from
+https://www.zotero.org/support/brand, resized to 64×64 PNG. It is used only to
+identify Zotero. The icon includes its own white background.
+
+Moonlight icon: official SVG from
+https://github.com/moonlight-stream/moonlight-qt/blob/master/app/res/moonlight.svg
+Used only to identify Moonlight; the white inner circle is part of the mark.
+
+OpenCode, Claude Code, Codex, and ZeroTier marks are used only to identify the
+tools listed on the About page. Icons were taken from each product's public
+site or official favicon:
+- OpenCode: https://opencode.ai/favicon.svg
+- Claude Code: https://claude.com/icon.svg
+- Codex: https://openai.com/favicon.svg
+- ZeroTier: https://www.zerotier.com/wp-content/uploads/2024/10/icon.svg
+
+DeepSeek Harness icons: official light and dark favicons from
+https://github.com/deepseek-ai/deepseek-harness/tree/master/apps/web/public
+The light icon uses the black mark and the dark icon the white mark, following
+https://github.com/deepseek-ai/deepseek-harness/blob/master/BRAND_GUIDELINES.zh.md

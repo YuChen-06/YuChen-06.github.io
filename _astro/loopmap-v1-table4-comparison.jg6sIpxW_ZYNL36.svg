@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 620" width="760" height="620">
+  <title>Table 4 comparison on a zero baseline: looped refinement versus a deeper single pass</title>
+  <desc>At matched compute, four LoopMap iterations reach 67.6 pose AUC@5, while 4x deeper single-pass variants reach 60.4 to 62.1. At 32 iterations, linear fusion stays at 67.7 but replacing the input with the latent state collapses to 21.7. All bars start at zero.</desc>
+  <rect width="760" height="620" rx="24" fill="#f7fafc"/>
+  <g font-family="system-ui,sans-serif" fill="#20304b">
+    <text x="36" y="48" font-size="24" font-weight="600">Matched compute, different depth</text>
+    <text x="36" y="76" font-size="16" fill="#52627a">Pose AUC@5, 23 TDX datasets, 2–64 views. Data: Table 4.</text>
+  </g>
+
+  <g font-family="system-ui,sans-serif" font-size="17" fill="#20304b">
+    <text x="36" y="116" font-size="18" font-weight="600">4 loops vs. 4× deeper single pass</text>
+
+    <!-- axis 0..70, x=250..600 (5 px per point) -->
+    <line x1="250" y1="322" x2="600" y2="322" stroke="#9db4d2" stroke-width="1.5"/>
+    <g font-size="13" fill="#52627a" text-anchor="middle">
+      <text x="250" y="344">0</text>
+      <text x="350" y="344">20</text>
+      <text x="450" y="344">40</text>
+      <text x="550" y="344">60</text>
+    </g>
+
+    <text x="240" y="160" text-anchor="end" fill="#52627a">Base</text>
+    <rect x="250" y="144" width="299" height="22" rx="4" fill="#c9d6e6"/>
+    <text x="559" y="161">59.7</text>
+
+    <text x="240" y="196" text-anchor="end" fill="#52627a">4× stacked</text>
+    <rect x="250" y="180" width="308" height="22" rx="4" fill="#b8c9dd"/>
+    <text x="568" y="197">61.6</text>
+
+    <text x="240" y="232" text-anchor="end" fill="#52627a">4× interleaved</text>
+    <rect x="250" y="216" width="311" height="22" rx="4" fill="#a9bdd6"/>
+    <text x="571" y="233">62.1</text>
+
+    <text x="240" y="268" text-anchor="end" fill="#52627a">4× shared</text>
+    <rect x="250" y="252" width="302" height="22" rx="4" fill="#c0cfdf"/>
+    <text x="562" y="269">60.4</text>
+
+    <text x="240" y="304" text-anchor="end" font-weight="600">LoopMap, 4 loops</text>
+    <rect x="250" y="288" width="338" height="22" rx="4" fill="#3b6ea8"/>
+    <text x="598" y="305" font-weight="600">67.6</text>
+  </g>
+
+  <line x1="36" y1="380" x2="724" y2="380" stroke="#d5e0ec" stroke-width="1.5"/>
+
+  <g font-family="system-ui,sans-serif" font-size="17" fill="#20304b">
+    <text x="36" y="420" font-size="18" font-weight="600">Fusion after 32 passes</text>
+
+    <!-- zero baseline, x=36..600, 7 px per point -->
+    <text x="36" y="456" fill="#52627a">Linear fusion (default)</text>
+    <rect x="36" y="468" width="474" height="28" rx="4" fill="#3b6ea8"/>
+    <text x="522" y="489" font-size="18" font-weight="600">67.7</text>
+
+    <text x="36" y="530" fill="#52627a">Replace input with state</text>
+    <rect x="36" y="542" width="152" height="28" rx="4" fill="#c47a63"/>
+    <text x="200" y="563" font-size="18" font-weight="600">21.7</text>
+  </g>
+
+  <text x="36" y="602" font-family="system-ui,sans-serif" font-size="15" fill="#52627a">All bars start at zero. Training samples up to 4 iterations; the loop still helps at 32.</text>
+</svg>
