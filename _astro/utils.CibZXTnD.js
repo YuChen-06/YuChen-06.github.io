@@ -1,0 +1,1 @@
+import{t as e}from"./_virtual_config.CSP2fjrs.js";new Intl.DateTimeFormat(e.locale.dateLocale,e.locale.dateOptions);
