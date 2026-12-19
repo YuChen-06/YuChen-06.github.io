@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 940" width="480" height="940">
+  <title>From plant images to a measured trait, with error entry points</title>
+  <desc>Images go through pose and scale estimation, a geometry representation, extraction, and measurement. Errors can enter at pose, scale, thin-surface reconstruction, occlusion, instance association, and the reference measurement.</desc>
+  <rect width="480" height="940" rx="20" fill="#f7fafc"/>
+  <g font-family="system-ui,sans-serif" fill="#20304b">
+    <text x="24" y="38" font-size="22" font-weight="600">A reconstruction is not yet a measurement</text>
+    <text x="24" y="64" font-size="15" fill="#52627a">Each step can add error before a trait is reported.</text>
+  </g>
+
+  <g font-family="system-ui,sans-serif" font-size="18">
+    <rect x="60" y="96" width="360" height="64" rx="12" fill="#e8eef7" stroke="#9db4d2"/>
+    <text x="240" y="125" text-anchor="middle" fill="#20304b">Images</text>
+    <text x="240" y="146" text-anchor="middle" font-size="14" fill="#52627a">multi-view</text>
+
+    <rect x="60" y="204" width="360" height="64" rx="12" fill="#dce8f6" stroke="#6f93bd"/>
+    <text x="240" y="233" text-anchor="middle" fill="#20304b">Pose + scale</text>
+    <text x="240" y="254" text-anchor="middle" font-size="14" fill="#52627a">SfM / markers</text>
+
+    <rect x="60" y="312" width="360" height="64" rx="12" fill="#e5f1e6" stroke="#76a87b"/>
+    <text x="240" y="341" text-anchor="middle" fill="#24452a">Representation</text>
+    <text x="240" y="362" text-anchor="middle" font-size="14" fill="#41684a">points / 3DGS / 2DGS</text>
+
+    <rect x="60" y="420" width="360" height="64" rx="12" fill="#fdf3e7" stroke="#d6a468"/>
+    <text x="240" y="449" text-anchor="middle" fill="#5b3a12">Extraction</text>
+    <text x="240" y="470" text-anchor="middle" font-size="14" fill="#7a5a30">centres / level set / disks</text>
+
+    <rect x="60" y="528" width="360" height="64" rx="12" fill="#f2e9f5" stroke="#a982b3"/>
+    <text x="240" y="557" text-anchor="middle" fill="#4a2d53">Trait</text>
+    <text x="240" y="578" text-anchor="middle" font-size="14" fill="#6b4a74">length / area / volume</text>
+  </g>
+
+  <g stroke="#52627a" stroke-width="2.5" marker-end="url(#a)">
+    <path d="M240 160v26"/><path d="M240 268v26"/><path d="M240 376v26"/><path d="M240 484v26"/>
+  </g>
+
+  <g font-family="system-ui,sans-serif" font-size="13" fill="#7a2f1f">
+    <text x="330" y="180">pose drift</text>
+    <text x="330" y="288">unknown scale</text>
+    <text x="330" y="396">thin surface / occlusion</text>
+    <text x="330" y="504">instance identity</text>
+  </g>
+  <g stroke="#b35c44" stroke-width="1.5" stroke-dasharray="4 4">
+    <path d="M300 160h26"/><path d="M300 268h26"/><path d="M300 376h26"/><path d="M300 484h26"/>
+  </g>
+
+  <rect x="24" y="636" width="432" height="182" rx="14" fill="#fff" stroke="#d5e0ec"/>
+  <text x="44" y="668" font-family="system-ui,sans-serif" font-size="17" font-weight="600" fill="#20304b">Validation needs an outside reference</text>
+  <text x="44" y="698" font-family="system-ui,sans-serif" font-size="14" fill="#52627a">held-out views for rendering</text>
+  <text x="44" y="722" font-family="system-ui,sans-serif" font-size="14" fill="#52627a">TLS / structured light / ruler for geometry</text>
+  <text x="44" y="746" font-family="system-ui,sans-serif" font-size="14" fill="#52627a">manual organs for identity</text>
+  <text x="44" y="770" font-family="system-ui,sans-serif" font-size="14" fill="#52627a">repeat scans for stability</text>
+  <text x="44" y="798" font-family="system-ui,sans-serif" font-size="13" fill="#7a2f1f">The reference has its own footprint and alignment error.</text>
+
+  <g font-family="system-ui,sans-serif" font-size="14" fill="#52627a">
+    <text x="24" y="858">Report per-instance and per-plot results separately:</text>
+    <text x="24" y="882">averaging can hide missing or merged organs.</text>
+  </g>
+
+  <defs>
+    <marker id="a" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto">
+      <path d="M0 0 9 4.5 0 9z" fill="#52627a"/>
+    </marker>
+  </defs>
+</svg>
