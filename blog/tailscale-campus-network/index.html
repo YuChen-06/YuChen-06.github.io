@@ -51,7 +51,7 @@ section:where(.astro-c7dc5kfq){--activity-0:#ebedf0;--activity-1:#c6e48b;--activ
           navigator.clipboard.writeText(this.dataset.code);
           this.classList.add(&#x27;copied&#x27;);
           setTimeout(() => this.classList.remove(&#x27;copied&#x27;), 2000)
-        "><div class="ready"><svg class="size-5"><use href="/icons/code.svg#mingcute-clipboard-line"></use></svg></div><div class="success hidden"><svg class="size-5"><use href="/icons/code.svg#mingcute-file-check-line"></use></svg></div></button></div>
+        "><div class="ready"><svg class="size-5"><use href="/icons/code-copy.svg#mingcute-clipboard-line"></use></svg></div><div class="success hidden"><svg class="size-5"><use href="/icons/code-copy.svg#mingcute-file-check-line"></use></svg></div></button></div>
 <p>夸克驱动的具体挂载步骤可以参考 <a href="https://www.oplist.org/guide/drivers/quark" rel="nofollow noopener noreferrer" target="_blank">OpenList 官方夸克驱动文档<span> ↗</span></a> 和社区的迁移记录<sup><a href="#user-content-fn-mcc-openlist" id="user-content-fnref-mcc-openlist" data-footnote-ref="" aria-describedby="footnote-label">3</a></sup>。日常用法很简单：本地先把文件传进夸克网盘，再从校内服务器上的 OpenList 拉下来，下载速度比走隧道直传快不少。</p>
 <h2 id="关于-zerotier-的一点备选思路">关于 ZeroTier 的一点备选思路<a class="anchor" href="#关于-zerotier-的一点备选思路">#</a></h2>
 <p>调研内网组网时也顺带看过 <strong>ZeroTier</strong>。和 Tailscale 基于 WireGuard、偏向三层路由和账号 ACL 管理不同，ZeroTier 走的是自研 L2 虚拟网络协议，中继层对应自建 Moon 节点<sup><a href="#user-content-fn-zt-compare" id="user-content-fnref-zt-compare" data-footnote-ref="" aria-describedby="footnote-label">4</a></sup>。</p>
