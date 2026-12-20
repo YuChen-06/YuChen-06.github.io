@@ -307,7 +307,43 @@ $$&lt;/p&gt;
 &lt;p&gt;后来版本加了 wheel 安装、源码安装路径、Web、MCP 和发布检查，这些是让项目能被别人跑起来的工作。它们没有改变上面的数据边界。&lt;/p&gt;
 &lt;p&gt;项目仍是本地单用户 Alpha。它能做的是把一条结论送回原始证据，并告诉你中间有哪些冲突和缺口；它不做事实裁决，也不保证所有记忆都值得长期保留。&lt;/p&gt;
 &lt;p&gt;[^blackmirror]: &quot;Be Right Back&quot;, &lt;em&gt;Black Mirror&lt;/em&gt; Series 2 Episode 1, written by Charlie Brooker, directed by Owen Harris, first aired on Channel 4 on 11 February 2013. &lt;a href=&quot;https://en.wikipedia.org/wiki/Be_Right_Back&quot;&gt;Wikipedia&lt;/a&gt;.&lt;/p&gt;
-&lt;p&gt;[^current]: 当前实现和边界见 &lt;a href=&quot;https://github.com/YuChen-06/OpenEternal#readme&quot;&gt;OpenEternal README&lt;/a&gt;。v0.2.0 Alpha 的发布内容见 &lt;a href=&quot;https://github.com/YuChen-06/OpenEternal/releases/tag/v0.2.0&quot;&gt;release notes&lt;/a&gt;。&lt;/p&gt;</content:encoded></item><item><title>Sub2API 部署与分流机制笔记：从 CLIProxyAPI 到课题组内部 Router</title><link>https://ychub.xyz/blog/sub2api-deployment-notes</link><guid isPermaLink="true">https://ychub.xyz/blog/sub2api-deployment-notes</guid><description>记录从本地 CLIProxyAPI、CC Switch 过渡到用 Docker 部署 Sub2API 搭课题组内部 AI Router 的过程，以及里面的分组调度、粘性会话与 Redis 并发控制机制。</description><pubDate>Fri, 20 Nov 2026 00:00:00 GMT</pubDate><content:encoded>&lt;p&gt;最开始同时用中转站和几个账号时，我先在本地配了 CLIProxyAPI 做协议桥接，把 CLI/OAuth 订阅转成标准 API 来用，后面又配合 CC Switch 在客户端切配置。后来看到 &lt;a href=&quot;https://github.com/Wei-Shaw/sub2api&quot;&gt;Sub2API&lt;/a&gt;[^sub2api-readme] 火了起来，刚好课题组大家配模型环境都有统一接入的需求，就用它搭了一套内部 Router——给组里每人发独立的 API Key 自己调用，查看额度、Token 统计和后台管理都方便很多。&lt;/p&gt;
+&lt;p&gt;[^current]: 当前实现和边界见 &lt;a href=&quot;https://github.com/YuChen-06/OpenEternal#readme&quot;&gt;OpenEternal README&lt;/a&gt;。v0.2.0 Alpha 的发布内容见 &lt;a href=&quot;https://github.com/YuChen-06/OpenEternal/releases/tag/v0.2.0&quot;&gt;release notes&lt;/a&gt;。&lt;/p&gt;</content:encoded></item><item><title>Paper Reading: Wheat3DGS</title><link>https://ychub.xyz/blog/wheat3dgs-reading</link><guid isPermaLink="true">https://ychub.xyz/blog/wheat3dgs-reading</guid><description>田间麦穗 3DGS 重建、跨视角实例关联与表型量测精读：方法流程、TLS 对照边界，以及公开数据集的修正轨道。</description><pubDate>Sun, 22 Nov 2026 00:00:00 GMT</pubDate><content:encoded>&lt;h2&gt;采集设置与方法流程&lt;/h2&gt;
+&lt;p&gt;&lt;a href=&quot;https://www.openaccess.thecvf.com/content/CVPR2025W/V4A/html/Zhang_Wheat3DGS_In-field_3D_Reconstruction_Instance_Segmentation_and_Phenotyping_of_Wheat_CVPRW_2025_paper.html&quot;&gt;CVF OpenAccess&lt;/a&gt; · &lt;a href=&quot;https://arxiv.org/abs/2504.06978v1&quot;&gt;arXiv&lt;/a&gt; · &lt;a href=&quot;https://joaquin-gajardo.github.io/wheat3dgs/&quot;&gt;Project&lt;/a&gt; · &lt;a href=&quot;https://github.com/zdwww/Wheat-3DGS&quot;&gt;Code&lt;/a&gt; · &lt;a href=&quot;https://doi.org/10.3929/ethz-c-000807753&quot;&gt;Dataset DOI&lt;/a&gt; · &lt;a href=&quot;https://doi.org/10.1109/CVPRW67362.2025.00533&quot;&gt;Paper DOI&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;论文发表在 CVPR 2025 Vision for Agriculture Workshop（注意是 workshop，不是主会）[^wheat3dgs]。数据采集依托 ETH Zürich 的田间表型平台 FIP（Field Phenotyping Platform），覆盖 7 个小麦小区（每区 6 行不同品种）。平台上的 12 台同型号 35 mm 镜头相机在 3 个位置拍摄，每个小区得到 36 张 12 MP 图像，其中 30 张用于重建、6 张留作视角外评估。每个小区布设 3 个编码靶标，在 Agisoft Metashape 里同时解决 SfM 位姿、真实尺度标定，以及和地面激光扫描（TLS）参考点云的配准。&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;https://ychub.xyz/_astro/wheat3dgs-v1-fig02-pipeline.8-HCVJi9_1ptoiw.webp&quot; alt=&quot;Wheat3DGS 论文 Figure 2：多视角图像检测与分割麦穗，重建 3DGS 后用 lift-to-3D 和投影回二维交替关联同一麦穗的掩膜&quot;&gt;&lt;/p&gt;
+&lt;p&gt;&lt;em&gt;图 1. Wheat3DGS 论文 Figure 2，展示 2D 预处理、3D 初始化、跨视角匹配微调和表型提取流程。图源 &lt;a href=&quot;https://arxiv.org/abs/2504.06978v1&quot;&gt;arXiv:2504.06978v1&lt;/a&gt;，转为 WebP，未改内容。版权归原作者所有，仅作学习交流使用。&lt;/em&gt;&lt;/p&gt;
+&lt;p&gt;整个管线拆成四步：&lt;/p&gt;
+&lt;ol&gt;
+&lt;li&gt;&lt;strong&gt;多视角二维检测与分割&lt;/strong&gt;：先用在全球麦穗数据集（GWHD）上微调过的 YOLOv5 框出每张图里的麦穗，再把每个检测框单独作为 prompt 送进 SAM，拿到单视角的实例无关麦穗掩膜。这一步不试图跨视角追踪 ID。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;小区级 3DGS 重建&lt;/strong&gt;：用常规 3DGS 优化整块小麦小区的场景高斯，得到位置、尺度、旋转、不透明度与球谐颜色。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;交替提升与重投影（match-and-fine-tune）&lt;/strong&gt;：把单个视角下的二维掩膜提升到三维高斯上分配前景标签，再把带有标签的三维麦穗重投影到其他视角，与该视角已有的二维掩膜做匹配并微调高斯归属。通过多轮交替，把原本割裂的 2D 掩膜聚合成一致的 3D 麦穗实例，单小区可覆盖数百个麦穗。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;形态表型提取&lt;/strong&gt;：从分割出的三维麦穗高斯实例中计算长度、宽度与体积，其中体积通过 Quickhull 求凸包得到。&lt;/li&gt;
+&lt;/ol&gt;
+&lt;p&gt;这种设计的好处是不需要重新训练带语义分支的 3D 神经场，直接把现成 2D 视觉基础模型的能力借 3DGS 的几何一致性搬到三维里；代价也很直观：2D 阶段漏检或粘连的麦穗，以及多视角覆盖不到的下层冠层，后面很难凭空救回来。&lt;/p&gt;
+&lt;h2&gt;几何校验数字与对应关系边界&lt;/h2&gt;
+&lt;p&gt;论文把 3DGS 与 MVS 的表型提取结果同时和 TLS 参考做对照，报告了逐穗（per-instance）和按行平均（per-row-average）两套 MAPE[^wheat3dgs]：&lt;/p&gt;
+&lt;p&gt;| 方法 | 逐穗长 MAPE (%) | 逐穗宽 MAPE (%) | 逐穗体积 MAPE (%) | 按行长 MAPE (%) | 按行宽 MAPE (%) | 按行体积 MAPE (%) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 3DGS (Wheat3DGS) | 15.1 | 18.3 | 40.2 | 8.1 | 9.9 | 24.4 |
+| MVS | 16.0 | 26.0 | 47.2 | 5.9 | 15.0 | 39.9 |&lt;/p&gt;
+&lt;p&gt;结合正文里的绝对误差看，逐穗长度 MAE 双方非常接近（3DGS 1.48 cm 对 MVS 1.51 cm），按行平均后 MVS 在长度上反而略低（0.58 cm 对 0.79 cm）；但在宽度和体积上，3DGS 明显更接近 TLS（体积 MAE 逐穗 10.72 cm³ 对 12.57 cm³，按行平均 6.12 cm³ 对 9.64 cm³）。&lt;/p&gt;
+&lt;p&gt;读这组数字时有两道边界不能跳过：&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;统计单元不能混&lt;/strong&gt;：按行平均会把正负误差相互抵消，数字看起来好看很多；如果关心的是单穗级别的几何保真度，必须盯住逐穗指标，尤其是 40.2% 的逐穗体积误差——凸包体积对噪声点和外溢高斯非常敏感，一点边界膨胀就会被三次方放大。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;TLS / MVS 实例对应关系部分依赖方法预测&lt;/strong&gt;：官方项目页明确写了一句提醒——在 TLS 和 MVS 数据中自动定位麦穗实例时，依赖的是 Wheat3DGS 自身的预测结果。也就是说，这套对比本质上是“在已匹配出的实例集合上比几何量测”，而不是完全独立的端到端三维定位真值。引用这组数字时，把这层半循环对应的前提说清楚比较稳妥。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;失败案例主要集中在三类地方：下层冠层与小区边缘视角不足导致的残缺、密集紧挨麦穗的实例误合并，以及麦芒等极细结构难以完整恢复。&lt;/p&gt;
+&lt;h2&gt;公开数据集的修正轨道与同组后续&lt;/h2&gt;
+&lt;p&gt;2026 年 7 月，作者在 ETH Research Collection 公开了完整代码、激光扫描参考和两个日期的多视角数据（CC BY 4.0，DOI &lt;code&gt;10.3929/ethz-c-000807753&lt;/code&gt;）[^dataset]。仓库说明里把数据分成了两条轨道：&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;code&gt;original/20240717&lt;/code&gt;：保留原论文实验设置，用来复现 CVPRW 2025 里的数字。&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;corrected/20240717&lt;/code&gt; 与 &lt;code&gt;corrected/20240719&lt;/code&gt;（后者为偏暗光照扩展日期）：修复了原版流水线里暴露出的三个具体问题——相机主点偏移（最高约 90 px）、YOLOv5 在 640 px 输入下漏检小麦穗，以及高度过滤误删矮秆基因型麦行。新实验建议直接用 &lt;code&gt;corrected&lt;/code&gt; 轨道，配合 1280 px 掩膜和 &lt;code&gt;--no_height_filter&lt;/code&gt;。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;另外顺带记一下同一 ETH 团队的公开后续：Joaquin Gajardo 等在 ECCV 2026 发了 &lt;a href=&quot;https://arxiv.org/abs/2607.03330&quot;&gt;GrowFields&lt;/a&gt;（&lt;a href=&quot;https://joaquin-gajardo.github.io/growfields/&quot;&gt;Project&lt;/a&gt;）[^growfields]，用组合式动态神经场把植株分解为各器官，在各自的规范坐标系中学习共享的连续神经变形场，从点云时间序列建模器官异步生长与拓扑变化，并在四种植物生长序列上用人工标注的叶尖轨迹做评估。它研究的是时序生长与拓扑演化，不是田间麦穗 3DGS，阅读时分开看就行。&lt;/p&gt;
+&lt;p&gt;如果想把 Wheat3DGS 放回整个农业三维视觉的脉络里对照其他作物、点云基准或表面表达方式，可以接着看 &lt;a href=&quot;https://ychub.xyz/blog/plant-3d-vision-paper-list&quot;&gt;3D Vision for Plant Phenotyping — Paper List&lt;/a&gt; 和 &lt;a href=&quot;https://ychub.xyz/blog/plant-geometry-representations&quot;&gt;植物几何表示笔记&lt;/a&gt;。&lt;/p&gt;
+&lt;p&gt;[^wheat3dgs]: Daiwei Zhang, Joaquin Gajardo, Tomislav Medic, Isinsu Katircioglu, Mike Boss, Norbert Kirchgessner, Achim Walter, Lukas Roth. &lt;em&gt;Wheat3DGS: In-field 3D Reconstruction, Instance Segmentation and Phenotyping of Wheat Heads with Gaussian Splatting&lt;/em&gt;. CVPRW 2025 (Vision for Agriculture Workshop). DOI &lt;code&gt;10.1109/CVPRW67362.2025.00533&lt;/code&gt;.
+[^dataset]: ETH Research Collection Dataset: &lt;code&gt;10.3929/ethz-c-000807753&lt;/code&gt;（2026-07-11 公开），配套复现说明见 &lt;a href=&quot;https://github.com/zdwww/Wheat-3DGS&quot;&gt;zdwww/Wheat-3DGS&lt;/a&gt; 仓库的 &lt;code&gt;REPRODUCIBILITY.md&lt;/code&gt;。
+[^growfields]: Joaquin Gajardo, Michele Volpi, Marko Mihajlovic, Siyu Tang, Lukas Roth, Sergey Prokudin. &lt;em&gt;GrowFields: Compositional 4D Neural Fields for Topology-Changing Plant Growth&lt;/em&gt;. ECCV 2026, &lt;code&gt;arXiv:2607.03330&lt;/code&gt;.&lt;/p&gt;</content:encoded><atom:updated>2026-12-20T00:00:00.000Z</atom:updated></item><item><title>Sub2API 部署与分流机制笔记：从 CLIProxyAPI 到课题组内部 Router</title><link>https://ychub.xyz/blog/sub2api-deployment-notes</link><guid isPermaLink="true">https://ychub.xyz/blog/sub2api-deployment-notes</guid><description>记录从本地 CLIProxyAPI、CC Switch 过渡到用 Docker 部署 Sub2API 搭课题组内部 AI Router 的过程，以及里面的分组调度、粘性会话与 Redis 并发控制机制。</description><pubDate>Fri, 20 Nov 2026 00:00:00 GMT</pubDate><content:encoded>&lt;p&gt;最开始同时用中转站和几个账号时，我先在本地配了 CLIProxyAPI 做协议桥接，把 CLI/OAuth 订阅转成标准 API 来用，后面又配合 CC Switch 在客户端切配置。后来看到 &lt;a href=&quot;https://github.com/Wei-Shaw/sub2api&quot;&gt;Sub2API&lt;/a&gt;[^sub2api-readme] 火了起来，刚好课题组大家配模型环境都有统一接入的需求，就用它搭了一套内部 Router——给组里每人发独立的 API Key 自己调用，查看额度、Token 统计和后台管理都方便很多。&lt;/p&gt;
 &lt;p&gt;CLIProxyAPI 更适合个人把本地订阅转成 API，而 Sub2API 从一开始就偏多账号池化、按人发 Key、配额统计和并发管控，刚好贴合小团队共用的场景。&lt;/p&gt;
 &lt;h2&gt;Docker 部署骨架&lt;/h2&gt;
 &lt;p&gt;Sub2API 的单机部署核心是三个容器：&lt;code&gt;sub2api&lt;/code&gt; 主服务、PostgreSQL（存用户、分组、账号池与配额）和 Redis（负责热路径的调度快照与并发计数）。脱敏后的基础 Compose 结构大致如下：&lt;/p&gt;
@@ -350,7 +386,155 @@ volumes:
 &lt;p&gt;如果只是小团队内部共用、不需要完整的计费流程，Sub2API 还支持通过 &lt;code&gt;RUN_MODE=simple&lt;/code&gt; 开启简易模式；生产环境按官方说明还需要设置 &lt;code&gt;SIMPLE_MODE_CONFIRM=true&lt;/code&gt;。平时维护只要把 &lt;code&gt;.env&lt;/code&gt; 和 PostgreSQL 数据定时做好备份，基本就够用了。&lt;/p&gt;
 &lt;p&gt;[^sub2api-readme]: Wei-Shaw，&lt;em&gt;Sub2API 中文文档&lt;/em&gt;，GitHub，&lt;a href=&quot;https://github.com/Wei-Shaw/sub2api/blob/main/README_CN.md&quot;&gt;README_CN.md&lt;/a&gt;。&lt;/p&gt;
 &lt;p&gt;[^yylx-guide]: YYLX，&lt;em&gt;Sub2API 搭建教程：Docker Compose 部署 AI API 网关平台&lt;/em&gt;（2026-07-04），&lt;a href=&quot;https://yylx.io/blog/2026/07/04/sub2api-setup-guide/&quot;&gt;原文链接&lt;/a&gt;。&lt;/p&gt;
-&lt;p&gt;[^csdn-codex]: CSDN，&lt;em&gt;Sub2API 部署与 Codex 接入实践&lt;/em&gt;，&lt;a href=&quot;https://aicoding.csdn.net/6a5ddf1e662f9a54cb9134dd.html&quot;&gt;参考文章&lt;/a&gt;。&lt;/p&gt;</content:encoded></item><item><title>CNKI-Crawler：为了批量导被引量，我写了个知网油猴脚本</title><link>https://ychub.xyz/blog/cnki-crawler</link><guid isPermaLink="true">https://ychub.xyz/blog/cnki-crawler</guid><description>记一次给课题组博士搭知网题录采集脚本的折腾：为什么选 Tampermonkey 而不是 Python 爬虫，以及 GM 请求加隐藏 iframe 的 fallback 结构。</description><pubDate>Sun, 01 Nov 2026 00:00:00 GMT</pubDate><content:encoded>&lt;p&gt;写这个小工具的契机很简单。去年课题组里一位博士要搭一份文献数据集，得从知网批量拉一批期刊题录做统计，尤其看重&lt;strong&gt;被引量&lt;/strong&gt;和&lt;strong&gt;下载量&lt;/strong&gt;这类指标。知网自带的导出入口单次勾选条数受限，像被引量这种字段也经常导不出来或者不够全。当时翻了一圈现成工具，要么年久失修，要么顺带绑了一堆下载 PDF 的复杂配置，索性自己写了个 Tampermonkey 脚本凑合用。&lt;/p&gt;
+&lt;p&gt;[^csdn-codex]: CSDN，&lt;em&gt;Sub2API 部署与 Codex 接入实践&lt;/em&gt;，&lt;a href=&quot;https://aicoding.csdn.net/6a5ddf1e662f9a54cb9134dd.html&quot;&gt;参考文章&lt;/a&gt;。&lt;/p&gt;</content:encoded></item><item><title>Paper Reading: 3DGS 效率与压缩</title><link>https://ychub.xyz/blog/3dgs-efficiency-compression-reading</link><guid isPermaLink="true">https://ychub.xyz/blog/3dgs-efficiency-compression-reading</guid><description>拆解原版 3DGS 的存储与渲染瓶颈，按剪枝控数、属性量化与锚点上下文三条路线梳理代表方法，并讨论压缩下的几何退化。</description><pubDate>Sun, 15 Nov 2026 00:00:00 GMT</pubDate><content:encoded>&lt;h2&gt;瓶颈在哪：59 个浮点数与光栅化开销&lt;/h2&gt;
+&lt;p&gt;原版 3DGS 用 &lt;code&gt;float32&lt;/code&gt; 存每个三维高斯的全部属性，单点账本很清楚[^survey25]：&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;位置 $\boldsymbol\mu$：3 个浮点数（12 B）&lt;/li&gt;
+&lt;li&gt;尺度 $\mathbf{s}$：3 个浮点数（12 B）&lt;/li&gt;
+&lt;li&gt;旋转四元数 $\mathbf{q}$：4 个浮点数（16 B）&lt;/li&gt;
+&lt;li&gt;不透明度 $\alpha$：1 个浮点数（4 B）&lt;/li&gt;
+&lt;li&gt;3 阶球谐系数（SH，$k=3$）：$3 \times (3+1)^2 = 48$ 个浮点数（192 B），其中 0 阶基础色 DC 占 3 个，1–3 阶视角相关高频 AC 占 45 个&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;加起来每个高斯 &lt;strong&gt;59 个浮点数、236 字节&lt;/strong&gt;。光是球谐系数就吃掉了 &lt;strong&gt;81.4%&lt;/strong&gt; 的单点体积，高阶 AC 项单独就占 76.3%。此外，原版自适应增密只靠视图空间位置梯度触发 Clone 和 Split，没有全局预算约束，复杂场景下高斯总数 $N$ 很容易膨胀到百万级；把不透明度、尺度和高阶 SH 全按 32 位浮点存下来，动态范围也有大量冗余[^zip]。&lt;/p&gt;
+&lt;p&gt;速度瓶颈则主要卡在渲染管线：前向渲染时，投影后的二维椭圆会按覆盖到的图像 tile 复制多份，附上 tile ID 做全局深度排序再逐像素做 alpha 混合[^survey25]。如果空间里堆了大量低透明度或重叠的冗余图元，不仅显存带宽吃紧，单像素的 overdraw（重叠混合层数）也会把帧率拉下来。&lt;/p&gt;
+&lt;h2&gt;三条压缩路线&lt;/h2&gt;
+&lt;p&gt;按照 &lt;em&gt;3DGS.zip&lt;/em&gt; 综述的划分[^zip]，压缩方法大致分成非结构化（直接改原版显式高斯的数量和属性）和结构化（引入锚点、网格或上下文先验）两大块。拆细一点，落地时常走的是三条路线：&lt;/p&gt;
+&lt;h3&gt;路线一：剪枝与增密控制&lt;/h3&gt;
+&lt;p&gt;最直接的办法是把 $N$ 压下来，而且尽量保留标准 &lt;code&gt;.ply&lt;/code&gt; 输出格式，不给渲染端添解码负担。&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;LightGaussian&lt;/strong&gt;（NeurIPS 2024 Spotlight，&lt;a href=&quot;https://arxiv.org/abs/2311.17245&quot;&gt;arXiv&lt;/a&gt; · &lt;a href=&quot;https://github.com/VITA-Group/LightGaussian&quot;&gt;Code&lt;/a&gt;）：先用全局显著性分数（综合射线相交贡献、截断体积与不透明度）删掉不重要的高斯并微调恢复，再把球谐从 3 阶蒸馏到 2 阶（去掉 21 个浮点数），最后用基于重要性的向量量化码本压缩属性。它是把剪枝和属性量化串起来的早期代表，论文在无界场景上报告了超过 15× 的体积压缩和 200+ FPS 渲染[^light]。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Mini-Splatting / Mini-Splatting2&lt;/strong&gt;（ECCV 2024，&lt;a href=&quot;https://arxiv.org/abs/2403.14166&quot;&gt;arXiv&lt;/a&gt; · &lt;a href=&quot;https://github.com/fatPeter/mini-splatting&quot;&gt;Code&lt;/a&gt;；续作 v2 见 &lt;a href=&quot;https://arxiv.org/abs/2411.12788&quot;&gt;arXiv:2411.12788&lt;/a&gt;，预印本）：从点云空间分布切入，认为原版增密把太多图元浪费在局部重叠区，用 blur split、depth reinitialization 和简化采样在受限数量下重排空间分布；v2 进一步结合激进增密和可见性剔除，把高斯数量和训练耗时一起压下来。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;MaskGaussian&lt;/strong&gt;（CVPR 2025，&lt;a href=&quot;https://arxiv.org/abs/2412.20522&quot;&gt;arXiv&lt;/a&gt; · &lt;a href=&quot;https://github.com/kaikai23/MaskGaussian&quot;&gt;Code&lt;/a&gt;）：针对“在某一训练步一次性剪枝容易误杀后续有用的图元”的问题，给每个高斯挂一个可学习概率掩膜，训练中按概率采样，且未采样的图元仍通过定制光栅化器接收梯度更新存活概率。论文报告平均可裁掉超过 60% 的高斯而 PSNR 仅降约 0.02，且最终导出完全兼容原版 3DGS 格式[^mask]。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;另外近期预印本里也有把剪枝做成视角动态路由的思路，比如 &lt;strong&gt;MoG&lt;/strong&gt;（&lt;a href=&quot;https://arxiv.org/abs/2612.16948&quot;&gt;arXiv:2612.16948&lt;/a&gt;，预印本），给每个高斯附加 16 字节路由属性，在渲染时按视角动态筛选参与绘制的图元，而不是静态一刀切。&lt;/p&gt;
+&lt;h3&gt;路线二：属性压缩、量化与码流编码&lt;/h3&gt;
+&lt;p&gt;数量砍到一定程度后，继续省体积就要动单点 236 字节的脑筋，尤其是占比最高的球谐系数和浮点位宽。&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;EAGLES&lt;/strong&gt;（ECCV 2024，&lt;a href=&quot;https://arxiv.org/abs/2312.04564&quot;&gt;arXiv&lt;/a&gt; · &lt;a href=&quot;https://github.com/sharath-girish/efficientgaussian&quot;&gt;Code&lt;/a&gt;）：在训练阶段直接用可微量化隐编码加轻量解码器表示高斯属性，配合由粗到细的渐进训练和不透明度剪枝，同时压低训练显存和存储占用（论文报告 10–20× 内存缩减）。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Compact3DGS (C3DGS)&lt;/strong&gt;（CVPR 2024 Highlight，&lt;a href=&quot;https://arxiv.org/abs/2311.13681&quot;&gt;arXiv&lt;/a&gt; · &lt;a href=&quot;https://github.com/maincold2/Compact-3DGS&quot;&gt;Code&lt;/a&gt;）：用可学习体积掩膜减点，用哈希网格加小型 MLP 替代高阶球谐表达视角相关颜色，几何属性走残差向量量化（R-VQ）码本，后处理再叠加 8-bit 量化、哈夫曼编码和 Morton 空间重排，整体压到原版 25× 以上[^c3dgs]。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;3DGSComp&lt;/strong&gt;（&lt;a href=&quot;https://arxiv.org/abs/2612.09004&quot;&gt;arXiv:2612.09004&lt;/a&gt; · &lt;a href=&quot;https://github.com/hrtavakoli/3DGSComp&quot;&gt;Code&lt;/a&gt;，预印本）：偏教学性质的小型编解码框架，把逐通道仿射量化、四元数 smallest-three 变换、静态 rANS 熵编码和类视频编码的 NAL-unit 码流语法写得很清楚。它不追极限压缩率，但用来理解 3DGS 码流怎么组装很省力。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;路线三：结构化锚点与上下文先验&lt;/h3&gt;
+&lt;p&gt;前两条路线把每个高斯当成独立点处理，压缩率做到 20× 左右就会遇到瓶颈，因为相邻高斯的几何和外观其实有很强的空间相关性。想冲到 75×–100×，目前基本都要上结构化锚点加熵模型。&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Scaffold-GS&lt;/strong&gt;（CVPR 2024 Highlight，&lt;a href=&quot;https://arxiv.org/abs/2312.00109&quot;&gt;arXiv&lt;/a&gt; · &lt;a href=&quot;https://github.com/city-super/Scaffold-GS&quot;&gt;Code&lt;/a&gt;）：把稀疏点云体素化成稀疏锚点（anchor），每个锚点只存局部上下文特征、尺度和一组偏移量，渲染时在视锥体内通过小型 MLP 按观察方向和距离动态生成神经高斯。它本身不是纯压缩工具，但成了后续高倍率压缩的通用骨架[^scaffold]。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;HAC / HAC++&lt;/strong&gt;（ECCV 2024，&lt;a href=&quot;https://arxiv.org/abs/2403.14530&quot;&gt;arXiv&lt;/a&gt; · &lt;a href=&quot;https://github.com/YihangChen-ee/HAC&quot;&gt;Code&lt;/a&gt;；TPAMI 2025，&lt;a href=&quot;https://www.computer.org/csdl/journal/tp/2025/11/11106187/28NPNJIVJpC&quot;&gt;IEEE&lt;/a&gt;）：在 Scaffold-GS 之上引入紧凑的二值哈希网格，按锚点坐标查询空间上下文来驱动算术编码，配合自适应量化模块（AQM）把体积压到原版的约 75×；续作 HAC++ 再补上锚点内部特征间的上下文建模，推向 100× 级别，并换用 CUDA 熵编解码器解决了早期 &lt;code&gt;torchac&lt;/code&gt; 在 CPU 上解码太慢的短板[^hac]。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;ContextGS&lt;/strong&gt;（NeurIPS 2024，&lt;a href=&quot;https://arxiv.org/abs/2405.20721&quot;&gt;arXiv&lt;/a&gt; · &lt;a href=&quot;https://github.com/wyf0912/ContextGS&quot;&gt;Code&lt;/a&gt;）：把图像压缩里的自回归上下文搬到锚点层级，按由粗到细的层次组织锚点，用已解码的粗层锚点预测细层锚点的概率分布，论文报告比 Scaffold-GS 小约 15×、比原版 3DGS 小约 100×，且解码后渲染阶段不增加额外推理开销[^contextgs]。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;CRP-GS&lt;/strong&gt;（已录用 IEEE TIP，&lt;a href=&quot;https://arxiv.org/abs/2609.23005&quot;&gt;arXiv:2609.23005&lt;/a&gt;）：在锚点压缩上引入跨表示先验。COHS 按特征对应而非空间邻近组织锚点，建立根—叶依赖来改善条件熵估计；SFA 从上下文哈希网格提取全局共享特征并注入锚点表示。论文报告相较锚点类基线平均降低约 30% 码率，同时保持相近渲染质量。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;下面把几条路线的定位收在一张表里。&lt;strong&gt;不同论文的测试子集、硬件和指标口径并不统一，表内压缩量级仅作各自论文语境下的数量级参考，不能直接当成同台排行榜。&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;| 路线 | 代表工作 | 发表 / 状态 | 核心手段 | 原文报告量级 | 渲染端兼容性 |
+| --- | --- | --- | --- | --- | --- |
+| 剪枝控数 | LightGaussian | NeurIPS 2024 | 显著性剪枝 + SH 蒸馏 + VQ | &gt;15×，200+ FPS | 近似标准，需 VQ 解包 |
+| 剪枝控数 | Mini-Splatting | ECCV 2024 | 空间分布重排 + 简化采样 | 显著压低 $N$ | 原版光栅化器直出 |
+| 剪枝控数 | MaskGaussian | CVPR 2025 | 概率掩膜 + 未采样图元梯度更新 | 裁 &gt;60% 高斯 | 100% 兼容原版 &lt;code&gt;.ply&lt;/code&gt; |
+| 属性量化 | EAGLES | ECCV 2024 | 可微量化隐编码 + 轻量解码器 | 10–20× 内存缩减 | 需轻量解码 |
+| 属性量化 | Compact3DGS | CVPR 2024 | 哈希网格替 SH + R-VQ + 熵编码 | &gt;25× | 需 MLP 查表与解码 |
+| 锚点上下文 | HAC / HAC++ | ECCV 2024 / TPAMI 2025 | Scaffold 锚点 + 哈希上下文算术编码 | ~75× / ~100× | 需熵解码 + 锚点 MLP |
+| 锚点上下文 | ContextGS | NeurIPS 2024 | 锚点层级自回归上下文模型 | ~100× | 需分层熵解码 |
+| 锚点上下文 | CRP-GS | IEEE TIP (录用) | 对应感知层级（COHS）+ 共享特征聚合（SFA） | 较锚点基线平均省约 30% 码率 | 需熵解码 + 锚点 MLP |&lt;/p&gt;
+&lt;h2&gt;激进压缩下什么最先坏掉&lt;/h2&gt;
+&lt;p&gt;把压缩比拉高之后，很多问题不会立刻反映在总表的 PSNR 上，但真拿去渲染漫游或者做下游几何分析时非常明显：&lt;/p&gt;
+&lt;ol&gt;
+&lt;li&gt;&lt;strong&gt;砍高阶球谐，高光和视角一致性先塌&lt;/strong&gt;：直接把 1–3 阶 SH 清零虽然能一口气省掉四分之三的属性量，但 LightGaussian 的消融已经说明直接截断会明显拉低画面质量，必须靠伪视角蒸馏补救[^light]。在湿润表面、强日照叶片或金属反光区域，SH 砍太狠会把高光压平，或者在转动视角时出现色块闪烁。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;过度剪枝，细长和高频几何最先消失&lt;/strong&gt;：单纯按不透明度或体积打分容易保住背景里的大团块，却优先删掉体积小但勾勒轮廓的细小高斯。电线、细枝、叶片边缘和麦芒这类本身就难用椭球拟合的高频结构，在低预算下往往第一个被抹平或断开。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;磁盘体积和编解码延迟的跷跷板&lt;/strong&gt;：路线一（如 MaskGaussian、Mini-Splatting）导出的就是瘦身后的标准高斯，加载零解码成本，还能直接提 FPS；路线三（HAC、ContextGS、CRP-GS）把存储压到百分之一，但训练期要联合优化率失真损失、引入额外哈希网格和分阶段策略，加载端也强依赖高效的熵解码实现（例如 HAC 后来用 CUDA 编解码器替代 CPU &lt;code&gt;torchac&lt;/code&gt; 才把解码提速一个数量级以上）。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;PSNR 会掩盖局部几何与轨迹伪影&lt;/strong&gt;：2026 年一篇关于 3DGS 质量评估的综述（&lt;em&gt;Quality Assessment of 3D Gaussian Splatting&lt;/em&gt;，&lt;a href=&quot;https://arxiv.org/html/2609.23027v1&quot;&gt;arXiv:2609.23027&lt;/a&gt;，预印本）指出，个别图元出错引发的弹出（popping）、视角闪烁、针状各向异性坍塌和云状模糊，往往局部且强依赖漫游轨迹，对全局 PSNR/SSIM 影响很小，却主导了主观观感和三维几何完整性。如果 3DGS 后面接的是器官尺寸测量或遮挡边界提取，评价压缩方法时必须把几何完整度、解码耗时和下游量测误差拆开看，不能只盯着码率—PSNR 曲线。&lt;/li&gt;
+&lt;/ol&gt;
+&lt;p&gt;[^zip]: M. T. Bagdasarian, P. Knoll, Y.-H. Li, F. Barthel, A. Hilsmann, P. Eisert, W. Morgenstern. &lt;em&gt;3DGS.zip: A Survey on 3D Gaussian Splatting Compression Methods&lt;/em&gt;. Computer Graphics Forum, 44(2), 2025. DOI &lt;code&gt;10.1111/cgf.70078&lt;/code&gt;（&lt;a href=&quot;https://arxiv.org/abs/2407.09510&quot;&gt;arXiv:2407.09510&lt;/a&gt; · &lt;a href=&quot;https://w-m.github.io/3dgs-compression-survey/&quot;&gt;持续更新榜单&lt;/a&gt;）。
+[^survey25]: &lt;em&gt;Compression in 3D Gaussian Splatting: A Survey of Methods, Trends, and Future Directions&lt;/em&gt;, &lt;a href=&quot;https://arxiv.org/html/2502.19457v1&quot;&gt;arXiv:2502.19457&lt;/a&gt;.
+[^light]: Z. Fan et al., &lt;em&gt;LightGaussian: Unbounded 3D Gaussian Compression with 15x Reduction and 200+ FPS&lt;/em&gt;, NeurIPS 2024 Spotlight, &lt;code&gt;arXiv:2311.17245&lt;/code&gt;.
+[^mask]: Y. Liu et al., &lt;em&gt;MaskGaussian: Adaptive 3D Gaussian Representation from Probabilistic Masks&lt;/em&gt;, CVPR 2025, &lt;code&gt;arXiv:2412.20522&lt;/code&gt;.
+[^c3dgs]: J. C. Lee et al., &lt;em&gt;Compact 3D Gaussian Representation for Radiance Field&lt;/em&gt;, CVPR 2024 Highlight, &lt;code&gt;arXiv:2311.13681&lt;/code&gt;.
+[^scaffold]: T. Lu et al., &lt;em&gt;Scaffold-GS: Structured 3D Gaussians for View-Adaptive Rendering&lt;/em&gt;, CVPR 2024 Highlight, &lt;code&gt;arXiv:2312.00109&lt;/code&gt;.
+[^hac]: Y. Chen et al., &lt;em&gt;HAC: Hash-grid Assisted Context for 3D Gaussian Splatting Compression&lt;/em&gt; (ECCV 2024, &lt;code&gt;arXiv:2403.14530&lt;/code&gt;) 与 &lt;em&gt;HAC++: Towards 100X Compression of 3D Gaussian Splatting&lt;/em&gt; (IEEE TPAMI 2025).
+[^contextgs]: Y. Wang et al., &lt;em&gt;ContextGS: Compact 3D Gaussian Splatting with Anchor Level Context Model&lt;/em&gt;, NeurIPS 2024, &lt;code&gt;arXiv:2405.20721&lt;/code&gt;.&lt;/p&gt;</content:encoded><atom:updated>2026-12-19T00:00:00.000Z</atom:updated></item><item><title>3D Vision for Plant Phenotyping — Paper List</title><link>https://ychub.xyz/blog/plant-3d-vision-paper-list</link><guid isPermaLink="true">https://ychub.xyz/blog/plant-3d-vision-paper-list</guid><description>按采集位姿、几何重建、器官语义、冠层 SLAM 与主动视角规划整理的植物三维视觉阅读清单。</description><pubDate>Sun, 08 Nov 2026 00:00:00 GMT</pubDate><content:encoded>&lt;p&gt;这版扩充把 2025–2026 年陆续发表的田间抗风补偿、几何约束 3DGS、果园 SLAM、多模态高光谱，以及几个通用场景但可迁移的主动视角规划（NBV）工作和公开点云基准补了进来。&lt;/p&gt;
+&lt;p&gt;如果只想找入口，可以先看这个短表：&lt;/p&gt;
+&lt;p&gt;| 关心什么问题 | 先读哪几篇 |
+| --- | --- |
+| 采集基线、位姿与抗风补偿 | Stuart 等、Rochow 等、Plant3R |
+| 几何约束、薄结构与稀疏视角重建 | GC-3DGS-pheno、Thin Gaussian Splatting、SparseBerry-3DGS、GaussianPlant |
+| 器官实例、语义与多模态表型 | Wheat3DGS、Cotton3DGaussians、Cucumber3DGaussians、Hyperspectral + 3DGS |
+| 冠层性状、田间 SLAM 与跨期配准 | UAV3DCrop、CropCraft、GrowSplat、AgriGS-SLAM、InspectGaussian |
+| 主动视角规划（通用可迁移基线） | ActivePolicy、GO-PRE、ObjSplat |
+| 独立点云与多源评测基准 | Wheat3DIS、MaizeField3D |&lt;/p&gt;
+&lt;h2&gt;采集、位姿与抗风补偿&lt;/h2&gt;
+&lt;h3&gt;Stuart 等：用机械臂采集盆栽小麦&lt;/h3&gt;
+&lt;p&gt;&lt;a href=&quot;https://doi.org/10.1093/gigascience/giaf022&quot;&gt;DOI&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;Stuart 等把植株放在转台上，用机械臂从多角度采集，再用束调整细化相机变换。数据包含 RGB、深度、前景掩膜和相机变换，适合把采集条件与重建方法的差异分开看。&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;https://ychub.xyz/_astro/stuart-wheat-publisher-fig04-capture-pipeline.DkfQf2FB_Z1tjMfC.webp&quot; alt=&quot;Stuart 等采集与训练流程：两台机械臂拍摄转台上的盆栽小麦，生成 RGB、深度、掩膜和相机变换，再用于 NeRF 与 3DGS 重建&quot;&gt;&lt;/p&gt;
+&lt;p&gt;&lt;em&gt;Stuart 等，GigaScience 出版版 Figure 4。由原图裁切转为 WebP，保留原图流程和标签。各方法实际使用的输入取决于训练配置。 &lt;a href=&quot;https://doi.org/10.1093/gigascience/giaf022&quot;&gt;DOI&lt;/a&gt; · &lt;a href=&quot;https://creativecommons.org/licenses/by/4.0/&quot;&gt;CC BY 4.0&lt;/a&gt;&lt;/em&gt;&lt;/p&gt;
+&lt;h3&gt;Rochow 等：有风条件下的无人机图像运动补偿&lt;/h3&gt;
+&lt;p&gt;&lt;a href=&quot;https://doi.org/10.1109/LRA.2026.3675934&quot;&gt;DOI&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;&lt;em&gt;Iterative Motion Compensation for Canonical 3D Reconstruction From UAV Plant Images Captured in Windy Conditions&lt;/em&gt;（IEEE RA-L 2026）。田间无人机航拍很容易被自然风和旋翼下洗气流吹乱叶片几何。这篇用光流迭代形变把受风扰动的多视角图像拉回到统一的静态规范构型，再交给后续三维重建；它解决的是采集前端的动态漂移问题，不属于 SLAM 或视角规划。&lt;/p&gt;
+&lt;h3&gt;Plant3R：先估计位姿，再训练高斯&lt;/h3&gt;
+&lt;p&gt;&lt;a href=&quot;https://doi.org/10.1016/j.plaphe.2026.100200&quot;&gt;DOI&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;Plant3R 用 MASt3R 做多视角匹配，估计相机位姿和稀疏点云，再训练 3DGS。论文里拔节期的 PSNR 高于所列 NeRF 和原版 3DGS，成熟期则是原版 3DGS 较高；株高和叶片尺寸另有棋盘格定尺与人工量测作对照，说明位姿前端和生育期都会改变最终结论。&lt;/p&gt;
+&lt;h2&gt;重建、几何约束与结构基元&lt;/h2&gt;
+&lt;h3&gt;GC-3DGS-pheno：低成本视频与几何约束 3DGS&lt;/h3&gt;
+&lt;p&gt;&lt;a href=&quot;https://doi.org/10.1016/j.compag.2026.112467&quot;&gt;DOI&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;&lt;em&gt;Computers and Electronics in Agriculture&lt;/em&gt; 2026。面向低成本手机视频采集，结合 EO-Fast3R 位姿初始化与几何约束 3DGS，把重建结果转成可用于高精度表型测量的点云与网格。定量验证主要围绕玉米植株展开，不能直接当成所有作物的通用精度。&lt;/p&gt;
+&lt;h3&gt;Thin Gaussian Splatting：果树几何优先重建&lt;/h3&gt;
+&lt;p&gt;&lt;a href=&quot;https://doi.org/10.1016/j.compag.2026.112232&quot;&gt;DOI&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;&lt;em&gt;Thin Gaussian Splatting for high-quality geometric reconstruction of peach tree&lt;/em&gt;（&lt;em&gt;Computers and Electronics in Agriculture&lt;/em&gt; 2026）。用面向表面几何的薄高斯图元结合 RGB-D 输入重建桃树枝干与冠层，重点在几何保真而非新视角渲染。&lt;/p&gt;
+&lt;h3&gt;SparseBerry-3DGS：温室无人机稀疏视角重建&lt;/h3&gt;
+&lt;p&gt;&lt;a href=&quot;https://doi.org/10.1016/j.plaphe.2026.100281&quot;&gt;DOI&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;&lt;em&gt;A UAV-based sparse-view 3DGS framework for greenhouse strawberry reconstruction&lt;/em&gt;（&lt;em&gt;Plant Phenomics&lt;/em&gt; 2026）。针对无 GNSS 信号的温室环境，用稀疏视角无人机图像做草莓 3DGS 重建与果实表型提取；和露天密植谷物冠层的采集约束不同，对照时要分开看。&lt;/p&gt;
+&lt;h3&gt;GaussianPlant：把外观绑定到结构基元&lt;/h3&gt;
+&lt;p&gt;&lt;a href=&quot;https://arxiv.org/abs/2512.14087&quot;&gt;arXiv&lt;/a&gt; · &lt;a href=&quot;https://hjfy.top/arxiv/2512.14087&quot;&gt;幻觉翻译&lt;/a&gt;（预印本）&lt;/p&gt;
+&lt;p&gt;GaussianPlant 用柱体描述枝条、圆盘表示叶片，让外观与可读的植株结构一起优化。作者在室内十株人工植物上做定量评估，并用室外真实植株做定性展示；评价分开看枝图采样几何和叶实例，检验形状与器官是否对应。&lt;/p&gt;
+&lt;h2&gt;器官实例、语义与多模态表型&lt;/h2&gt;
+&lt;h3&gt;Wheat3DGS：把二维麦穗掩膜关联到三维实例&lt;/h3&gt;
+&lt;p&gt;&lt;a href=&quot;https://arxiv.org/abs/2504.06978v1&quot;&gt;arXiv&lt;/a&gt; · &lt;a href=&quot;https://hjfy.top/arxiv/2504.06978&quot;&gt;幻觉翻译&lt;/a&gt; · &lt;a href=&quot;https://joaquin-gajardo.github.io/wheat3dgs/&quot;&gt;Project&lt;/a&gt; · &lt;a href=&quot;https://doi.org/10.3929/ethz-c-000807753&quot;&gt;Dataset DOI&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;密集麦田里，同一穗在不同视角的掩膜需要被认成同一个实例。Wheat3DGS 先用多视角照片重建高斯场，再用单张图的掩膜给部分高斯分配前景标签，把标签重投影到其他视角并匹配掩膜，最后形成三维实例。逐穗长度 MAE 为 1.48 cm，MVS 为 1.51 cm；按行平均后分别是 0.79 cm 和 0.58 cm。体积则是 3DGS 更接近 TLS，逐穗 10.72 cm³ 对 12.57 cm³，按行平均 6.12 cm³ 对 9.64 cm³。更细的方法拆解、TLS 对应关系边界以及 2026 年公开数据集的修正轨道，单独记在 &lt;a href=&quot;https://ychub.xyz/blog/wheat3dgs-reading&quot;&gt;Paper Reading: Wheat3DGS&lt;/a&gt; 里。&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;https://ychub.xyz/_astro/wheat3dgs-v1-fig02-pipeline.8-HCVJi9_1ptoiw.webp&quot; alt=&quot;Wheat3DGS 论文 Figure 2：多视角图像检测与分割麦穗，重建 3DGS 后用 lift-to-3D 和投影回二维交替关联同一麦穗的掩膜&quot;&gt;&lt;/p&gt;
+&lt;p&gt;&lt;em&gt;图 1. Wheat3DGS 论文 Figure 2，展示 2D 预处理、3D 初始化、跨视角匹配微调和表型提取流程。图源 &lt;a href=&quot;https://arxiv.org/abs/2504.06978v1&quot;&gt;arXiv:2504.06978v1&lt;/a&gt;，转为 WebP，未改内容。版权归原作者所有，仅作学习交流使用。&lt;/em&gt;&lt;/p&gt;
+&lt;h3&gt;Cotton3DGaussians：棉铃映射与株型&lt;/h3&gt;
+&lt;p&gt;&lt;a href=&quot;https://doi.org/10.1016/j.compag.2025.110293&quot;&gt;DOI&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;Cotton3DGaussians 在室内拍摄棉株，用多视角棉铃掩膜关联高斯实例。已知宽度的桌面为模型定尺度，LiDAR 提供量测对照；体积校验使用分割较好的棉铃，自动计数还要看漏检和误合并。这里的尺度来自场景里的已知物体，不是单目重建自带。&lt;/p&gt;
+&lt;h3&gt;Cucumber3DGaussians：温室黄瓜语义高斯与株型分析&lt;/h3&gt;
+&lt;p&gt;&lt;a href=&quot;https://doi.org/10.1016/j.atech.2026.102456&quot;&gt;DOI&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;&lt;em&gt;Smart Agricultural Technology&lt;/em&gt; 2026。将语义信息引入多视角 3DGS，在温室黄瓜上做器官分割与株型参数提取。主要参考它的语义高斯流程设计。&lt;/p&gt;
+&lt;h3&gt;Hyperspectral imaging meets 3DGS：跨出形态学的多模态尝试&lt;/h3&gt;
+&lt;p&gt;&lt;a href=&quot;https://doi.org/10.1016/j.plaphe.2026.100198&quot;&gt;DOI&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;&lt;em&gt;Hyperspectral imaging meets 3D Gaussian Splatting: A novel approach beyond 3D plant morphology&lt;/em&gt;（&lt;em&gt;Plant Phenomics&lt;/em&gt; 2026）。把高光谱成像与 3DGS 结合生成高光谱三维点云，把三维结构与植物生理光谱指标挂钩，属于形态之外的多模态表型方向。&lt;/p&gt;
+&lt;h2&gt;冠层、田间 SLAM、跨期与主动视角规划&lt;/h2&gt;
+&lt;h3&gt;UAV3DCrop：逐场景优化与前馈重建&lt;/h3&gt;
+&lt;p&gt;&lt;a href=&quot;https://arxiv.org/abs/2608.06404v1&quot;&gt;arXiv&lt;/a&gt; · &lt;a href=&quot;https://hjfy.top/arxiv/2608.06404&quot;&gt;幻觉翻译&lt;/a&gt; · &lt;a href=&quot;https://link-dev.github.io/UAV3DCrop/&quot;&gt;Project&lt;/a&gt; · &lt;a href=&quot;https://github.com/Link-dev/UAV3DCrop&quot;&gt;Code&lt;/a&gt;（预印本）&lt;/p&gt;
+&lt;p&gt;UAV3DCrop 分别评估逐场景优化与零样本前馈模型。前者报告新视角 RGB、相对摄影测量参考的深度和与田间测高对照的冠层高度；后者评估尺度、深度、点图和相机位姿。v1 的测高对比里，Scaffold-GS 和 Splatfacto 的场景宏平均 MAE 分别为 0.091 m 和 0.092 m，配对区间跨过零。&lt;/p&gt;
+&lt;h3&gt;CropCraft：用形态先验估计冠层性状&lt;/h3&gt;
+&lt;p&gt;&lt;a href=&quot;https://arxiv.org/abs/2411.09693v2&quot;&gt;arXiv&lt;/a&gt; · &lt;a href=&quot;https://hjfy.top/arxiv/2411.09693&quot;&gt;幻觉翻译&lt;/a&gt; · &lt;a href=&quot;https://ajzhai.github.io/CropCraft/&quot;&gt;Project&lt;/a&gt; · &lt;a href=&quot;https://github.com/ajzhai/CropCraft&quot;&gt;Code&lt;/a&gt;（预印本）&lt;/p&gt;
+&lt;p&gt;CropCraft 将植物形态参数化，以观测深度的统计量拟合生成的植株形态，再估计叶面积指数（LAI）和叶角分布。形态先验让严重遮挡的冠层也能给出整体性状；论文的大豆和玉米实验中，CropCraft 的 LAI 误差低于表中对照，大豆平均叶倾角则是 Trust-Region 的误差更低。&lt;/p&gt;
+&lt;h3&gt;GrowSplat：跨采集日期的配准&lt;/h3&gt;
+&lt;p&gt;&lt;a href=&quot;https://arxiv.org/abs/2505.10923v1&quot;&gt;arXiv&lt;/a&gt; · &lt;a href=&quot;https://hjfy.top/arxiv/2505.10923&quot;&gt;幻觉翻译&lt;/a&gt; · &lt;a href=&quot;https://berkeleyautomation.github.io/GrowSplat/&quot;&gt;Project&lt;/a&gt;（预印本）&lt;/p&gt;
+&lt;p&gt;GrowSplat 在每个采集日期独立拟合高斯场，再用 Fast Global Registration 和 ICP 对齐到共同坐标系。v1 用红杉和藜麦演示跨期配准。要先有稳定的空间坐标，才谈得上追踪同一片叶；枝叶新生、遮挡缺测和错配仍然要单独处理。&lt;/p&gt;
+&lt;h3&gt;AgriGS-SLAM：跨季节果园多视角高斯建图&lt;/h3&gt;
+&lt;p&gt;&lt;a href=&quot;https://doi.org/10.1109/LRA.2026.3685453&quot;&gt;DOI&lt;/a&gt; · &lt;a href=&quot;https://github.com/AIRLab-POLIMI/agri-gs-slam&quot;&gt;Code&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;&lt;em&gt;AgriGS-SLAM: Orchard Mapping Across Seasons via Multi-View Gaussian Splatting SLAM&lt;/em&gt;（IEEE RA-L 2026）。面向真实果园环境，把直接 LiDAR 里程计、回环检测与多相机 3DGS 渲染结合起来，在苹果和梨园的休眠、开花和采收季验证跨季节建图。重点在定位与建图一致性，不包含主动视角规划。&lt;/p&gt;
+&lt;h3&gt;InspectGaussian：果园巡检机器人的由粗到细重建&lt;/h3&gt;
+&lt;p&gt;&lt;a href=&quot;https://doi.org/10.1016/j.plaphe.2026.100195&quot;&gt;DOI&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;&lt;em&gt;InspectGaussian: Large-scale coarse-to-fine Gaussian reconstruction for orchard inspection robots&lt;/em&gt;（&lt;em&gt;Plant Phenomics&lt;/em&gt; 2026）。先用 RGB-D SLAM 构建大尺度粗图，再提取单株植株并做局部精细化 3DGS，是把 SLAM 建图和单株细节重建串起来的工程思路。&lt;/p&gt;
+&lt;h3&gt;通用主动视角规划（NBV）参考&lt;/h3&gt;
+&lt;p&gt;下面三篇是 2026 年通用场景下的主动 3DGS 视角规划基线，&lt;strong&gt;尚未在农作物遮挡冠层上验证&lt;/strong&gt;，先收进来作方法参考：&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;ActivePolicy&lt;/strong&gt;（CVPR 2026，&lt;a href=&quot;https://openaccess.thecvf.com/content/CVPR2026/html/Li_ActivePolicy_Active_Gaussian_Reconstruction_and_Optimization_Strategy_Based_on_Global-Local_CVPR_2026_paper.html&quot;&gt;CVF OpenAccess&lt;/a&gt;）：用 GL-Graph 把几何一致性、渲染质量与观测冗余统一为稳定性准则来选 Next-Best-View，并用 4D-Reg 识别浮空伪影后做自适应 dropout。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;GO-PRE&lt;/strong&gt;（ICML 2026，&lt;a href=&quot;https://icml.cc/virtual/2026/poster/60821&quot;&gt;ICML Poster&lt;/a&gt;）：在用户指定的目标视角流形上最大化平均边际预测熵的下降，把渲染预测空间的信息增益作为 Next-Best-View 选择目标。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;ObjSplat&lt;/strong&gt;（IEEE TASE 2026，&lt;a href=&quot;https://doi.org/10.1109/TASE.2026.3700105&quot;&gt;DOI&lt;/a&gt; · &lt;a href=&quot;https://arxiv.org/abs/2601.06997&quot;&gt;arXiv&lt;/a&gt;）：用几何感知高斯 surfels 显式建模背面可见性与遮挡感知的多视角共视，并在动态空间图上做多步 Next-Best-Path 规划扫描路径。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2&gt;公开点云与多源基准&lt;/h2&gt;
+&lt;h3&gt;Wheat3DIS：多源点云麦穗三维实例分割基准&lt;/h3&gt;
+&lt;p&gt;&lt;a href=&quot;https://doi.org/10.24406/fordatis/469&quot;&gt;DOI&lt;/a&gt; · &lt;a href=&quot;https://openreview.net/forum?id=HgkJZTW1RK&quot;&gt;OpenReview&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;ECCV 2026 Workshop CVPPA。提供多源点云（MVS 与激光扫描处理版）上的麦穗三维实例分割基准。需要注意，点云上的实例分割 AP 与 Wheat3DGS 这类渲染视角关联后的表型量测误差属于不同评测协议，不要跨表硬比。&lt;/p&gt;
+&lt;h3&gt;MaizeField3D：田间玉米多样性群体点云与程序化数据集&lt;/h3&gt;
+&lt;p&gt;&lt;a href=&quot;https://doi.org/10.1016/j.plaphe.2025.100108&quot;&gt;DOI&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;&lt;em&gt;Plant Phenomics&lt;/em&gt; 2026。包含田间玉米多样性群体的 TLS 点云与程序化三维模型。它不是多视角 RGB / 3DGS 数据集，但很适合拿来做器官几何验证和合成到真实（sim-to-real）的测试床。&lt;/p&gt;
+&lt;h2&gt;阅读入口与边界&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;翻译链接只是第三方阅读入口，题名、数字和版本以 DOI、arXiv 或出版社页面为准；标注“预印本”的条目尚未经正式期刊或会议同行评议。&lt;/li&gt;
+&lt;li&gt;这些工作覆盖不同尺度和任务协议，不能把某一篇的渲染 PSNR 或点云 AP 直接换成另一篇的器官量测精度。&lt;/li&gt;
+&lt;li&gt;通用 3DGS/2DGS 的 DTU 表面误差不等于植物器官的测量误差；通用场景下的 NBV 方法迁移到密植作物时，还需要单独面对遮挡与风动问题。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;&lt;em&gt;幻觉翻译是第三方阅读入口，译文状态与访问条件以站点为准。&lt;/em&gt;&lt;/p&gt;</content:encoded><atom:updated>2026-12-18T00:00:00.000Z</atom:updated></item><item><title>CNKI-Crawler：为了批量导被引量，我写了个知网油猴脚本</title><link>https://ychub.xyz/blog/cnki-crawler</link><guid isPermaLink="true">https://ychub.xyz/blog/cnki-crawler</guid><description>记一次给课题组博士搭知网题录采集脚本的折腾：为什么选 Tampermonkey 而不是 Python 爬虫，以及 GM 请求加隐藏 iframe 的 fallback 结构。</description><pubDate>Sun, 01 Nov 2026 00:00:00 GMT</pubDate><content:encoded>&lt;p&gt;写这个小工具的契机很简单。去年课题组里一位博士要搭一份文献数据集，得从知网批量拉一批期刊题录做统计，尤其看重&lt;strong&gt;被引量&lt;/strong&gt;和&lt;strong&gt;下载量&lt;/strong&gt;这类指标。知网自带的导出入口单次勾选条数受限，像被引量这种字段也经常导不出来或者不够全。当时翻了一圈现成工具，要么年久失修，要么顺带绑了一堆下载 PDF 的复杂配置，索性自己写了个 Tampermonkey 脚本凑合用。&lt;/p&gt;
 &lt;p&gt;结果这一“凑合”，前前后后攒出了几个版本，公开仓库放在 &lt;a href=&quot;https://github.com/YuChen-06/CNKI-Crawler&quot;&gt;YuChen-06/CNKI-Crawler&lt;/a&gt;。这篇就顺手做个记录，聊聊当时为什么这么选型、中途遇到的问题，以及后来陆续做的几轮更新。&lt;/p&gt;
 &lt;h2&gt;为什么选 Tampermonkey，不写 Python 爬虫&lt;/h2&gt;
 &lt;p&gt;一提到抓文献，大多数人的第一反应都是 Python 写个 &lt;code&gt;requests&lt;/code&gt; 或浏览器自动化脚本，社区里也早有按高级检索抓取题录和引证关系的成熟路子[^cnblogs]。真动手前我也犹豫过，但实际在校园网里试了一下，独立爬虫最磨人的还是登录态和反爬——在浏览器里走校园网 IP 认证翻页畅通无阻，换成独立脚本就得反复折腾 Cookie 持久化、请求头校验和验证码。&lt;/p&gt;
@@ -417,49 +601,4 @@ volumes:
 &lt;p&gt;[^ts-firewall]: Tailscale Docs，&lt;em&gt;What firewall ports should I open to use Tailscale?&lt;/em&gt;，&lt;a href=&quot;https://tailscale.com/docs/reference/faq/firewall-ports&quot;&gt;官方文档&lt;/a&gt;。&lt;/p&gt;
 &lt;p&gt;[^ts-derp]: tailscale.tw，&lt;em&gt;自架 DERP 伺服器：在台湾架一台自己的中继&lt;/em&gt;（2026-10-08），&lt;a href=&quot;https://tailscale.tw/features/custom-derp/&quot;&gt;参考笔记&lt;/a&gt;。&lt;/p&gt;
 &lt;p&gt;[^mcc-openlist]: Mcc の博客，&lt;em&gt;从 AList 切到 OpenList 挂载夸克网盘：踩坑实录与完整配置&lt;/em&gt;（2026-07-19），&lt;a href=&quot;https://www.mccok.cn/posts/alist-to-openlist-quark&quot;&gt;原文链接&lt;/a&gt;。&lt;/p&gt;
-&lt;p&gt;[^zt-compare]: 对比参考：&lt;a href=&quot;https://tailscale.com/compare/zerotier&quot;&gt;Tailscale vs ZeroTier 官方对比&lt;/a&gt; 与独立博客 &lt;a href=&quot;https://tski.uk/blog/en/diff-zerotier-tailscale/&quot;&gt;The Difference Between ZeroTier and Tailscale&lt;/a&gt;。&lt;/p&gt;</content:encoded><atom:updated>2026-12-20T00:00:00.000Z</atom:updated></item><item><title>3D Vision for Plant Phenotyping — Paper List</title><link>https://ychub.xyz/blog/plant-3d-vision-paper-list</link><guid isPermaLink="true">https://ychub.xyz/blog/plant-3d-vision-paper-list</guid><description>按测量问题整理的阅读路线：从单株表面、株高叶长，到穗与棉铃、冠层性状和跨期配准。</description><pubDate>Thu, 02 Jul 2026 00:00:00 GMT</pubDate><content:encoded>&lt;p&gt;这份清单按我关心的测量问题整理，不是按方法热度排。单株叶片、穗、棉铃和冠层需要的输入不同，评价方式也不同；我会先看论文怎样定义要量的对象，再看它怎样验证。&lt;/p&gt;
-&lt;p&gt;如果只想找入口，可以先看这个短表：&lt;/p&gt;
-&lt;p&gt;| 想量什么 | 先读哪篇 |
-| --- | --- |
-| 单株表面、采集基线 | Stuart 等 |
-| 株高、叶长和叶宽 | Plant3R |
-| 穗长、棉铃体积 | Wheat3DGS、Cotton3DGaussians |
-| 冠层高度、叶面积指数 | UAV3DCrop、CropCraft |
-| 跨日期同一植株 | GrowSplat |&lt;/p&gt;
-&lt;h2&gt;单株与器官&lt;/h2&gt;
-&lt;h3&gt;Stuart 等：用机械臂采集盆栽小麦&lt;/h3&gt;
-&lt;p&gt;&lt;a href=&quot;https://doi.org/10.1093/gigascience/giaf022&quot;&gt;DOI&lt;/a&gt;&lt;/p&gt;
-&lt;p&gt;Stuart 等把植株放在转台上，用机械臂从多角度采集，再用束调整细化相机变换。数据包含 RGB、深度、前景掩膜和相机变换，适合把采集条件与重建方法的差异分开看。&lt;/p&gt;
-&lt;p&gt;&lt;img src=&quot;https://ychub.xyz/_astro/stuart-wheat-publisher-fig04-capture-pipeline.DkfQf2FB_Z1tjMfC.webp&quot; alt=&quot;两台机械臂拍摄转台上的盆栽小麦，生成 RGB、深度、掩膜和相机变换，再用于 NeRF 与 3DGS 重建&quot;&gt;&lt;/p&gt;
-&lt;p&gt;&lt;em&gt;Stuart 等，GigaScience 出版版 Figure 4。由原图裁切转为 WebP，保留原图流程和标签。各方法实际使用的输入取决于训练配置。 &lt;a href=&quot;https://doi.org/10.1093/gigascience/giaf022&quot;&gt;DOI&lt;/a&gt; · &lt;a href=&quot;https://creativecommons.org/licenses/by/4.0/&quot;&gt;CC BY 4.0&lt;/a&gt;&lt;/em&gt;&lt;/p&gt;
-&lt;h3&gt;Plant3R：先估计位姿，再训练高斯&lt;/h3&gt;
-&lt;p&gt;&lt;a href=&quot;https://doi.org/10.1016/j.plaphe.2026.100200&quot;&gt;DOI&lt;/a&gt;&lt;/p&gt;
-&lt;p&gt;Plant3R 用 MASt3R 做多视角匹配，估计相机位姿和稀疏点云，再训练 3DGS。论文里拔节期的 PSNR 高于所列 NeRF 和原版 3DGS，成熟期则是原版 3DGS 较高；株高和叶片尺寸另有人工量测作对照。&lt;/p&gt;
-&lt;h3&gt;Wheat3DGS：把二维麦穗掩膜关联到三维实例&lt;/h3&gt;
-&lt;p&gt;&lt;a href=&quot;https://arxiv.org/abs/2504.06978v1&quot;&gt;arXiv&lt;/a&gt; · &lt;a href=&quot;https://hjfy.top/arxiv/2504.06978&quot;&gt;幻觉翻译&lt;/a&gt;&lt;/p&gt;
-&lt;p&gt;密集麦田里，同一穗在不同视角的掩膜需要被认成同一个实例。Wheat3DGS 先用多视角照片重建高斯场，再用单张图的掩膜给部分高斯分配前景标签，把标签重投影到其他视角并匹配掩膜，最后形成三维实例。逐穗长度 MAE 为 1.48 cm，MVS 为 1.51 cm；按行平均后分别是 0.79 cm 和 0.58 cm。体积则是 3DGS 更接近 TLS，逐穗 10.72 cm³ 对 12.57 cm³，按行平均 6.12 cm³ 对 9.64 cm³。&lt;/p&gt;
-&lt;p&gt;&lt;img src=&quot;https://ychub.xyz/_astro/wheat3dgs-v1-fig02-pipeline.8-HCVJi9_1ptoiw.webp&quot; alt=&quot;Wheat3DGS 流程图：多视角图像检测与分割麦穗，重建 3DGS 后用 lift-to-3D 和投影回二维交替关联同一麦穗的掩膜&quot;&gt;&lt;/p&gt;
-&lt;p&gt;&lt;em&gt;图 1. Wheat3DGS 论文 Figure 2，展示 2D 预处理、3D 初始化、跨视角匹配微调和表型提取流程。图源 &lt;a href=&quot;https://arxiv.org/abs/2504.06978v1&quot;&gt;arXiv:2504.06978v1&lt;/a&gt;，转为 WebP，未改内容。版权归原作者所有，仅作学习交流使用。&lt;/em&gt;&lt;/p&gt;
-&lt;h3&gt;GaussianPlant：把外观绑定到结构基元&lt;/h3&gt;
-&lt;p&gt;&lt;a href=&quot;https://arxiv.org/abs/2512.14087&quot;&gt;arXiv&lt;/a&gt; · &lt;a href=&quot;https://hjfy.top/arxiv/2512.14087&quot;&gt;幻觉翻译&lt;/a&gt;&lt;/p&gt;
-&lt;p&gt;GaussianPlant 用柱体描述枝条、圆盘表示叶片，让外观与可读的植株结构一起优化。作者在室内十株人工植物上做定量评估，并用室外真实植株做定性展示；评价分开看枝图采样几何和叶实例，检验形状与器官是否对应。&lt;/p&gt;
-&lt;h3&gt;Cotton3DGaussians：棉铃映射与株型&lt;/h3&gt;
-&lt;p&gt;&lt;a href=&quot;https://doi.org/10.1016/j.compag.2025.110293&quot;&gt;DOI&lt;/a&gt;&lt;/p&gt;
-&lt;p&gt;Cotton3DGaussians 在室内拍摄棉株，用多视角棉铃掩膜关联高斯实例。已知宽度的桌面为模型定尺度，LiDAR 提供量测对照；体积校验使用分割较好的棉铃，自动计数还要看漏检和误合并。这里的尺度来自场景里的已知物体，不是单目重建自带。&lt;/p&gt;
-&lt;h3&gt;GrowSplat：跨采集日期的配准&lt;/h3&gt;
-&lt;p&gt;&lt;a href=&quot;https://arxiv.org/abs/2505.10923v1&quot;&gt;arXiv&lt;/a&gt; · &lt;a href=&quot;https://hjfy.top/arxiv/2505.10923&quot;&gt;幻觉翻译&lt;/a&gt; · &lt;a href=&quot;https://berkeleyautomation.github.io/GrowSplat/&quot;&gt;Project&lt;/a&gt;&lt;/p&gt;
-&lt;p&gt;GrowSplat 在每个采集日期独立拟合高斯场，再用 Fast Global Registration 和 ICP 对齐到共同坐标系。v1 用红杉和藜麦演示跨期配准。要先有稳定的空间坐标，才谈得上追踪同一片叶；枝叶新生、遮挡缺测和错配仍然要单独处理。&lt;/p&gt;
-&lt;h2&gt;冠层与整体性状&lt;/h2&gt;
-&lt;h3&gt;UAV3DCrop：逐场景优化与前馈重建&lt;/h3&gt;
-&lt;p&gt;&lt;a href=&quot;https://arxiv.org/abs/2608.06404v1&quot;&gt;arXiv&lt;/a&gt; · &lt;a href=&quot;https://hjfy.top/arxiv/2608.06404&quot;&gt;幻觉翻译&lt;/a&gt; · &lt;a href=&quot;https://link-dev.github.io/UAV3DCrop/&quot;&gt;Project&lt;/a&gt; · &lt;a href=&quot;https://github.com/Link-dev/UAV3DCrop&quot;&gt;Code&lt;/a&gt;&lt;/p&gt;
-&lt;p&gt;UAV3DCrop 分别评估逐场景优化与零样本前馈模型。前者报告新视角 RGB、相对摄影测量参考的深度和与田间测高对照的冠层高度；后者评估尺度、深度、点图和相机位姿。v1 的测高对比里，Scaffold-GS 和 Splatfacto 的场景宏平均 MAE 分别为 0.091 m 和 0.092 m，配对区间跨过零。&lt;/p&gt;
-&lt;h3&gt;CropCraft：用形态先验估计冠层性状&lt;/h3&gt;
-&lt;p&gt;&lt;a href=&quot;https://arxiv.org/abs/2411.09693v2&quot;&gt;arXiv&lt;/a&gt; · &lt;a href=&quot;https://hjfy.top/arxiv/2411.09693&quot;&gt;幻觉翻译&lt;/a&gt; · &lt;a href=&quot;https://ajzhai.github.io/CropCraft/&quot;&gt;Project&lt;/a&gt; · &lt;a href=&quot;https://github.com/ajzhai/CropCraft&quot;&gt;Code&lt;/a&gt;&lt;/p&gt;
-&lt;p&gt;CropCraft 将植物形态参数化，以观测深度的统计量拟合生成的植株形态，再估计叶面积指数（LAI）和叶角分布。形态先验让严重遮挡的冠层也能给出整体性状；论文的大豆和玉米实验中，CropCraft 的 LAI 误差低于表中对照，大豆平均叶倾角则是 Trust-Region 的误差更低。&lt;/p&gt;
-&lt;h2&gt;阅读入口与边界&lt;/h2&gt;
-&lt;ul&gt;
-&lt;li&gt;翻译链接只是第三方阅读入口，题名、数字和版本以 DOI、arXiv 或出版社页面为准。&lt;/li&gt;
-&lt;li&gt;这些工作覆盖的是不同尺度和不同任务，不能把某一篇的渲染指标直接换成另一篇的量测精度。&lt;/li&gt;
-&lt;li&gt;通用 3DGS/2DGS 的 DTU 表面误差不等于植物器官的测量误差；2DGS 目前不能视为已经在植物上完成验证。&lt;/li&gt;
-&lt;/ul&gt;
-&lt;p&gt;&lt;em&gt;幻觉翻译是第三方阅读入口，译文状态与访问条件以站点为准。&lt;/em&gt;&lt;/p&gt;</content:encoded><atom:updated>2026-11-19T00:00:00.000Z</atom:updated></item></channel></rss>
+&lt;p&gt;[^zt-compare]: 对比参考：&lt;a href=&quot;https://tailscale.com/compare/zerotier&quot;&gt;Tailscale vs ZeroTier 官方对比&lt;/a&gt; 与独立博客 &lt;a href=&quot;https://tski.uk/blog/en/diff-zerotier-tailscale/&quot;&gt;The Difference Between ZeroTier and Tailscale&lt;/a&gt;。&lt;/p&gt;</content:encoded><atom:updated>2026-12-20T00:00:00.000Z</atom:updated></item></channel></rss>
