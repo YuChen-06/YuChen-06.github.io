@@ -307,7 +307,50 @@ $$&lt;/p&gt;
 &lt;p&gt;后来版本加了 wheel 安装、源码安装路径、Web、MCP 和发布检查，这些是让项目能被别人跑起来的工作。它们没有改变上面的数据边界。&lt;/p&gt;
 &lt;p&gt;项目仍是本地单用户 Alpha。它能做的是把一条结论送回原始证据，并告诉你中间有哪些冲突和缺口；它不做事实裁决，也不保证所有记忆都值得长期保留。&lt;/p&gt;
 &lt;p&gt;[^blackmirror]: &quot;Be Right Back&quot;, &lt;em&gt;Black Mirror&lt;/em&gt; Series 2 Episode 1, written by Charlie Brooker, directed by Owen Harris, first aired on Channel 4 on 11 February 2013. &lt;a href=&quot;https://en.wikipedia.org/wiki/Be_Right_Back&quot;&gt;Wikipedia&lt;/a&gt;.&lt;/p&gt;
-&lt;p&gt;[^current]: 当前实现和边界见 &lt;a href=&quot;https://github.com/YuChen-06/OpenEternal#readme&quot;&gt;OpenEternal README&lt;/a&gt;。v0.2.0 Alpha 的发布内容见 &lt;a href=&quot;https://github.com/YuChen-06/OpenEternal/releases/tag/v0.2.0&quot;&gt;release notes&lt;/a&gt;。&lt;/p&gt;</content:encoded></item><item><title>CNKI-Crawler：为了批量导被引量，我写了个知网油猴脚本</title><link>https://ychub.xyz/blog/cnki-crawler</link><guid isPermaLink="true">https://ychub.xyz/blog/cnki-crawler</guid><description>记一次给课题组博士搭知网题录采集脚本的折腾：为什么选 Tampermonkey 而不是 Python 爬虫，以及 GM 请求加隐藏 iframe 的 fallback 结构。</description><pubDate>Sun, 01 Nov 2026 00:00:00 GMT</pubDate><content:encoded>&lt;p&gt;写这个小工具的契机很简单。去年课题组里一位博士要搭一份文献数据集，得从知网批量拉一批期刊题录做统计，尤其看重&lt;strong&gt;被引量&lt;/strong&gt;和&lt;strong&gt;下载量&lt;/strong&gt;这类指标。知网自带的导出入口单次勾选条数受限，像被引量这种字段也经常导不出来或者不够全。当时翻了一圈现成工具，要么年久失修，要么顺带绑了一堆下载 PDF 的复杂配置，索性自己写了个 Tampermonkey 脚本凑合用。&lt;/p&gt;
+&lt;p&gt;[^current]: 当前实现和边界见 &lt;a href=&quot;https://github.com/YuChen-06/OpenEternal#readme&quot;&gt;OpenEternal README&lt;/a&gt;。v0.2.0 Alpha 的发布内容见 &lt;a href=&quot;https://github.com/YuChen-06/OpenEternal/releases/tag/v0.2.0&quot;&gt;release notes&lt;/a&gt;。&lt;/p&gt;</content:encoded></item><item><title>Sub2API 部署与分流机制笔记：从 CLIProxyAPI 到课题组内部 Router</title><link>https://ychub.xyz/blog/sub2api-deployment-notes</link><guid isPermaLink="true">https://ychub.xyz/blog/sub2api-deployment-notes</guid><description>记录从本地 CLIProxyAPI、CC Switch 过渡到用 Docker 部署 Sub2API 搭课题组内部 AI Router 的过程，以及里面的分组调度、粘性会话与 Redis 并发控制机制。</description><pubDate>Fri, 20 Nov 2026 00:00:00 GMT</pubDate><content:encoded>&lt;p&gt;最开始同时用中转站和几个账号时，我先在本地配了 CLIProxyAPI 做协议桥接，把 CLI/OAuth 订阅转成标准 API 来用，后面又配合 CC Switch 在客户端切配置。后来看到 &lt;a href=&quot;https://github.com/Wei-Shaw/sub2api&quot;&gt;Sub2API&lt;/a&gt;[^sub2api-readme] 火了起来，刚好课题组大家配模型环境都有统一接入的需求，就用它搭了一套内部 Router——给组里每人发独立的 API Key 自己调用，查看额度、Token 统计和后台管理都方便很多。&lt;/p&gt;
+&lt;p&gt;CLIProxyAPI 更适合个人把本地订阅转成 API，而 Sub2API 从一开始就偏多账号池化、按人发 Key、配额统计和并发管控，刚好贴合小团队共用的场景。&lt;/p&gt;
+&lt;h2&gt;Docker 部署骨架&lt;/h2&gt;
+&lt;p&gt;Sub2API 的单机部署核心是三个容器：&lt;code&gt;sub2api&lt;/code&gt; 主服务、PostgreSQL（存用户、分组、账号池与配额）和 Redis（负责热路径的调度快照与并发计数）。脱敏后的基础 Compose 结构大致如下：&lt;/p&gt;
+&lt;pre&gt;&lt;code class=&quot;language-yaml&quot;&gt;services:
+  sub2api:
+    image: weishaw/sub2api:latest
+    ports:
+      - &quot;127.0.0.1:8080:8080&quot;
+    volumes:
+      - sub2api_data:/app/data
+    depends_on:
+      - sub2api-postgres
+      - sub2api-redis
+    restart: unless-stopped
+
+  sub2api-postgres:
+    image: postgres:18-alpine
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    restart: unless-stopped
+
+  sub2api-redis:
+    image: redis:8-alpine
+    volumes:
+      - redis_data:/data
+    restart: unless-stopped
+
+volumes:
+  sub2api_data:
+  postgres_data:
+  redis_data:
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;官方也提供了 &lt;code&gt;docker-deploy.sh&lt;/code&gt; 脚本，会自动生成 &lt;code&gt;.env&lt;/code&gt; 密钥并拉取本地目录版的 &lt;code&gt;docker-compose.local.yml&lt;/code&gt;，后续打包备份和迁移会比命名卷省事不少。对外暴露时前面套一层 Nginx 或 Cloudflare Tunnel 即可；如果用 Nginx 反代并搭配 Codex CLI 使用，官方和社区教程都提到要在 &lt;code&gt;http&lt;/code&gt; 块里补上 &lt;code&gt;underscores_in_headers on;&lt;/code&gt;[^yylx-guide]，否则 Nginx 默认会丢掉带下划线的 &lt;code&gt;session_id&lt;/code&gt; 请求头，导致多账号下的粘性会话失效。从部署到客户端接入的完整顺序可以参考这几份实操记录[^yylx-guide][^csdn-codex]。&lt;/p&gt;
+&lt;h2&gt;分流与调度机制&lt;/h2&gt;
+&lt;p&gt;部署跑通之后顺手翻了一下里面的路由设计，主要有两块用起来比较顺手：&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;分层调度与粘性会话&lt;/strong&gt;：一个分组下面可以挂多个上游 Key，请求进来先按 &lt;code&gt;priority&lt;/code&gt; 分层，同层再比较负载率，负载相同时按最久未用（LRU）轮换。为了保持多轮对话上下文连贯，网关默认维护约 1 小时的粘性会话，尽量把同一会话固定到同一个上游账号，同时也支持 &lt;code&gt;fallback_group_id&lt;/code&gt; 和按模型做路由降级。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Redis 快照桶与并发槽位&lt;/strong&gt;：热路径不会每次请求都全表扫 PostgreSQL，而是优先从 Redis 调度快照桶里读候选账号，未命中再回源数据库。账号的实时并发用 Redis 分布式计数管起来，调度时会自动跳过限流、过载、配额耗尽或临时不可调度的账号。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;如果只是小团队内部共用、不需要完整的计费流程，Sub2API 还支持通过 &lt;code&gt;RUN_MODE=simple&lt;/code&gt; 开启简易模式；生产环境按官方说明还需要设置 &lt;code&gt;SIMPLE_MODE_CONFIRM=true&lt;/code&gt;。平时维护只要把 &lt;code&gt;.env&lt;/code&gt; 和 PostgreSQL 数据定时做好备份，基本就够用了。&lt;/p&gt;
+&lt;p&gt;[^sub2api-readme]: Wei-Shaw，&lt;em&gt;Sub2API 中文文档&lt;/em&gt;，GitHub，&lt;a href=&quot;https://github.com/Wei-Shaw/sub2api/blob/main/README_CN.md&quot;&gt;README_CN.md&lt;/a&gt;。&lt;/p&gt;
+&lt;p&gt;[^yylx-guide]: YYLX，&lt;em&gt;Sub2API 搭建教程：Docker Compose 部署 AI API 网关平台&lt;/em&gt;（2026-07-04），&lt;a href=&quot;https://yylx.io/blog/2026/07/04/sub2api-setup-guide/&quot;&gt;原文链接&lt;/a&gt;。&lt;/p&gt;
+&lt;p&gt;[^csdn-codex]: CSDN，&lt;em&gt;Sub2API 部署与 Codex 接入实践&lt;/em&gt;，&lt;a href=&quot;https://aicoding.csdn.net/6a5ddf1e662f9a54cb9134dd.html&quot;&gt;参考文章&lt;/a&gt;。&lt;/p&gt;</content:encoded></item><item><title>CNKI-Crawler：为了批量导被引量，我写了个知网油猴脚本</title><link>https://ychub.xyz/blog/cnki-crawler</link><guid isPermaLink="true">https://ychub.xyz/blog/cnki-crawler</guid><description>记一次给课题组博士搭知网题录采集脚本的折腾：为什么选 Tampermonkey 而不是 Python 爬虫，以及 GM 请求加隐藏 iframe 的 fallback 结构。</description><pubDate>Sun, 01 Nov 2026 00:00:00 GMT</pubDate><content:encoded>&lt;p&gt;写这个小工具的契机很简单。去年课题组里一位博士要搭一份文献数据集，得从知网批量拉一批期刊题录做统计，尤其看重&lt;strong&gt;被引量&lt;/strong&gt;和&lt;strong&gt;下载量&lt;/strong&gt;这类指标。知网自带的导出入口单次勾选条数受限，像被引量这种字段也经常导不出来或者不够全。当时翻了一圈现成工具，要么年久失修，要么顺带绑了一堆下载 PDF 的复杂配置，索性自己写了个 Tampermonkey 脚本凑合用。&lt;/p&gt;
 &lt;p&gt;结果这一“凑合”，前前后后攒出了几个版本，公开仓库放在 &lt;a href=&quot;https://github.com/YuChen-06/CNKI-Crawler&quot;&gt;YuChen-06/CNKI-Crawler&lt;/a&gt;。这篇就顺手做个记录，聊聊当时为什么这么选型、中途遇到的问题，以及后来陆续做的几轮更新。&lt;/p&gt;
 &lt;h2&gt;为什么选 Tampermonkey，不写 Python 爬虫&lt;/h2&gt;
 &lt;p&gt;一提到抓文献，大多数人的第一反应都是 Python 写个 &lt;code&gt;requests&lt;/code&gt; 或浏览器自动化脚本，社区里也早有按高级检索抓取题录和引证关系的成熟路子[^cnblogs]。真动手前我也犹豫过，但实际在校园网里试了一下，独立爬虫最磨人的还是登录态和反爬——在浏览器里走校园网 IP 认证翻页畅通无阻，换成独立脚本就得反复折腾 Cookie 持久化、请求头校验和验证码。&lt;/p&gt;
