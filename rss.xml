@@ -627,10 +627,16 @@ volumes:
 &lt;p&gt;最后补充一点使用边界：这个脚本只采集知网检索结果页和详情页的公开题录元数据，导出带 UTF-8 BOM 的 CSV（防 Excel 打开中文乱码）或 JSON，不下载全文，也不绕过任何机构权限。这类依赖页面 DOM 的脚本本质上都跟着目标站点改版走，如果后面遇到翻页或某个字段抽空了，直接去仓库提 Issue 或按 &lt;code&gt;FIELD_CONFIG&lt;/code&gt; 顺藤摸瓜改选择器就行。&lt;/p&gt;
 &lt;p&gt;[^cnblogs]: DreamBoy_张亚飞，&lt;em&gt;Python 爬取中国知网文献、参考文献、引证文献&lt;/em&gt;，博客园，&lt;a href=&quot;https://www.cnblogs.com/zhangyafei/p/13236226.html&quot;&gt;原文链接&lt;/a&gt;。&lt;/p&gt;
 &lt;p&gt;[^cuger]: 遐说博客，&lt;em&gt;CNKI 知网油猴插件 - 一键导入 EndNote &amp;#x26; 下载 PDF&lt;/em&gt;，&lt;a href=&quot;https://blog.cuger.cn/p/5187/&quot;&gt;原文链接&lt;/a&gt;。&lt;/p&gt;
-&lt;p&gt;[^greasyfork]: Greasy Fork 社区脚本，&lt;em&gt;CNKI 保存结果页面&lt;/em&gt;，&lt;a href=&quot;https://greasyfork.org/zh-CN/scripts/482847-cnki%E4%BF%9D%E5%AD%98%E7%BB%93%E6%9E%9C%E9%A1%B5%E9%9D%A2/code&quot;&gt;脚本源码&lt;/a&gt;。&lt;/p&gt;</content:encoded><atom:updated>2026-12-04T00:00:00.000Z</atom:updated></item><item><title>OpenEternal：一条结论如何回到原始证据</title><link>https://ychub.xyz/blog/openeternal-engineering-exploration/</link><guid isPermaLink="true">https://ychub.xyz/blog/openeternal-engineering-exploration/</guid><description>从一次关于记忆与出处的联想出发，记录 OpenEternal 为什么要留下原文、拆开论断和关系，以及把哪些判断交给调用方。</description><pubDate>Sun, 28 Jun 2026 00:00:00 GMT</pubDate><content:encoded>&lt;p&gt;2026 年 4 月前后，我开始做 OpenEternal。那时 MCP 刚在工具社区里热起来，我也在反复想一个更早留下的问题：如果记忆只保存一段被概括过的结论，之后还能不能知道它从哪里来。&lt;/p&gt;
-&lt;p&gt;这个联想来自《黑镜》第二季第一集《Be Right Back》。它于 2013 年 2 月 11 日在 Channel 4 首播，讲的是一个失去伴侣的人，用对方留下的数字痕迹生成一个模仿他的对话对象。[^blackmirror] 剧情本身不是重点。我记住的是另一件事：留下的记录越多，越需要区分“原话是什么”“后来得出了什么结论”和“这两者之间是什么关系”。&lt;/p&gt;
-&lt;p&gt;MCP 热起来以后，这个问题变成了具体的工程问题。笔记、文件、聊天导出都可以作为输入，模型可以从中抽取结论，CLI、Web 和本地 MCP 也都能查询。真正难的是让返回的每一句结论都能回到一条原文，而不是把抽取结果当成新的事实。&lt;/p&gt;
-&lt;p&gt;项目代码在 &lt;a href=&quot;https://github.com/YuChen-06/OpenEternal&quot;&gt;YuChen-06/OpenEternal&lt;/a&gt;。现在的公开版本是 2026 年 12 月 9 日发布的 &lt;a href=&quot;https://github.com/YuChen-06/OpenEternal/releases/tag/v0.2.0&quot;&gt;v0.2.0 Alpha&lt;/a&gt;。这篇记录主要讲我为什么这样拆数据，以及哪些判断没有放进系统。&lt;/p&gt;
+&lt;p&gt;[^greasyfork]: Greasy Fork 社区脚本，&lt;em&gt;CNKI 保存结果页面&lt;/em&gt;，&lt;a href=&quot;https://greasyfork.org/zh-CN/scripts/482847-cnki%E4%BF%9D%E5%AD%98%E7%BB%93%E6%9E%9C%E9%A1%B5%E9%9D%A2/code&quot;&gt;脚本源码&lt;/a&gt;。&lt;/p&gt;</content:encoded><atom:updated>2026-12-04T00:00:00.000Z</atom:updated></item><item><title>OpenEternal：一条结论如何回到原始证据</title><link>https://ychub.xyz/blog/openeternal-engineering-exploration/</link><guid isPermaLink="true">https://ychub.xyz/blog/openeternal-engineering-exploration/</guid><description>从《黑镜》里的数字分身联想出发，聊聊为什么跳过直接做对话克隆，先搭一个留下原文、拆开论断与关系的本地记忆底座。</description><pubDate>Sun, 28 Jun 2026 00:00:00 GMT</pubDate><content:encoded>&lt;p&gt;2026 年 4 月前后，我开始做 OpenEternal。最早的念头其实来自《黑镜》第二季第一集《Be Right Back》[^blackmirror]——失去伴侣的人，用对方留下的聊天记录和音视频痕迹拼出一个能对话、能通话的替代品。顺着这个画面往下想，从文字聊天到实时语音，再到数字人和具身交互，好像离《底特律：变人》里的世界也没那么远。&lt;/p&gt;
+&lt;p&gt;但真准备动手的时候，我反而把步子往回收了一大截。把当时市面上和开源社区里相近的方向翻了一遍，路线差别其实挺清楚：&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;情感陪伴与纪念向&lt;/strong&gt;：比如国内的&lt;a href=&quot;https://www.xingyeai.com/&quot;&gt;星野&lt;/a&gt;主打虚拟人设与开放剧情互动；海外的 HereAfter AI 走的是生前录制访谈音频、日后按问题匹配回放原声的订阅模式（2026 年中还被多家追踪站点记录到发出停服通知，侧面也说明个人记忆如果只托付给外部订阅服务，断服风险很现实）[^hereafter]。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;个人对话克隆向&lt;/strong&gt;：比如开源的 &lt;a href=&quot;https://github.com/xming521/WeClone&quot;&gt;WeClone&lt;/a&gt;，用聊天记录对开源模型做 LoRA/SFT 微调去模仿说话语气（后来也补了可编辑画像和 Agent 能力）[^weclone]。但单纯把聊天记录揉进权重里，更像造一个“说话像你的壳”，事实本身和出处还是混在一起。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Agent 记忆层与个人助手&lt;/strong&gt;：像 &lt;a href=&quot;https://github.com/mem0ai/mem0&quot;&gt;Mem0&lt;/a&gt; 这类面向 Agent 的记忆框架，核心是把对话抽成事实和实体关系供模型调用[^mem0]；像 &lt;a href=&quot;https://github.com/openclaw/openclaw&quot;&gt;OpenClaw&lt;/a&gt; 则是把个人 AI 助手接到各类聊天入口里直接干活[^openclaw]。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;我想做的东西落在这几类之间：更偏面向个人的全量生活记录基础设施——以后理想状态可以接 Notion、Obsidian、&lt;a href=&quot;https://github.com/immich-app/immich&quot;&gt;Immich&lt;/a&gt; 里的笔记、照片和视频，再往上接本地模型、外部 API，甚至语音（ASR/TTS）和数字人交互。但在那之前，底座必须先解决一个最基础的问题：&lt;strong&gt;如果系统只保存一段被模型概括过的结论，之后还能不能知道它从哪里来？&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;刚好那阵子 MCP 在工具社区热起来，这个问题就落成了一件具体的工程事：笔记、文件、聊天导出都可以作为输入，模型从中抽取结论，CLI、Web 和本地 MCP 都能查询，但返回的每一句结论都必须能回到一条原文，而不是把抽取结果直接当成新的事实。&lt;/p&gt;
+&lt;p&gt;项目代码在 &lt;a href=&quot;https://github.com/YuChen-06/OpenEternal&quot;&gt;YuChen-06/OpenEternal&lt;/a&gt;。现在的公开版本是 2026 年 12 月 9 日发布的 &lt;a href=&quot;https://github.com/YuChen-06/OpenEternal/releases/tag/v0.2.0&quot;&gt;v0.2.0 Alpha&lt;/a&gt;。下面记录我为什么这样拆数据，以及为什么现阶段刻意把边界收在“证据层”。&lt;/p&gt;
 &lt;h2&gt;先留下原文&lt;/h2&gt;
 &lt;p&gt;导入文本或文件时，OpenEternal 先保存一条 Evidence：正文、来源、采集时间、类型和元数据。原文不因为后面抽取出一条结论就被覆盖，也可以被软删除；召回时会重新检查它是否仍然可见。&lt;/p&gt;
 &lt;p&gt;模型从 Evidence 抽取候选 Claim。Claim 保存主体、内容和状态，并用 &lt;code&gt;evidence_ids&lt;/code&gt; 指回依据。回到一个具体例子：群聊里有人说“Alice 准备把演示挪到周五”，关键词能找到这句话，但“准备”只是意图。如果另一条记录写着“演示还是周四”，需要回到两条原话，确认它们是否指向同一场演示，以及哪一条反映了最终安排。&lt;/p&gt;
@@ -659,6 +665,14 @@ volumes:
 &lt;p&gt;Evidence、Claim 和图关系放在本机 SQLite。CLI、Web 和本地 STDIO MCP 都走同一套应用服务；MCP 也暴露写入工具，是否调用由宿主决定。数据库把 Claim 的证据 ID 存在 JSON 文本里，追溯能否成功仍依赖应用检查引用和可见性。&lt;/p&gt;
 &lt;p&gt;本地落盘和模型推理是两条不同的数据路径。用远程模型抽取时，相关原文可能随请求发给配置的服务商。Web 默认绑定回环地址，受保护的接口要求 Bearer token，但浏览器端没有生产用的 API-key 流程；私有附件和受保护路由需要用带 token 的客户端。这些都是当前版本的限制，不是部署时补一个反向代理就能自动消失的问题。&lt;/p&gt;
 &lt;p&gt;v0.2.0 Alpha 的发布说明里还写了一个很具体的边界：&lt;code&gt;eternal_evidence_search(limit)&lt;/code&gt; 目前不在服务端强制上限，宿主和集成方需要自己截断 &lt;code&gt;limit&lt;/code&gt;。这种边界写进文档，比在演示里假装不存在更有用。[^current]&lt;/p&gt;
+&lt;h2&gt;为什么暂时停在“证据层”，没直接做数字分身&lt;/h2&gt;
+&lt;p&gt;顺着最初的灵感往“亲人纪念（griefbot）”或者“克隆自己”的方向想下去，很快会撞上技术之外的硬边界：&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;文化、习俗与哀伤心理的争议&lt;/strong&gt;：不同文化和宗教对如何纪念逝者有完全不同的共识，心理学界也在讨论持续互动的 AI 模拟会不会强化回避、拖长哀伤，而不是带来疗愈[^ethics]。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;授权与存续期限的法律留白&lt;/strong&gt;：生前留下的聊天记录和语音，并不天然等于授权死后被合成成交互式人格；谁有权授权、保存多久、什么时候体面退役，目前各地规则都很零散（比如欧盟 GDPR 序言第 27 条不直接覆盖逝者数据，各国留存年限不一；国内《民法典》第 994、1019、1023 条与《个人信息保护法》第 49 条虽有近亲属权益和声音肖像保护，但面向交互式数字分身的细则仍在补齐中）[^legal]。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;在世者被克隆的身份冒用风险&lt;/strong&gt;：一旦声音和表达习惯能低门槛复刻，用来冒充本人或熟人行骗的风险非常直接。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;这些问题不是多接几个模型就能绕过去的。所以现阶段 OpenEternal 刻意只把自己限定在&lt;strong&gt;本地单用户、可回溯原文的证据与记忆基础设施&lt;/strong&gt;——把数据归属、删除可见性和最终判断权留在自己手里，至于以后要不要往上接多模态数据、语音或更丰富的个人助手形态，等底座稳了再说。&lt;/p&gt;
 &lt;h2&gt;回头看不打算改的部分&lt;/h2&gt;
 &lt;p&gt;现在再看，OpenEternal 里最关键的选择还是三个：&lt;/p&gt;
 &lt;ol&gt;
@@ -668,5 +682,11 @@ volumes:
 &lt;/ol&gt;
 &lt;p&gt;后来版本加了 wheel 安装、源码安装路径、Web、MCP 和发布检查，这些是让项目能被别人跑起来的工作。它们没有改变上面的数据边界。&lt;/p&gt;
 &lt;p&gt;项目仍是本地单用户 Alpha。它能做的是把一条结论送回原始证据，并告诉你中间有哪些冲突和缺口；它不做事实裁决，也不保证所有记忆都值得长期保留。&lt;/p&gt;
-&lt;p&gt;[^blackmirror]: &quot;Be Right Back&quot;, &lt;em&gt;Black Mirror&lt;/em&gt; Series 2 Episode 1, written by Charlie Brooker, directed by Owen Harris, first aired on Channel 4 on 11 February 2013. &lt;a href=&quot;https://en.wikipedia.org/wiki/Be_Right_Back&quot;&gt;Wikipedia&lt;/a&gt;.&lt;/p&gt;
-&lt;p&gt;[^current]: 当前实现和边界见 &lt;a href=&quot;https://github.com/YuChen-06/OpenEternal#readme&quot;&gt;OpenEternal README&lt;/a&gt;。v0.2.0 Alpha 的发布内容见 &lt;a href=&quot;https://github.com/YuChen-06/OpenEternal/releases/tag/v0.2.0&quot;&gt;release notes&lt;/a&gt;。&lt;/p&gt;</content:encoded><atom:updated>2026-12-09T00:00:00.000Z</atom:updated></item></channel></rss>
+&lt;p&gt;[^blackmirror]: &quot;Be Right Back&quot;, &lt;em&gt;Black Mirror&lt;/em&gt; Series 2 Episode 1, written by Charlie Brooker, directed by Owen Harris, first aired on Channel 4 on 11 February 2013. &lt;a href=&quot;https://en.wikipedia.org/wiki/Be_Right_Back&quot;&gt;Wikipedia&lt;/a&gt;.
+[^hereafter]: HereAfter AI 由记者 James Vlahos 于 2019 年创立，采用生前访谈录音与原声回放机制；2026 年中多家对比与追踪站点记录其发出停服通知，如 &lt;a href=&quot;https://www.princememoagent.com/en/blog/what-is-hereafter-ai&quot;&gt;MemoAgent 分析&lt;/a&gt;。
+[^weclone]: &lt;a href=&quot;https://github.com/xming521/WeClone&quot;&gt;xming521/WeClone&lt;/a&gt;，默认基于 Qwen2.5-7B-Instruct 做 LoRA/SFT 微调，并扩展了生活画像与 Agent 克隆功能。
+[^mem0]: &lt;a href=&quot;https://github.com/mem0ai/mem0&quot;&gt;mem0ai/mem0&lt;/a&gt; 与论文 &lt;a href=&quot;https://arxiv.org/pdf/2504.19413&quot;&gt;arXiv:2504.19413&lt;/a&gt;，2025 版采用抽取+更新/删除管线，2026 版强调单次抽取追加与图谱记忆。
+[^openclaw]: &lt;a href=&quot;https://github.com/openclaw/openclaw&quot;&gt;openclaw/openclaw&lt;/a&gt;（&lt;a href=&quot;https://openclaw.ai/&quot;&gt;官网&lt;/a&gt;），可自托管的个人 AI 助手框架，接入主流聊天平台与 MCP。
+[^current]: 当前实现和边界见 &lt;a href=&quot;https://github.com/YuChen-06/OpenEternal#readme&quot;&gt;OpenEternal README&lt;/a&gt;。v0.2.0 Alpha 的发布内容见 &lt;a href=&quot;https://github.com/YuChen-06/OpenEternal/releases/tag/v0.2.0&quot;&gt;release notes&lt;/a&gt;。
+[^ethics]: 剑桥 Leverhulme 中心关于死后数字分身“双向同意”与体面退役机制的讨论见 Hollanek &amp;#x26; Nowaczyk-Basińska（&lt;em&gt;Philosophy &amp;#x26; Technology&lt;/em&gt;, 2024，&lt;a href=&quot;https://www.repository.cam.ac.uk/bitstreams/503bd594-7b28-4b29-bc1a-229db6605acf/download&quot;&gt;Cambridge Repository&lt;/a&gt;）。
+[^legal]: 关于欧盟各国逝者数据保护年限差异见法国 CNIL 报告 &lt;a href=&quot;https://www.cnil.fr/sites/default/files/2025-11/cnil_10th_ip_report.pdf&quot;&gt;Our Data After Us (2025)&lt;/a&gt;；国内《民法典》声音/肖像权及《个人信息保护法》第 49 条分析可参考 &lt;a href=&quot;https://www.deheheng.com/enUS/academy/lssd/8300000000000065&quot;&gt;德恒律所解读&lt;/a&gt;。&lt;/p&gt;</content:encoded><atom:updated>2026-12-09T00:00:00.000Z</atom:updated></item></channel></rss>
