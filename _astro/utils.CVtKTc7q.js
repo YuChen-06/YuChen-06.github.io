@@ -1,1 +1,0 @@
-import{t as e}from"./_virtual_config.CFIX3w93.js";new Intl.DateTimeFormat(e.locale.dateLocale,e.locale.dateOptions);

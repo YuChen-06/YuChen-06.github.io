@@ -1,0 +1,1 @@
+import{t as e}from"./_virtual_config.Ce_UX9aH.js";new Intl.DateTimeFormat(e.locale.dateLocale,e.locale.dateOptions);
